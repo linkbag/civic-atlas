@@ -1,6 +1,6 @@
 # Civic Atlas 美国公共数据观察站
 
-[打开中文网站](https://linkbag.github.io/civic-atlas/?lang=zh-CN) · [English](README.md) · [下载数据](https://github.com/linkbag/civic-atlas/releases/tag/data-8abd6c07d5ab3300ac35)
+[打开中文网站](https://linkbag.github.io/civic-atlas/?lang=zh-CN) · [English](README.md) · [下载数据](https://github.com/linkbag/civic-atlas/releases/latest)
 
 Civic Atlas 汇集美国全国、50 个州、哥伦比亚特区和 358 个主要普查地的公开数据。城市按 2025 年美国社区调查（ACS）人口至少 10 万选取。纽约市、洛杉矶、芝加哥、休斯敦、旧金山、西雅图、波士顿和费城均有独立档案。
 
@@ -23,6 +23,6 @@ python serve.py --no-ai --open
 
 ## 数据范围
 
-当前快照 `8abd6c07d5ab3300ac35` 包含 139 项年度指标、174,170 条有数值的年度观测，以及 4 项月度或季度指标、38,676 条有数值的月度或季度观测。每个指标保留原始观测期、单位及可用的数据说明。空白表示该来源与口径下缺少观测值。ACS 估计附带可用的误差幅度，CDC PLACES 数据保留模型置信区间。
+当前快照 `155b147c0ef722554f1f` 包含 139 项年度指标、174,170 条有数值的年度观测，以及 4 项月度或季度指标、38,872 条有数值的月度或季度观测。每个指标保留原始观测期、单位及可用的数据说明。空白表示该来源与口径下缺少观测值。ACS 估计附带可用的误差幅度，CDC PLACES 数据保留模型置信区间。
 
 当前及历史快照均位于 [dist/data](dist/data)。当前版本由 [current.json](dist/data/current.json) 指定，版本目录中的 `manifest.json` 记录数据文件的 SHA-256。[覆盖明细 CSV](coverage-by-geography.csv) · [来源与署名](DATA-SOURCES.md) · [审计报告](AUDIT.md)

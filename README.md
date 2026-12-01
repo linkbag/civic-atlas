@@ -1,6 +1,6 @@
 # Civic Atlas
 
-[Open the application](https://linkbag.github.io/civic-atlas/?lang=en) · [简体中文说明](README.zh-CN.md) · [Download the data snapshot](https://github.com/linkbag/civic-atlas/releases/tag/data-8abd6c07d5ab3300ac35)
+[Open the application](https://linkbag.github.io/civic-atlas/?lang=en) · [简体中文说明](README.zh-CN.md) · [Download the data snapshot](https://github.com/linkbag/civic-atlas/releases/latest)
 
 Civic Atlas is a U.S. public-data observatory with a map, place profiles, period-aligned comparisons, source-linked research briefs, an evidence copilot and CSV exports. The bundled snapshot works immediately. Data acquisition and model inference run separately.
 

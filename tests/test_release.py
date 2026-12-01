@@ -51,9 +51,11 @@ class ReleaseTests(unittest.TestCase):
             self.assertEqual((target/"current.json").read_bytes(),marker)
 
     def test_semantic_digest_ignores_retrieval_time(self):
-        first={"retrievedAt":"yesterday","artifacts":[{"sha256":"abc","etag":"123"}]}
-        second={"retrievedAt":"today","artifacts":[{"sha256":"abc","etag":"456"}]}
+        from ops.audit_snapshot import semantic
+        first={"retrievedAt":"yesterday","continuity":{"release":"original","attemptedAt":"yesterday"},"artifacts":[{"sha256":"abc","etag":"123"}]}
+        second={"retrievedAt":"today","continuity":{"release":"original","attemptedAt":"today"},"artifacts":[{"sha256":"abc","etag":"456"}]}
         self.assertEqual(release.semantic_metadata(first),release.semantic_metadata(second))
+        self.assertEqual(semantic(first), release.semantic_metadata(second))
 
     def test_removed_observation_requires_review_and_retains_history(self):
         geo="state:06"

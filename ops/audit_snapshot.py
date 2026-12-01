@@ -23,7 +23,7 @@ NAMED = {
 MUNICIPAL = {"ca_sco_city_ftr":"CA", "ny_osc_city_afr":"NY", "ma_dls_schedule_a":"MA"}
 STATE_ONLY = {"pep", "bea-regional", "fhfa-hpi", "cdc_nvss", "census_trade", "census_state_finance"}
 EXPLICIT_GAPS = {"acs", "census_bps", "cdc_places", *MUNICIPAL}
-TRANSPORT = {"retrievedAt", "retrieved", "generatedAt", "etag", "lastModified"}
+TRANSPORT = {"retrievedAt", "retrieved", "generatedAt", "attemptedAt", "etag", "lastModified"}
 
 
 def require(condition, detail):
