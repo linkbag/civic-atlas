@@ -1,0 +1,49 @@
+.briefs .brief-tabs{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin:0 0 20px;border-bottom:1px solid var(--line)}
+.briefs .brief-tabs button{display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:8px 15px;color:var(--muted);border-bottom:3px solid transparent;font-weight:600;font-size:13px}
+.briefs .brief-tabs button[aria-pressed=true]{border-color:var(--green);color:var(--green)}
+.briefs .brief-tabs button:hover{background:#eaf1e9}
+.brief-controls{display:flex;gap:14px 20px;align-items:end;flex-wrap:wrap;padding:0 0 19px}
+.brief-controls label{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:650;color:var(--muted)}
+.brief-controls select{font-size:14px;font-weight:500;min-width:130px;color:var(--ink)}
+.brief-stack{display:grid;gap:16px}
+.brief-panel{padding:20px 23px;min-width:0}
+.brief-section-head{margin:0 0 15px}
+.brief-section-head h2{font-size:clamp(23px,2.3vw,32px)}
+.brief-section-head p,.brief-method,.brief-reading{font-size:13px;line-height:1.55}
+.brief-section-head p{margin-top:4px}
+.brief-reading{color:var(--ink);font-size:15px;max-width:86ch}
+.brief-method{margin-top:12px;max-width:97ch}
+.brief-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 15px}
+.brief-tiles.brief-two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.brief-tile{display:flex;flex-direction:column;gap:6px;background:#edf4ec;border:1px solid #dce7da;border-radius:8px;padding:13px 15px}
+.brief-tile:nth-child(2){background:#edf2f5;border-color:#dce3e7}
+.brief-tile:nth-child(3){background:#f7f1e5;border-color:#ece3d3}
+.brief-tile>div{font-size:12px;font-weight:640}
+.brief-tile>strong{font:500 clamp(25px,2.6vw,39px)/1.1 var(--serif);letter-spacing:-.04em}
+.brief-tile small{font-size:11px;color:#52625c}
+.brief-tile a:hover,.brief-evidence:hover{text-decoration:underline}
+.brief-citation{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:13px;padding-top:10px;border-top:1px solid var(--line);font-size:12px;color:var(--green)}
+.brief-citation a:hover{text-decoration:underline}
+.brief-figure{margin:10px 0 0}
+.brief-figure svg{width:100%;max-height:235px;display:block}
+.brief-figure svg text{font:11px var(--sans);fill:var(--muted)}
+.brief-guide{stroke:#d9e4dc;stroke-dasharray:3 4}
+.brief-break{stroke:#8d6946;stroke-dasharray:3 2}
+.brief-figure figcaption{display:flex;gap:7px 18px;justify-content:center;flex-wrap:wrap;margin-top:4px;font-size:12px;color:var(--muted)}
+.brief-figure figcaption span{display:inline-flex;gap:6px;align-items:center}
+.brief-figure figcaption i{width:15px;height:3px;border-radius:2px}
+.brief-table{overflow:auto}
+.brief-table th:not(:first-child),.brief-table td{text-align:right;font-variant-numeric:tabular-nums}
+.brief-table th[scope=row]{text-transform:none;letter-spacing:normal;font-size:13px;font-weight:550}
+.brief-table a{color:var(--green)}
+@media(max-width:650px){
+  .brief-panel{padding:15px}
+  .brief-tabs{gap:0}
+  .briefs .brief-tabs button{padding:8px;font-size:12px}
+  .brief-controls{gap:8px}
+  .brief-controls select{min-width:105px}
+  .brief-tiles,.brief-tiles.brief-two{grid-template-columns:1fr}
+  .brief-tile{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center}
+  .brief-tile small{grid-column:1/-1}
+  .brief-figure svg text{font-size:15px}
+}

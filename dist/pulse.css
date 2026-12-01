@@ -1,0 +1,39 @@
+.pulse-controls{display:flex;gap:12px 20px;align-items:end;flex-wrap:wrap;margin:0 0 18px}
+.pulse-controls label{display:flex;flex-direction:column;gap:5px;color:var(--muted);font-weight:650;font-size:12px}
+.pulse-controls select{color:var(--ink);font-size:14px;font-weight:500}
+.pulse-panel{padding:22px 24px}
+.pulse-head{display:flex;align-items:start;gap:8px;justify-content:space-between}
+.pulse-head h2{margin-top:4px}
+.pulse-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:17px 0 6px;border:1px solid var(--line);background:#f2f6ee;border-radius:9px}
+.pulse-stats>div{display:flex;flex-direction:column;gap:3px;justify-content:space-between;padding:12px 15px}
+.pulse-stats>div+div{border-left:1px solid var(--line)}
+.pulse-stats small{color:var(--muted);font-size:12px}
+.pulse-stats strong{font:500 clamp(22px,2.5vw,35px)/1.15 var(--serif);letter-spacing:-.045em}
+.pulse-chart{width:100%;max-height:260px;display:block;margin-top:12px}
+.pulse-chart text{fill:var(--muted);font:11px var(--sans)}
+.pulse-chart circle{fill:#227559}
+.pulse-gridline{stroke:#d9e3da;stroke-dasharray:3 4}
+.pulse-missing{stroke:#a86c35;stroke-dasharray:3 3;fill:none}
+.pulse-gap-caption{display:flex;align-items:center;gap:7px;font-size:11px}
+.pulse-gap-caption i{display:inline-block;width:16px;border-top:1px dashed #a86c35}
+.pulse-description,.pulse-flag{margin-top:10px;line-height:1.5;font-size:13px}
+.pulse-geography{margin-top:6px;font-size:12px;color:var(--muted)}
+.pulse-controls select[data-pulse=geo]{max-width:min(340px,100%)}
+.pulse-controls label{min-width:0;max-width:100%}
+.pulse-flag{color:#6d512d}
+.pulse-source{display:flex;gap:8px 18px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:10px;margin-top:13px}
+.pulse-table{overflow:auto}
+.pulse-table th[scope=row]{font-weight:550;font-size:13px;letter-spacing:normal;text-transform:none}
+.pulse-table td:last-child{white-space:normal;font-size:12px}
+.pulse-view .section-line small{color:var(--muted);font-size:12px}
+.pulse-more{display:block;margin:8px auto;padding:7px 17px;font-size:12px;color:var(--green);font-weight:650}
+@media(max-width:650px){
+ .pulse-panel{padding:15px}
+ .pulse-controls{gap:8px}
+ .pulse-controls label:first-child{flex-basis:100%}
+ .pulse-stats small{font-size:10px}
+ .pulse-stats>div{padding:10px 7px}
+ .pulse-chart text{font-size:15px}
+ .pulse-view .topic{font-size:10px}
+ .pulse-view .section-line{align-items:baseline}
+}

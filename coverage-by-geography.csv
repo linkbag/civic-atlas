@@ -1,0 +1,411 @@
+﻿geo,name,type,state,placeKind,series,available,numeric,gaps,monitorNumeric,monitorGaps,monitor_latest_by_indicator,series_acs,series_bea-regional,series_bls-labor,series_ca_sco_city_ftr,series_cdc_nvss,series_cdc_places,series_census_bps,series_census_state_finance,series_census_trade,series_fhfa-hpi,series_ma_dls_schedule_a,series_ny_osc_city_afr,series_nyc_dof_sales,series_nyc_ibo_history,series_pep
+US,United States,nation,US,,76,76,751,32,0,0,{},22,8,6,0,2,0,10,11,7,2,0,0,0,0,8
+place:0107000,Birmingham,city,AL,Incorporated place or consolidated balance,56,56,314,106,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:0137000,Huntsville,city,AL,Incorporated place or consolidated balance,56,56,314,106,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:0150000,Mobile,city,AL,Incorporated place or consolidated balance,56,56,394,26,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:0151000,Montgomery,city,AL,Incorporated place or consolidated balance,56,56,354,66,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:0177256,Tuscaloosa,city,AL,Incorporated place or consolidated balance,46,46,234,26,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,0,0,0,0,0,0,0,0,0
+place:0203000,Anchorage,city,AK,Incorporated place or consolidated balance,56,56,394,26,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:0404720,Avondale,city,AZ,Incorporated place or consolidated balance,56,56,394,26,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:0407940,Buckeye,city,AZ,Incorporated place or consolidated balance,56,56,374,46,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:0412000,Chandler,city,AZ,Incorporated place or consolidated balance,56,56,394,26,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:0427400,Gilbert,city,AZ,Incorporated place or consolidated balance,56,56,394,26,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:0427820,Glendale,city,AZ,Incorporated place or consolidated balance,56,56,394,26,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:0428380,Goodyear,city,AZ,Incorporated place or consolidated balance,56,56,394,26,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:0446000,Mesa,city,AZ,Incorporated place or consolidated balance,56,56,394,26,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:0454050,Peoria,city,AZ,Incorporated place or consolidated balance,56,56,314,106,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:0455000,Phoenix,city,AZ,Incorporated place or consolidated balance,56,56,398,22,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:0464210,San Tan Valley CDP,city,AZ,Census-designated place,42,42,173,23,0,0,{},22,0,0,0,0,20,0,0,0,0,0,0,0,0,0
+place:0465000,Scottsdale,city,AZ,Incorporated place or consolidated balance,56,56,394,26,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:0471510,Surprise,city,AZ,Incorporated place or consolidated balance,56,56,394,26,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:0473000,Tempe,city,AZ,Incorporated place or consolidated balance,56,56,394,26,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:0477000,Tucson,city,AZ,Incorporated place or consolidated balance,56,56,364,56,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:0485540,Yuma,city,AZ,Incorporated place or consolidated balance,56,56,394,26,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:0523290,Fayetteville,city,AR,Incorporated place or consolidated balance,56,56,394,26,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:0541000,Little Rock,city,AR,Incorporated place or consolidated balance,56,56,394,26,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:0602000,Anaheim,city,CA,Incorporated place or consolidated balance,67,66,473,35,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,10,0,20,10,0,0,0,0,0,0,0,0
+place:0602252,Antioch,city,CA,Incorporated place or consolidated balance,67,65,466,42,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,9,0,20,10,0,0,0,0,0,0,0,0
+place:0603526,Bakersfield,city,CA,Incorporated place or consolidated balance,67,66,470,38,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,10,0,20,10,0,0,0,0,0,0,0,0
+place:0606000,Berkeley,city,CA,Incorporated place or consolidated balance,67,67,478,30,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,11,0,20,10,0,0,0,0,0,0,0,0
+place:0608954,Burbank,city,CA,Incorporated place or consolidated balance,67,66,470,38,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,10,0,20,10,0,0,0,0,0,0,0,0
+place:0611194,Carlsbad,city,CA,Incorporated place or consolidated balance,67,65,460,48,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,9,0,20,10,0,0,0,0,0,0,0,0
+place:0613014,Chico,city,CA,Incorporated place or consolidated balance,67,65,466,42,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,9,0,20,10,0,0,0,0,0,0,0,0
+place:0613392,Chula Vista,city,CA,Incorporated place or consolidated balance,67,66,473,35,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,10,0,20,10,0,0,0,0,0,0,0,0
+place:0614218,Clovis,city,CA,Incorporated place or consolidated balance,67,64,458,50,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,8,0,20,10,0,0,0,0,0,0,0,0
+place:0616000,Concord,city,CA,Incorporated place or consolidated balance,67,66,469,39,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,10,0,20,10,0,0,0,0,0,0,0,0
+place:0616350,Corona,city,CA,Incorporated place or consolidated balance,67,66,474,34,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,10,0,20,10,0,0,0,0,0,0,0,0
+place:0616532,Costa Mesa,city,CA,Incorporated place or consolidated balance,67,66,470,38,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,10,0,20,10,0,0,0,0,0,0,0,0
+place:0617918,Daly City,city,CA,Incorporated place or consolidated balance,67,65,462,46,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,9,0,20,10,0,0,0,0,0,0,0,0
+place:0619766,Downey,city,CA,Incorporated place or consolidated balance,67,66,470,38,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,10,0,20,10,0,0,0,0,0,0,0,0
+place:0620802,East Los Angeles CDP,city,CA,Census-designated place,42,42,174,22,0,0,{},22,0,0,0,0,20,0,0,0,0,0,0,0,0,0
+place:0621712,El Cajon,city,CA,Incorporated place or consolidated balance,67,66,471,37,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,10,0,20,10,0,0,0,0,0,0,0,0
+place:0622020,Elk Grove,city,CA,Incorporated place or consolidated balance,67,66,474,34,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,10,0,20,10,0,0,0,0,0,0,0,0
+place:0622230,El Monte,city,CA,Incorporated place or consolidated balance,67,66,472,36,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,10,0,20,10,0,0,0,0,0,0,0,0
+place:0622804,Escondido,city,CA,Incorporated place or consolidated balance,67,67,482,26,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,11,0,20,10,0,0,0,0,0,0,0,0
+place:0623182,Fairfield,city,CA,Incorporated place or consolidated balance,67,67,482,26,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,11,0,20,10,0,0,0,0,0,0,0,0
+place:0624680,Fontana,city,CA,Incorporated place or consolidated balance,67,66,474,34,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,10,0,20,10,0,0,0,0,0,0,0,0
+place:0626000,Fremont,city,CA,Incorporated place or consolidated balance,67,67,479,29,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,11,0,20,10,0,0,0,0,0,0,0,0
+place:0627000,Fresno,city,CA,Incorporated place or consolidated balance,67,66,474,34,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,10,0,20,10,0,0,0,0,0,0,0,0
+place:0628000,Fullerton,city,CA,Incorporated place or consolidated balance,67,65,466,42,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,9,0,20,10,0,0,0,0,0,0,0,0
+place:0629000,Garden Grove,city,CA,Incorporated place or consolidated balance,67,66,474,34,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,10,0,20,10,0,0,0,0,0,0,0,0
+place:0630000,Glendale,city,CA,Incorporated place or consolidated balance,67,66,474,34,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,10,0,20,10,0,0,0,0,0,0,0,0
+place:0633000,Hayward,city,CA,Incorporated place or consolidated balance,67,66,473,35,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,10,0,20,10,0,0,0,0,0,0,0,0
+place:0633434,Hesperia,city,CA,Incorporated place or consolidated balance,67,65,462,46,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,9,0,20,10,0,0,0,0,0,0,0,0
+place:0636000,Huntington Beach,city,CA,Incorporated place or consolidated balance,67,66,471,37,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,10,0,20,10,0,0,0,0,0,0,0,0
+place:0636546,Inglewood,city,CA,Incorporated place or consolidated balance,67,66,474,34,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,10,0,20,10,0,0,0,0,0,0,0,0
+place:0636770,Irvine,city,CA,Incorporated place or consolidated balance,67,66,460,48,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,10,0,20,10,0,0,0,0,0,0,0,0
+place:0637692,Jurupa Valley,city,CA,Incorporated place or consolidated balance,67,66,444,64,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,10,0,20,10,0,0,0,0,0,0,0,0
+place:0640130,Lancaster,city,CA,Incorporated place or consolidated balance,67,66,474,34,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,10,0,20,10,0,0,0,0,0,0,0,0
+place:0643000,Long Beach,city,CA,Incorporated place or consolidated balance,67,66,474,34,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,10,0,20,10,0,0,0,0,0,0,0,0
+place:0644000,Los Angeles,city,CA,Incorporated place or consolidated balance,67,67,486,22,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,11,0,20,10,0,0,0,0,0,0,0,0
+place:0646842,Menifee,city,CA,Incorporated place or consolidated balance,67,66,473,35,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,10,0,20,10,0,0,0,0,0,0,0,0
+place:0648354,Modesto,city,CA,Incorporated place or consolidated balance,67,66,474,34,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,10,0,20,10,0,0,0,0,0,0,0,0
+place:0649270,Moreno Valley,city,CA,Incorporated place or consolidated balance,67,66,474,34,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,10,0,20,10,0,0,0,0,0,0,0,0
+place:0650076,Murrieta,city,CA,Incorporated place or consolidated balance,67,66,474,34,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,10,0,20,10,0,0,0,0,0,0,0,0
+place:0653000,Oakland,city,CA,Incorporated place or consolidated balance,67,67,481,27,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,11,0,20,10,0,0,0,0,0,0,0,0
+place:0653322,Oceanside,city,CA,Incorporated place or consolidated balance,67,66,474,34,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,10,0,20,10,0,0,0,0,0,0,0,0
+place:0653896,Ontario,city,CA,Incorporated place or consolidated balance,67,66,474,34,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,10,0,20,10,0,0,0,0,0,0,0,0
+place:0653980,Orange,city,CA,Incorporated place or consolidated balance,67,66,468,40,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,10,0,20,10,0,0,0,0,0,0,0,0
+place:0654652,Oxnard,city,CA,Incorporated place or consolidated balance,67,66,474,34,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,10,0,20,10,0,0,0,0,0,0,0,0
+place:0655156,Palmdale,city,CA,Incorporated place or consolidated balance,67,66,474,34,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,10,0,20,10,0,0,0,0,0,0,0,0
+place:0656000,Pasadena,city,CA,Incorporated place or consolidated balance,67,67,474,34,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,11,0,20,10,0,0,0,0,0,0,0,0
+place:0658072,Pomona,city,CA,Incorporated place or consolidated balance,67,66,474,34,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,10,0,20,10,0,0,0,0,0,0,0,0
+place:0659451,Rancho Cucamonga,city,CA,Incorporated place or consolidated balance,67,65,459,49,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,9,0,20,10,0,0,0,0,0,0,0,0
+place:0660466,Rialto,city,CA,Incorporated place or consolidated balance,67,66,468,40,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,10,0,20,10,0,0,0,0,0,0,0,0
+place:0660620,Richmond,city,CA,Incorporated place or consolidated balance,67,66,470,38,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,10,0,20,10,0,0,0,0,0,0,0,0
+place:0662000,Riverside,city,CA,Incorporated place or consolidated balance,67,67,481,27,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,11,0,20,10,0,0,0,0,0,0,0,0
+place:0662938,Roseville,city,CA,Incorporated place or consolidated balance,67,66,463,45,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,10,0,20,10,0,0,0,0,0,0,0,0
+place:0664000,Sacramento,city,CA,Incorporated place or consolidated balance,67,66,474,34,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,10,0,20,10,0,0,0,0,0,0,0,0
+place:0664224,Salinas,city,CA,Incorporated place or consolidated balance,67,66,474,34,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,10,0,20,10,0,0,0,0,0,0,0,0
+place:0665000,San Bernardino,city,CA,Incorporated place or consolidated balance,67,66,474,34,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,10,0,20,10,0,0,0,0,0,0,0,0
+place:0665042,San Buenaventura (Ventura),city,CA,Incorporated place or consolidated balance,67,66,474,34,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,10,0,20,10,0,0,0,0,0,0,0,0
+place:0666000,San Diego,city,CA,Incorporated place or consolidated balance,67,66,478,30,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,10,0,20,10,0,0,0,0,0,0,0,0
+place:0667000,San Francisco,city,CA,Incorporated place or consolidated balance,67,67,482,26,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,11,0,20,10,0,0,0,0,0,0,0,0
+place:0668000,San Jose,city,CA,Incorporated place or consolidated balance,67,67,484,24,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,11,0,20,10,0,0,0,0,0,0,0,0
+place:0668252,San Mateo,city,CA,Incorporated place or consolidated balance,67,67,479,29,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,11,0,20,10,0,0,0,0,0,0,0,0
+place:0669000,Santa Ana,city,CA,Incorporated place or consolidated balance,67,66,472,36,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,10,0,20,10,0,0,0,0,0,0,0,0
+place:0669084,Santa Clara,city,CA,Incorporated place or consolidated balance,67,66,469,39,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,10,0,20,10,0,0,0,0,0,0,0,0
+place:0669088,Santa Clarita,city,CA,Incorporated place or consolidated balance,67,66,454,54,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,10,0,20,10,0,0,0,0,0,0,0,0
+place:0669196,Santa Maria,city,CA,Incorporated place or consolidated balance,67,65,465,43,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,9,0,20,10,0,0,0,0,0,0,0,0
+place:0670098,Santa Rosa,city,CA,Incorporated place or consolidated balance,67,66,447,61,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,10,0,20,10,0,0,0,0,0,0,0,0
+place:0672016,Simi Valley,city,CA,Incorporated place or consolidated balance,67,66,474,34,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,10,0,20,10,0,0,0,0,0,0,0,0
+place:0675000,Stockton,city,CA,Incorporated place or consolidated balance,67,66,474,34,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,10,0,20,10,0,0,0,0,0,0,0,0
+place:0677000,Sunnyvale,city,CA,Incorporated place or consolidated balance,67,66,467,41,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,10,0,20,10,0,0,0,0,0,0,0,0
+place:0678120,Temecula,city,CA,Incorporated place or consolidated balance,67,65,464,44,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,9,0,20,10,0,0,0,0,0,0,0,0
+place:0678582,Thousand Oaks,city,CA,Incorporated place or consolidated balance,67,66,472,36,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,10,0,20,10,0,0,0,0,0,0,0,0
+place:0680000,Torrance,city,CA,Incorporated place or consolidated balance,67,66,471,37,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,10,0,20,10,0,0,0,0,0,0,0,0
+place:0680238,Tracy,city,CA,Incorporated place or consolidated balance,67,66,474,34,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,10,0,20,10,0,0,0,0,0,0,0,0
+place:0681554,Vacaville,city,CA,Incorporated place or consolidated balance,67,65,466,42,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,9,0,20,10,0,0,0,0,0,0,0,0
+place:0681666,Vallejo,city,CA,Incorporated place or consolidated balance,67,66,472,36,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,10,0,20,10,0,0,0,0,0,0,0,0
+place:0682590,Victorville,city,CA,Incorporated place or consolidated balance,67,65,462,46,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,9,0,20,10,0,0,0,0,0,0,0,0
+place:0682954,Visalia,city,CA,Incorporated place or consolidated balance,67,65,466,42,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,9,0,20,10,0,0,0,0,0,0,0,0
+place:0684200,West Covina,city,CA,Incorporated place or consolidated balance,67,66,473,35,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,10,0,20,10,0,0,0,0,0,0,0,0
+place:0803455,Arvada,city,CO,Incorporated place or consolidated balance,56,53,311,109,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:0804000,Aurora,city,CO,Incorporated place or consolidated balance,56,53,311,109,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:0807850,Boulder,city,CO,Incorporated place or consolidated balance,56,53,391,29,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:0812815,Centennial,city,CO,Incorporated place or consolidated balance,56,53,391,29,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:0816000,Colorado Springs,city,CO,Incorporated place or consolidated balance,46,43,231,29,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,0,0,0,0,0,0,0,0,0
+place:0820000,Denver,city,CO,Incorporated place or consolidated balance,46,43,235,25,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,0,0,0,0,0,0,0,0,0
+place:0827425,Fort Collins,city,CO,Incorporated place or consolidated balance,56,53,391,29,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:0832155,Greeley,city,CO,Incorporated place or consolidated balance,56,53,391,29,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:0836410,Highlands Ranch CDP,city,CO,Census-designated place,42,39,171,25,0,0,{},22,0,0,0,0,17,0,0,0,0,0,0,0,0,0
+place:0843000,Lakewood,city,CO,Incorporated place or consolidated balance,56,53,391,29,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:0845970,Longmont,city,CO,Incorporated place or consolidated balance,56,53,311,109,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:0862000,Pueblo,city,CO,Incorporated place or consolidated balance,46,43,231,29,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,0,0,0,0,0,0,0,0,0
+place:0877290,Thornton,city,CO,Incorporated place or consolidated balance,56,53,311,109,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:0883835,Westminster,city,CO,Incorporated place or consolidated balance,56,53,311,109,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:0908000,Bridgeport,city,CT,Incorporated place or consolidated balance,56,56,314,106,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:0937000,Hartford,city,CT,Incorporated place or consolidated balance,56,56,314,106,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:0952000,New Haven,city,CT,Incorporated place or consolidated balance,56,56,304,116,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:0973000,Stamford,city,CT,Incorporated place or consolidated balance,56,56,314,106,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:0980000,Waterbury,city,CT,Incorporated place or consolidated balance,56,56,314,106,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:1150000,Washington,city,DC,Incorporated place or consolidated balance,56,56,398,22,93,1,"{""unemployment_nsa_city_monthly"": ""2026-10""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:1207300,Boca Raton,city,FL,Incorporated place or consolidated balance,56,53,390,30,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:1208150,Brandon CDP,city,FL,Census-designated place,42,39,171,25,0,0,{},22,0,0,0,0,17,0,0,0,0,0,0,0,0,0
+place:1210275,Cape Coral,city,FL,Incorporated place or consolidated balance,56,53,391,29,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:1212875,Clearwater,city,FL,Incorporated place or consolidated balance,56,53,391,29,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:1214400,Coral Springs,city,FL,Incorporated place or consolidated balance,56,53,389,31,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:1216475,Davie,city,FL,Incorporated place or consolidated balance,56,53,391,29,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:1217200,Deltona,city,FL,Incorporated place or consolidated balance,56,53,391,29,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:1224000,Fort Lauderdale,city,FL,Incorporated place or consolidated balance,56,53,391,29,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:1224125,Fort Myers,city,FL,Incorporated place or consolidated balance,56,53,391,29,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:1225175,Gainesville,city,FL,Incorporated place or consolidated balance,56,53,390,30,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:1230000,Hialeah,city,FL,Incorporated place or consolidated balance,56,53,391,29,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:1232000,Hollywood,city,FL,Incorporated place or consolidated balance,56,53,385,35,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:1235000,Jacksonville,city,FL,Incorporated place or consolidated balance,46,43,235,25,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,0,0,0,0,0,0,0,0,0
+place:1238250,Lakeland,city,FL,Incorporated place or consolidated balance,56,53,391,29,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:1239925,Lehigh Acres CDP,city,FL,Census-designated place,42,39,171,25,0,0,{},22,0,0,0,0,17,0,0,0,0,0,0,0,0,0
+place:1245000,Miami,city,FL,Incorporated place or consolidated balance,56,53,391,29,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:1245060,Miami Gardens,city,FL,Incorporated place or consolidated balance,56,53,391,29,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:1245975,Miramar,city,FL,Incorporated place or consolidated balance,56,53,390,30,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:1253000,Orlando,city,FL,Incorporated place or consolidated balance,56,53,391,29,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:1254000,Palm Bay,city,FL,Incorporated place or consolidated balance,56,53,391,29,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:1254200,Palm Coast,city,FL,Incorporated place or consolidated balance,56,53,379,41,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:1255775,Pembroke Pines,city,FL,Incorporated place or consolidated balance,56,53,389,31,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:1258050,Pompano Beach,city,FL,Incorporated place or consolidated balance,56,53,391,29,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:1258715,Port St. Lucie,city,FL,Incorporated place or consolidated balance,56,53,391,29,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:1260950,Riverview CDP,city,FL,Census-designated place,42,39,168,28,0,0,{},22,0,0,0,0,17,0,0,0,0,0,0,0,0,0
+place:1263000,St. Petersburg,city,FL,Incorporated place or consolidated balance,56,53,391,29,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:1268350,Spring Hill CDP,city,FL,Census-designated place,42,39,171,25,0,0,{},22,0,0,0,0,17,0,0,0,0,0,0,0,0,0
+place:1270600,Tallahassee,city,FL,Incorporated place or consolidated balance,56,53,391,29,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:1271000,Tampa,city,FL,Incorporated place or consolidated balance,56,53,391,29,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:1276600,West Palm Beach,city,FL,Incorporated place or consolidated balance,56,53,391,29,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:1303440,Athens-Clarke County unified government (balance),city,GA,Incorporated place or consolidated balance,42,42,174,22,0,0,{},22,0,0,0,0,20,0,0,0,0,0,0,0,0,0
+place:1304000,Atlanta,city,GA,Incorporated place or consolidated balance,56,56,314,106,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:1304204,Augusta-Richmond County consolidated government (balance),city,GA,Incorporated place or consolidated balance,42,42,174,22,0,0,{},22,0,0,0,0,20,0,0,0,0,0,0,0,0,0
+place:1319000,Columbus,city,GA,Incorporated place or consolidated balance,56,56,394,26,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:1349008,Macon-Bibb County,city,GA,Incorporated place or consolidated balance,56,56,304,116,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:1368516,Sandy Springs,city,GA,Incorporated place or consolidated balance,56,56,394,26,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:1369000,Savannah,city,GA,Incorporated place or consolidated balance,56,56,394,26,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:1372122,South Fulton,city,GA,Incorporated place or consolidated balance,56,56,230,190,44,49,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:1571550,Urban Honolulu CDP,city,HI,Census-designated place,42,42,174,22,0,0,{},22,0,0,0,0,20,0,0,0,0,0,0,0,0,0
+place:1608830,Boise City,city,ID,Incorporated place or consolidated balance,56,56,394,26,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:1652120,Meridian,city,ID,Incorporated place or consolidated balance,56,56,392,28,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:1656260,Nampa,city,ID,Incorporated place or consolidated balance,56,56,394,26,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:1703012,Aurora,city,IL,Incorporated place or consolidated balance,56,56,314,106,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:1714000,Chicago,city,IL,Incorporated place or consolidated balance,56,56,318,102,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:1723074,Elgin,city,IL,Incorporated place or consolidated balance,56,56,314,106,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:1738570,Joliet,city,IL,Incorporated place or consolidated balance,56,56,314,106,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:1751622,Naperville,city,IL,Incorporated place or consolidated balance,56,56,314,106,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:1759000,Peoria,city,IL,Incorporated place or consolidated balance,46,46,234,26,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,0,0,0,0,0,0,0,0,0
+place:1765000,Rockford,city,IL,Incorporated place or consolidated balance,56,56,364,56,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:1772000,Springfield,city,IL,Incorporated place or consolidated balance,56,56,394,26,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:1810342,Carmel,city,IN,Incorporated place or consolidated balance,46,46,234,26,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,0,0,0,0,0,0,0,0,0
+place:1822000,Evansville,city,IN,Incorporated place or consolidated balance,56,56,384,36,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:1823278,Fishers,city,IN,Incorporated place or consolidated balance,56,56,248,172,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:1825000,Fort Wayne,city,IN,Incorporated place or consolidated balance,46,46,234,26,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,0,0,0,0,0,0,0,0,0
+place:1836003,Indianapolis city (balance),city,IN,Incorporated place or consolidated balance,46,46,238,22,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,0,0,0,0,0,0,0,0,0
+place:1871000,South Bend,city,IN,Incorporated place or consolidated balance,46,46,234,26,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,0,0,0,0,0,0,0,0,0
+place:1912000,Cedar Rapids,city,IA,Incorporated place or consolidated balance,56,56,394,26,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:1919000,Davenport,city,IA,Incorporated place or consolidated balance,56,56,384,36,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:1921000,Des Moines,city,IA,Incorporated place or consolidated balance,56,56,314,106,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:2036000,Kansas City,city,KS,Incorporated place or consolidated balance,46,46,234,26,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,0,0,0,0,0,0,0,0,0
+place:2052575,Olathe,city,KS,Incorporated place or consolidated balance,56,56,394,26,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:2053775,Overland Park,city,KS,Incorporated place or consolidated balance,56,56,394,26,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:2071000,Topeka,city,KS,Incorporated place or consolidated balance,56,56,394,26,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:2079000,Wichita,city,KS,Incorporated place or consolidated balance,56,56,394,26,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:2146027,Lexington-Fayette urban county,city,KY,Incorporated place or consolidated balance,56,39,377,43,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,3,10,0,0,0,0,0,0,0,0
+place:2148006,Louisville/Jefferson County metro government (balance),city,KY,Incorporated place or consolidated balance,42,25,157,39,0,0,{},22,0,0,0,0,3,0,0,0,0,0,0,0,0,0
+place:2205000,Baton Rouge,city,LA,Incorporated place or consolidated balance,56,56,394,26,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:2240735,Lafayette,city,LA,Incorporated place or consolidated balance,46,46,234,26,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,0,0,0,0,0,0,0,0,0
+place:2250115,Metairie CDP,city,LA,Census-designated place,42,42,174,22,0,0,{},22,0,0,0,0,20,0,0,0,0,0,0,0,0,0
+place:2255000,New Orleans,city,LA,Incorporated place or consolidated balance,56,56,314,106,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:2270000,Shreveport,city,LA,Incorporated place or consolidated balance,46,46,234,26,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,0,0,0,0,0,0,0,0,0
+place:2404000,Baltimore,city,MD,Incorporated place or consolidated balance,56,56,334,86,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:2419125,Columbia CDP,city,MD,Census-designated place,42,42,174,22,0,0,{},22,0,0,0,0,20,0,0,0,0,0,0,0,0,0
+place:2507000,Boston,city,MA,Incorporated place or consolidated balance,63,63,454,29,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,7,0,0,0,0
+place:2509000,Brockton,city,MA,Incorporated place or consolidated balance,63,63,450,33,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,7,0,0,0,0
+place:2511000,Cambridge,city,MA,Incorporated place or consolidated balance,63,63,456,27,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,7,0,0,0,0
+place:2537000,Lowell,city,MA,Incorporated place or consolidated balance,63,63,450,33,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,7,0,0,0,0
+place:2537490,Lynn,city,MA,Incorporated place or consolidated balance,63,63,450,33,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,7,0,0,0,0
+place:2545000,New Bedford,city,MA,Incorporated place or consolidated balance,63,63,450,33,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,7,0,0,0,0
+place:2555745,Quincy,city,MA,Incorporated place or consolidated balance,63,63,450,33,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,7,0,0,0,0
+place:2567000,Springfield,city,MA,Incorporated place or consolidated balance,63,63,457,26,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,7,0,0,0,0
+place:2582000,Worcester,city,MA,Incorporated place or consolidated balance,63,63,457,26,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,7,0,0,0,0
+place:2603000,Ann Arbor,city,MI,Incorporated place or consolidated balance,56,56,394,26,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:2621000,Dearborn,city,MI,Incorporated place or consolidated balance,56,56,393,27,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:2622000,Detroit,city,MI,Incorporated place or consolidated balance,56,56,394,26,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:2634000,Grand Rapids,city,MI,Incorporated place or consolidated balance,56,56,394,26,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:2646000,Lansing,city,MI,Incorporated place or consolidated balance,56,56,314,106,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:2676460,Sterling Heights,city,MI,Incorporated place or consolidated balance,56,56,394,26,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:2684000,Warren,city,MI,Incorporated place or consolidated balance,56,56,394,26,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:2743000,Minneapolis,city,MN,Incorporated place or consolidated balance,56,56,394,26,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:2754880,Rochester,city,MN,Incorporated place or consolidated balance,56,56,394,26,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:2758000,St. Paul,city,MN,Incorporated place or consolidated balance,56,56,394,26,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:2836000,Jackson,city,MS,Incorporated place or consolidated balance,56,56,314,106,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:2915670,Columbia,city,MO,Incorporated place or consolidated balance,56,56,394,26,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:2935000,Independence,city,MO,Incorporated place or consolidated balance,56,56,314,106,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:2938000,Kansas City,city,MO,Incorporated place or consolidated balance,56,56,314,106,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:2941348,Lee's Summit,city,MO,Incorporated place or consolidated balance,56,56,312,108,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:2965000,St. Louis,city,MO,Incorporated place or consolidated balance,56,56,394,26,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:2970000,Springfield,city,MO,Incorporated place or consolidated balance,56,56,314,106,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:3006550,Billings,city,MT,Incorporated place or consolidated balance,56,56,354,66,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:3128000,Lincoln,city,NE,Incorporated place or consolidated balance,56,56,384,36,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:3137000,Omaha,city,NE,Incorporated place or consolidated balance,56,56,344,76,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:3223770,Enterprise CDP,city,NV,Census-designated place,42,42,174,22,0,0,{},22,0,0,0,0,20,0,0,0,0,0,0,0,0,0
+place:3231900,Henderson,city,NV,Incorporated place or consolidated balance,56,56,394,26,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:3240000,Las Vegas,city,NV,Incorporated place or consolidated balance,56,56,398,22,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:3251800,North Las Vegas,city,NV,Incorporated place or consolidated balance,56,56,394,26,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:3254600,Paradise CDP,city,NV,Census-designated place,42,42,174,22,0,0,{},22,0,0,0,0,20,0,0,0,0,0,0,0,0,0
+place:3260600,Reno,city,NV,Incorporated place or consolidated balance,56,56,384,36,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:3268400,Sparks,city,NV,Incorporated place or consolidated balance,56,56,394,26,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:3268585,Spring Valley CDP,city,NV,Census-designated place,42,42,174,22,0,0,{},22,0,0,0,0,20,0,0,0,0,0,0,0,0,0
+place:3271400,Sunrise Manor CDP,city,NV,Census-designated place,42,42,174,22,0,0,{},22,0,0,0,0,20,0,0,0,0,0,0,0,0,0
+place:3345140,Manchester,city,NH,Incorporated place or consolidated balance,56,56,394,26,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:3421000,Elizabeth,city,NJ,Incorporated place or consolidated balance,56,56,394,26,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:3436000,Jersey City,city,NJ,Incorporated place or consolidated balance,56,56,394,26,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:3451000,Newark,city,NJ,Incorporated place or consolidated balance,56,56,394,26,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:3457000,Paterson,city,NJ,Incorporated place or consolidated balance,56,56,394,26,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:3502000,Albuquerque,city,NM,Incorporated place or consolidated balance,56,56,394,26,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:3539380,Las Cruces,city,NM,Incorporated place or consolidated balance,56,56,384,36,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:3563460,Rio Rancho,city,NM,Incorporated place or consolidated balance,56,56,314,106,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:3601000,Albany,city,NY,Incorporated place or consolidated balance,65,65,466,26,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,9,0,0,0
+place:3611000,Buffalo,city,NY,Incorporated place or consolidated balance,65,65,466,26,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,9,0,0,0
+place:3651000,New York,city,NY,Incorporated place or consolidated balance,70,70,766,22,93,1,"{""unemployment_nsa_city_monthly"": ""2026-10""}",22,0,6,0,0,20,10,0,0,0,0,0,4,8,0
+place:3663000,Rochester,city,NY,Incorporated place or consolidated balance,65,65,466,26,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,9,0,0,0
+place:3673000,Syracuse,city,NY,Incorporated place or consolidated balance,65,65,466,26,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,9,0,0,0
+place:3684000,Yonkers,city,NY,Incorporated place or consolidated balance,65,65,466,26,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,9,0,0,0
+place:3710740,Cary,city,NC,Incorporated place or consolidated balance,56,56,314,106,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:3712000,Charlotte,city,NC,Incorporated place or consolidated balance,46,46,238,22,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,0,0,0,0,0,0,0,0,0
+place:3714100,Concord,city,NC,Incorporated place or consolidated balance,46,46,232,28,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,0,0,0,0,0,0,0,0,0
+place:3719000,Durham,city,NC,Incorporated place or consolidated balance,56,56,314,106,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:3722920,Fayetteville,city,NC,Incorporated place or consolidated balance,56,56,394,26,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:3728000,Greensboro,city,NC,Incorporated place or consolidated balance,56,56,394,26,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:3731400,High Point,city,NC,Incorporated place or consolidated balance,56,56,314,106,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:3755000,Raleigh,city,NC,Incorporated place or consolidated balance,56,56,314,106,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:3774440,Wilmington,city,NC,Incorporated place or consolidated balance,46,46,234,26,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,0,0,0,0,0,0,0,0,0
+place:3775000,Winston-Salem,city,NC,Incorporated place or consolidated balance,56,56,394,26,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:3825700,Fargo,city,ND,Incorporated place or consolidated balance,46,46,234,26,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,0,0,0,0,0,0,0,0,0
+place:3901000,Akron,city,OH,Incorporated place or consolidated balance,56,56,244,176,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:3915000,Cincinnati,city,OH,Incorporated place or consolidated balance,56,56,394,26,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:3916000,Cleveland,city,OH,Incorporated place or consolidated balance,56,56,394,26,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:3918000,Columbus,city,OH,Incorporated place or consolidated balance,56,56,318,102,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:3921000,Dayton,city,OH,Incorporated place or consolidated balance,56,56,394,26,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:3977000,Toledo,city,OH,Incorporated place or consolidated balance,56,56,394,26,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:4009050,Broken Arrow,city,OK,Incorporated place or consolidated balance,56,56,314,106,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:4023200,Edmond,city,OK,Incorporated place or consolidated balance,56,56,394,26,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:4052500,Norman,city,OK,Incorporated place or consolidated balance,56,56,394,26,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:4055000,Oklahoma City,city,OK,Incorporated place or consolidated balance,56,56,318,102,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:4075000,Tulsa,city,OK,Incorporated place or consolidated balance,56,56,314,106,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:4105800,Bend,city,OR,Incorporated place or consolidated balance,56,53,371,49,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:4123850,Eugene,city,OR,Incorporated place or consolidated balance,56,53,391,29,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:4131250,Gresham,city,OR,Incorporated place or consolidated balance,56,53,391,29,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:4134100,Hillsboro,city,OR,Incorporated place or consolidated balance,56,53,391,29,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:4159000,Portland,city,OR,Incorporated place or consolidated balance,46,43,231,29,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,0,0,0,0,0,0,0,0,0
+place:4164900,Salem,city,OR,Incorporated place or consolidated balance,56,53,311,109,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:4202000,Allentown,city,PA,Incorporated place or consolidated balance,56,39,369,51,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,3,10,0,0,0,0,0,0,0,0
+place:4260000,Philadelphia,city,PA,Incorporated place or consolidated balance,56,39,381,39,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,3,10,0,0,0,0,0,0,0,0
+place:4261000,Pittsburgh,city,PA,Incorporated place or consolidated balance,56,39,377,43,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,3,10,0,0,0,0,0,0,0,0
+place:4459000,Providence,city,RI,Incorporated place or consolidated balance,56,56,394,26,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:4513330,Charleston,city,SC,Incorporated place or consolidated balance,56,56,314,106,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:4516000,Columbia,city,SC,Incorporated place or consolidated balance,56,56,314,106,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:4550875,North Charleston,city,SC,Incorporated place or consolidated balance,56,56,314,106,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:4659020,Sioux Falls,city,SD,Incorporated place or consolidated balance,56,53,311,109,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:4714000,Chattanooga,city,TN,Incorporated place or consolidated balance,56,53,381,39,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:4715160,Clarksville,city,TN,Incorporated place or consolidated balance,56,53,391,29,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:4740000,Knoxville,city,TN,Incorporated place or consolidated balance,56,53,391,29,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:4748000,Memphis,city,TN,Incorporated place or consolidated balance,46,43,231,29,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,0,0,0,0,0,0,0,0,0
+place:4751560,Murfreesboro,city,TN,Incorporated place or consolidated balance,56,53,391,29,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:4752006,Nashville-Davidson metropolitan government (balance),city,TN,Incorporated place or consolidated balance,42,39,171,25,0,0,{},22,0,0,0,0,17,0,0,0,0,0,0,0,0,0
+place:4801000,Abilene,city,TX,Incorporated place or consolidated balance,56,53,311,109,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:4801924,Allen,city,TX,Incorporated place or consolidated balance,56,53,389,31,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:4803000,Amarillo,city,TX,Incorporated place or consolidated balance,56,53,311,109,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:4804000,Arlington,city,TX,Incorporated place or consolidated balance,56,53,391,29,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:4804462,Atascocita CDP,city,TX,Census-designated place,42,39,163,33,0,0,{},22,0,0,0,0,17,0,0,0,0,0,0,0,0,0
+place:4805000,Austin,city,TX,Incorporated place or consolidated balance,56,53,315,105,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:4807000,Beaumont,city,TX,Incorporated place or consolidated balance,56,53,391,29,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:4810768,Brownsville,city,TX,Incorporated place or consolidated balance,56,53,391,29,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:4813024,Carrollton,city,TX,Incorporated place or consolidated balance,56,53,310,110,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:4815976,College Station,city,TX,Incorporated place or consolidated balance,56,53,381,39,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:4816432,Conroe,city,TX,Incorporated place or consolidated balance,56,53,389,31,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:4817000,Corpus Christi,city,TX,Incorporated place or consolidated balance,56,53,311,109,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:4819000,Dallas,city,TX,Incorporated place or consolidated balance,56,53,315,105,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:4819972,Denton,city,TX,Incorporated place or consolidated balance,56,53,381,39,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:4822660,Edinburg,city,TX,Incorporated place or consolidated balance,56,53,391,29,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:4824000,El Paso,city,TX,Incorporated place or consolidated balance,56,53,395,25,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:4827000,Fort Worth,city,TX,Incorporated place or consolidated balance,56,53,285,135,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:4827684,Frisco,city,TX,Incorporated place or consolidated balance,56,53,310,110,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:4829000,Garland,city,TX,Incorporated place or consolidated balance,56,53,311,109,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:4829336,Georgetown,city,TX,Incorporated place or consolidated balance,56,53,381,39,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:4830464,Grand Prairie,city,TX,Incorporated place or consolidated balance,56,53,311,109,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:4835000,Houston,city,TX,Incorporated place or consolidated balance,56,53,315,105,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:4837000,Irving,city,TX,Incorporated place or consolidated balance,56,53,391,29,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:4839148,Killeen,city,TX,Incorporated place or consolidated balance,56,53,391,29,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:4841464,Laredo,city,TX,Incorporated place or consolidated balance,56,53,381,39,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:4841980,League City,city,TX,Incorporated place or consolidated balance,56,53,309,111,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:4842508,Lewisville,city,TX,Incorporated place or consolidated balance,56,53,311,109,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:4845000,Lubbock,city,TX,Incorporated place or consolidated balance,56,53,381,39,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:4845384,McAllen,city,TX,Incorporated place or consolidated balance,56,53,391,29,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:4845744,McKinney,city,TX,Incorporated place or consolidated balance,56,53,391,29,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:4847892,Mesquite,city,TX,Incorporated place or consolidated balance,56,53,311,109,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:4848072,Midland,city,TX,Incorporated place or consolidated balance,56,53,311,109,92,1,"{""unemployment_nsa_city_monthly"": ""2026-09""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:4850820,New Braunfels,city,TX,Incorporated place or consolidated balance,56,53,311,109,85,1,"{""unemployment_nsa_city_monthly"": ""2026-02""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:4853388,Odessa,city,TX,Incorporated place or consolidated balance,56,53,311,109,85,1,"{""unemployment_nsa_city_monthly"": ""2026-02""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:4856000,Pasadena,city,TX,Incorporated place or consolidated balance,56,53,391,29,85,1,"{""unemployment_nsa_city_monthly"": ""2026-02""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:4856348,Pearland,city,TX,Incorporated place or consolidated balance,56,53,307,113,85,1,"{""unemployment_nsa_city_monthly"": ""2026-02""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:4858016,Plano,city,TX,Incorporated place or consolidated balance,56,53,311,109,85,1,"{""unemployment_nsa_city_monthly"": ""2026-02""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:4861796,Richardson,city,TX,Incorporated place or consolidated balance,56,53,311,109,85,1,"{""unemployment_nsa_city_monthly"": ""2026-02""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:4863500,Round Rock,city,TX,Incorporated place or consolidated balance,56,53,311,109,85,1,"{""unemployment_nsa_city_monthly"": ""2026-02""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:4865000,San Antonio,city,TX,Incorporated place or consolidated balance,56,53,315,105,85,1,"{""unemployment_nsa_city_monthly"": ""2026-02""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:4870808,Sugar Land,city,TX,Incorporated place or consolidated balance,56,53,350,70,85,1,"{""unemployment_nsa_city_monthly"": ""2026-02""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:4872656,The Woodlands CDP,city,TX,Census-designated place,42,39,170,26,0,0,{},22,0,0,0,0,17,0,0,0,0,0,0,0,0,0
+place:4874144,Tyler,city,TX,Incorporated place or consolidated balance,56,53,381,39,85,1,"{""unemployment_nsa_city_monthly"": ""2026-02""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:4876000,Waco,city,TX,Incorporated place or consolidated balance,56,53,391,29,85,1,"{""unemployment_nsa_city_monthly"": ""2026-02""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:4879000,Wichita Falls,city,TX,Incorporated place or consolidated balance,56,53,391,29,85,1,"{""unemployment_nsa_city_monthly"": ""2026-02""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:4962470,Provo,city,UT,Incorporated place or consolidated balance,56,56,394,26,85,1,"{""unemployment_nsa_city_monthly"": ""2026-02""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:4965330,St. George,city,UT,Incorporated place or consolidated balance,56,56,394,26,85,1,"{""unemployment_nsa_city_monthly"": ""2026-02""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:4967000,Salt Lake City,city,UT,Incorporated place or consolidated balance,56,56,394,26,85,1,"{""unemployment_nsa_city_monthly"": ""2026-02""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:4982950,West Jordan,city,UT,Incorporated place or consolidated balance,56,56,394,26,85,1,"{""unemployment_nsa_city_monthly"": ""2026-02""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:4983470,West Valley City,city,UT,Incorporated place or consolidated balance,56,56,394,26,85,1,"{""unemployment_nsa_city_monthly"": ""2026-02""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:5101000,Alexandria,city,VA,Incorporated place or consolidated balance,56,56,394,26,85,1,"{""unemployment_nsa_city_monthly"": ""2026-02""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:5103000,Arlington CDP,city,VA,Census-designated place,42,42,174,22,0,0,{},22,0,0,0,0,20,0,0,0,0,0,0,0,0,0
+place:5116000,Chesapeake,city,VA,Incorporated place or consolidated balance,56,56,394,26,85,1,"{""unemployment_nsa_city_monthly"": ""2026-02""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:5135000,Hampton,city,VA,Incorporated place or consolidated balance,56,56,394,26,85,1,"{""unemployment_nsa_city_monthly"": ""2026-02""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:5156000,Newport News,city,VA,Incorporated place or consolidated balance,56,56,394,26,85,1,"{""unemployment_nsa_city_monthly"": ""2026-02""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:5157000,Norfolk,city,VA,Incorporated place or consolidated balance,56,56,394,26,85,1,"{""unemployment_nsa_city_monthly"": ""2026-02""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:5167000,Richmond,city,VA,Incorporated place or consolidated balance,56,56,394,26,85,1,"{""unemployment_nsa_city_monthly"": ""2026-02""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:5176432,Suffolk,city,VA,Incorporated place or consolidated balance,56,56,394,26,85,1,"{""unemployment_nsa_city_monthly"": ""2026-02""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:5182000,Virginia Beach,city,VA,Incorporated place or consolidated balance,56,56,394,26,85,1,"{""unemployment_nsa_city_monthly"": ""2026-02""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:5305210,Bellevue,city,WA,Incorporated place or consolidated balance,56,53,378,42,93,1,"{""unemployment_nsa_city_monthly"": ""2026-10""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:5322640,Everett,city,WA,Incorporated place or consolidated balance,56,53,391,29,93,1,"{""unemployment_nsa_city_monthly"": ""2026-10""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:5335415,Kent,city,WA,Incorporated place or consolidated balance,56,53,391,29,93,1,"{""unemployment_nsa_city_monthly"": ""2026-10""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:5357745,Renton,city,WA,Incorporated place or consolidated balance,56,53,391,29,93,1,"{""unemployment_nsa_city_monthly"": ""2026-10""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:5363000,Seattle,city,WA,Incorporated place or consolidated balance,56,53,395,25,93,1,"{""unemployment_nsa_city_monthly"": ""2026-10""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:5367000,Spokane,city,WA,Incorporated place or consolidated balance,56,53,381,39,93,1,"{""unemployment_nsa_city_monthly"": ""2026-10""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:5367167,Spokane Valley,city,WA,Incorporated place or consolidated balance,56,53,391,29,93,1,"{""unemployment_nsa_city_monthly"": ""2026-10""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:5370000,Tacoma,city,WA,Incorporated place or consolidated balance,56,53,391,29,93,1,"{""unemployment_nsa_city_monthly"": ""2026-10""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:5374060,Vancouver,city,WA,Incorporated place or consolidated balance,56,53,391,29,93,1,"{""unemployment_nsa_city_monthly"": ""2026-10""}",22,0,4,0,0,17,10,0,0,0,0,0,0,0,0
+place:5531000,Green Bay,city,WI,Incorporated place or consolidated balance,56,56,394,26,85,1,"{""unemployment_nsa_city_monthly"": ""2026-02""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:5548000,Madison,city,WI,Incorporated place or consolidated balance,56,56,374,46,85,1,"{""unemployment_nsa_city_monthly"": ""2026-02""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+place:5553000,Milwaukee,city,WI,Incorporated place or consolidated balance,56,56,314,106,85,1,"{""unemployment_nsa_city_monthly"": ""2026-02""}",22,0,4,0,0,20,10,0,0,0,0,0,0,0,0
+state:01,Alabama,state,AL,,80,80,777,48,155,1,"{""house_price_sa_quarterly"": ""2026-Q3"", ""house_price_yoy_quarterly"": ""2026-Q3"", ""unemployment_sa_monthly"": ""2026-10""}",22,8,6,0,6,0,10,11,7,2,0,0,0,0,8
+state:02,Alaska,state,AK,,80,80,777,48,155,1,"{""house_price_sa_quarterly"": ""2026-Q3"", ""house_price_yoy_quarterly"": ""2026-Q3"", ""unemployment_sa_monthly"": ""2026-10""}",22,8,6,0,6,0,10,11,7,2,0,0,0,0,8
+state:04,Arizona,state,AZ,,80,80,777,48,155,1,"{""house_price_sa_quarterly"": ""2026-Q3"", ""house_price_yoy_quarterly"": ""2026-Q3"", ""unemployment_sa_monthly"": ""2026-10""}",22,8,6,0,6,0,10,11,7,2,0,0,0,0,8
+state:05,Arkansas,state,AR,,80,80,777,48,155,1,"{""house_price_sa_quarterly"": ""2026-Q3"", ""house_price_yoy_quarterly"": ""2026-Q3"", ""unemployment_sa_monthly"": ""2026-10""}",22,8,6,0,6,0,10,11,7,2,0,0,0,0,8
+state:06,California,state,CA,,80,80,777,48,155,1,"{""house_price_sa_quarterly"": ""2026-Q3"", ""house_price_yoy_quarterly"": ""2026-Q3"", ""unemployment_sa_monthly"": ""2026-10""}",22,8,6,0,6,0,10,11,7,2,0,0,0,0,8
+state:08,Colorado,state,CO,,80,80,777,48,155,1,"{""house_price_sa_quarterly"": ""2026-Q3"", ""house_price_yoy_quarterly"": ""2026-Q3"", ""unemployment_sa_monthly"": ""2026-10""}",22,8,6,0,6,0,10,11,7,2,0,0,0,0,8
+state:09,Connecticut,state,CT,,80,80,777,48,155,1,"{""house_price_sa_quarterly"": ""2026-Q3"", ""house_price_yoy_quarterly"": ""2026-Q3"", ""unemployment_sa_monthly"": ""2026-10""}",22,8,6,0,6,0,10,11,7,2,0,0,0,0,8
+state:10,Delaware,state,DE,,80,80,777,48,155,1,"{""house_price_sa_quarterly"": ""2026-Q3"", ""house_price_yoy_quarterly"": ""2026-Q3"", ""unemployment_sa_monthly"": ""2026-10""}",22,8,6,0,6,0,10,11,7,2,0,0,0,0,8
+state:11,District of Columbia,state,DC,,69,69,689,48,155,1,"{""house_price_sa_quarterly"": ""2026-Q3"", ""house_price_yoy_quarterly"": ""2026-Q3"", ""unemployment_sa_monthly"": ""2026-10""}",22,8,6,0,6,0,10,0,7,2,0,0,0,0,8
+state:12,Florida,state,FL,,80,80,777,48,155,1,"{""house_price_sa_quarterly"": ""2026-Q3"", ""house_price_yoy_quarterly"": ""2026-Q3"", ""unemployment_sa_monthly"": ""2026-10""}",22,8,6,0,6,0,10,11,7,2,0,0,0,0,8
+state:13,Georgia,state,GA,,80,80,777,48,155,1,"{""house_price_sa_quarterly"": ""2026-Q3"", ""house_price_yoy_quarterly"": ""2026-Q3"", ""unemployment_sa_monthly"": ""2026-10""}",22,8,6,0,6,0,10,11,7,2,0,0,0,0,8
+state:15,Hawaii,state,HI,,80,80,777,48,155,1,"{""house_price_sa_quarterly"": ""2026-Q3"", ""house_price_yoy_quarterly"": ""2026-Q3"", ""unemployment_sa_monthly"": ""2026-10""}",22,8,6,0,6,0,10,11,7,2,0,0,0,0,8
+state:16,Idaho,state,ID,,80,80,777,48,155,1,"{""house_price_sa_quarterly"": ""2026-Q3"", ""house_price_yoy_quarterly"": ""2026-Q3"", ""unemployment_sa_monthly"": ""2026-10""}",22,8,6,0,6,0,10,11,7,2,0,0,0,0,8
+state:17,Illinois,state,IL,,80,80,777,48,155,1,"{""house_price_sa_quarterly"": ""2026-Q3"", ""house_price_yoy_quarterly"": ""2026-Q3"", ""unemployment_sa_monthly"": ""2026-10""}",22,8,6,0,6,0,10,11,7,2,0,0,0,0,8
+state:18,Indiana,state,IN,,80,80,777,48,155,1,"{""house_price_sa_quarterly"": ""2026-Q3"", ""house_price_yoy_quarterly"": ""2026-Q3"", ""unemployment_sa_monthly"": ""2026-10""}",22,8,6,0,6,0,10,11,7,2,0,0,0,0,8
+state:19,Iowa,state,IA,,80,80,777,48,155,1,"{""house_price_sa_quarterly"": ""2026-Q3"", ""house_price_yoy_quarterly"": ""2026-Q3"", ""unemployment_sa_monthly"": ""2026-10""}",22,8,6,0,6,0,10,11,7,2,0,0,0,0,8
+state:20,Kansas,state,KS,,80,80,777,48,155,1,"{""house_price_sa_quarterly"": ""2026-Q3"", ""house_price_yoy_quarterly"": ""2026-Q3"", ""unemployment_sa_monthly"": ""2026-10""}",22,8,6,0,6,0,10,11,7,2,0,0,0,0,8
+state:21,Kentucky,state,KY,,80,80,777,48,155,1,"{""house_price_sa_quarterly"": ""2026-Q3"", ""house_price_yoy_quarterly"": ""2026-Q3"", ""unemployment_sa_monthly"": ""2026-10""}",22,8,6,0,6,0,10,11,7,2,0,0,0,0,8
+state:22,Louisiana,state,LA,,80,80,777,48,155,1,"{""house_price_sa_quarterly"": ""2026-Q3"", ""house_price_yoy_quarterly"": ""2026-Q3"", ""unemployment_sa_monthly"": ""2026-10""}",22,8,6,0,6,0,10,11,7,2,0,0,0,0,8
+state:23,Maine,state,ME,,80,80,777,48,155,1,"{""house_price_sa_quarterly"": ""2026-Q3"", ""house_price_yoy_quarterly"": ""2026-Q3"", ""unemployment_sa_monthly"": ""2026-10""}",22,8,6,0,6,0,10,11,7,2,0,0,0,0,8
+state:24,Maryland,state,MD,,80,80,777,48,155,1,"{""house_price_sa_quarterly"": ""2026-Q3"", ""house_price_yoy_quarterly"": ""2026-Q3"", ""unemployment_sa_monthly"": ""2026-10""}",22,8,6,0,6,0,10,11,7,2,0,0,0,0,8
+state:25,Massachusetts,state,MA,,80,80,777,48,155,1,"{""house_price_sa_quarterly"": ""2026-Q3"", ""house_price_yoy_quarterly"": ""2026-Q3"", ""unemployment_sa_monthly"": ""2026-10""}",22,8,6,0,6,0,10,11,7,2,0,0,0,0,8
+state:26,Michigan,state,MI,,80,80,777,48,155,1,"{""house_price_sa_quarterly"": ""2026-Q3"", ""house_price_yoy_quarterly"": ""2026-Q3"", ""unemployment_sa_monthly"": ""2026-10""}",22,8,6,0,6,0,10,11,7,2,0,0,0,0,8
+state:27,Minnesota,state,MN,,80,80,777,48,155,1,"{""house_price_sa_quarterly"": ""2026-Q3"", ""house_price_yoy_quarterly"": ""2026-Q3"", ""unemployment_sa_monthly"": ""2026-10""}",22,8,6,0,6,0,10,11,7,2,0,0,0,0,8
+state:28,Mississippi,state,MS,,80,80,777,48,155,1,"{""house_price_sa_quarterly"": ""2026-Q3"", ""house_price_yoy_quarterly"": ""2026-Q3"", ""unemployment_sa_monthly"": ""2026-10""}",22,8,6,0,6,0,10,11,7,2,0,0,0,0,8
+state:29,Missouri,state,MO,,80,80,777,48,155,1,"{""house_price_sa_quarterly"": ""2026-Q3"", ""house_price_yoy_quarterly"": ""2026-Q3"", ""unemployment_sa_monthly"": ""2026-10""}",22,8,6,0,6,0,10,11,7,2,0,0,0,0,8
+state:30,Montana,state,MT,,80,80,777,48,155,1,"{""house_price_sa_quarterly"": ""2026-Q3"", ""house_price_yoy_quarterly"": ""2026-Q3"", ""unemployment_sa_monthly"": ""2026-10""}",22,8,6,0,6,0,10,11,7,2,0,0,0,0,8
+state:31,Nebraska,state,NE,,80,80,777,48,155,1,"{""house_price_sa_quarterly"": ""2026-Q3"", ""house_price_yoy_quarterly"": ""2026-Q3"", ""unemployment_sa_monthly"": ""2026-10""}",22,8,6,0,6,0,10,11,7,2,0,0,0,0,8
+state:32,Nevada,state,NV,,80,80,777,48,155,1,"{""house_price_sa_quarterly"": ""2026-Q3"", ""house_price_yoy_quarterly"": ""2026-Q3"", ""unemployment_sa_monthly"": ""2026-10""}",22,8,6,0,6,0,10,11,7,2,0,0,0,0,8
+state:33,New Hampshire,state,NH,,80,80,777,48,155,1,"{""house_price_sa_quarterly"": ""2026-Q3"", ""house_price_yoy_quarterly"": ""2026-Q3"", ""unemployment_sa_monthly"": ""2026-10""}",22,8,6,0,6,0,10,11,7,2,0,0,0,0,8
+state:34,New Jersey,state,NJ,,80,80,777,48,155,1,"{""house_price_sa_quarterly"": ""2026-Q3"", ""house_price_yoy_quarterly"": ""2026-Q3"", ""unemployment_sa_monthly"": ""2026-10""}",22,8,6,0,6,0,10,11,7,2,0,0,0,0,8
+state:35,New Mexico,state,NM,,80,80,777,48,155,1,"{""house_price_sa_quarterly"": ""2026-Q3"", ""house_price_yoy_quarterly"": ""2026-Q3"", ""unemployment_sa_monthly"": ""2026-10""}",22,8,6,0,6,0,10,11,7,2,0,0,0,0,8
+state:36,New York,state,NY,,80,80,777,48,155,1,"{""house_price_sa_quarterly"": ""2026-Q3"", ""house_price_yoy_quarterly"": ""2026-Q3"", ""unemployment_sa_monthly"": ""2026-10""}",22,8,6,0,6,0,10,11,7,2,0,0,0,0,8
+state:37,North Carolina,state,NC,,80,80,777,48,155,1,"{""house_price_sa_quarterly"": ""2026-Q3"", ""house_price_yoy_quarterly"": ""2026-Q3"", ""unemployment_sa_monthly"": ""2026-10""}",22,8,6,0,6,0,10,11,7,2,0,0,0,0,8
+state:38,North Dakota,state,ND,,80,80,777,48,155,1,"{""house_price_sa_quarterly"": ""2026-Q3"", ""house_price_yoy_quarterly"": ""2026-Q3"", ""unemployment_sa_monthly"": ""2026-10""}",22,8,6,0,6,0,10,11,7,2,0,0,0,0,8
+state:39,Ohio,state,OH,,80,80,777,48,155,1,"{""house_price_sa_quarterly"": ""2026-Q3"", ""house_price_yoy_quarterly"": ""2026-Q3"", ""unemployment_sa_monthly"": ""2026-10""}",22,8,6,0,6,0,10,11,7,2,0,0,0,0,8
+state:40,Oklahoma,state,OK,,80,80,777,48,155,1,"{""house_price_sa_quarterly"": ""2026-Q3"", ""house_price_yoy_quarterly"": ""2026-Q3"", ""unemployment_sa_monthly"": ""2026-10""}",22,8,6,0,6,0,10,11,7,2,0,0,0,0,8
+state:41,Oregon,state,OR,,80,80,777,48,155,1,"{""house_price_sa_quarterly"": ""2026-Q3"", ""house_price_yoy_quarterly"": ""2026-Q3"", ""unemployment_sa_monthly"": ""2026-10""}",22,8,6,0,6,0,10,11,7,2,0,0,0,0,8
+state:42,Pennsylvania,state,PA,,80,80,777,48,155,1,"{""house_price_sa_quarterly"": ""2026-Q3"", ""house_price_yoy_quarterly"": ""2026-Q3"", ""unemployment_sa_monthly"": ""2026-10""}",22,8,6,0,6,0,10,11,7,2,0,0,0,0,8
+state:44,Rhode Island,state,RI,,80,80,777,48,155,1,"{""house_price_sa_quarterly"": ""2026-Q3"", ""house_price_yoy_quarterly"": ""2026-Q3"", ""unemployment_sa_monthly"": ""2026-10""}",22,8,6,0,6,0,10,11,7,2,0,0,0,0,8
+state:45,South Carolina,state,SC,,80,80,777,48,155,1,"{""house_price_sa_quarterly"": ""2026-Q3"", ""house_price_yoy_quarterly"": ""2026-Q3"", ""unemployment_sa_monthly"": ""2026-10""}",22,8,6,0,6,0,10,11,7,2,0,0,0,0,8
+state:46,South Dakota,state,SD,,80,80,777,48,155,1,"{""house_price_sa_quarterly"": ""2026-Q3"", ""house_price_yoy_quarterly"": ""2026-Q3"", ""unemployment_sa_monthly"": ""2026-10""}",22,8,6,0,6,0,10,11,7,2,0,0,0,0,8
+state:47,Tennessee,state,TN,,80,80,777,48,155,1,"{""house_price_sa_quarterly"": ""2026-Q3"", ""house_price_yoy_quarterly"": ""2026-Q3"", ""unemployment_sa_monthly"": ""2026-10""}",22,8,6,0,6,0,10,11,7,2,0,0,0,0,8
+state:48,Texas,state,TX,,80,80,777,48,155,1,"{""house_price_sa_quarterly"": ""2026-Q3"", ""house_price_yoy_quarterly"": ""2026-Q3"", ""unemployment_sa_monthly"": ""2026-10""}",22,8,6,0,6,0,10,11,7,2,0,0,0,0,8
+state:49,Utah,state,UT,,80,80,777,48,155,1,"{""house_price_sa_quarterly"": ""2026-Q3"", ""house_price_yoy_quarterly"": ""2026-Q3"", ""unemployment_sa_monthly"": ""2026-10""}",22,8,6,0,6,0,10,11,7,2,0,0,0,0,8
+state:50,Vermont,state,VT,,80,80,775,50,155,1,"{""house_price_sa_quarterly"": ""2026-Q3"", ""house_price_yoy_quarterly"": ""2026-Q3"", ""unemployment_sa_monthly"": ""2026-10""}",22,8,6,0,6,0,10,11,7,2,0,0,0,0,8
+state:51,Virginia,state,VA,,80,80,777,48,155,1,"{""house_price_sa_quarterly"": ""2026-Q3"", ""house_price_yoy_quarterly"": ""2026-Q3"", ""unemployment_sa_monthly"": ""2026-10""}",22,8,6,0,6,0,10,11,7,2,0,0,0,0,8
+state:53,Washington,state,WA,,80,80,777,48,155,1,"{""house_price_sa_quarterly"": ""2026-Q3"", ""house_price_yoy_quarterly"": ""2026-Q3"", ""unemployment_sa_monthly"": ""2026-10""}",22,8,6,0,6,0,10,11,7,2,0,0,0,0,8
+state:54,West Virginia,state,WV,,80,80,777,48,155,1,"{""house_price_sa_quarterly"": ""2026-Q3"", ""house_price_yoy_quarterly"": ""2026-Q3"", ""unemployment_sa_monthly"": ""2026-10""}",22,8,6,0,6,0,10,11,7,2,0,0,0,0,8
+state:55,Wisconsin,state,WI,,80,80,777,48,155,1,"{""house_price_sa_quarterly"": ""2026-Q3"", ""house_price_yoy_quarterly"": ""2026-Q3"", ""unemployment_sa_monthly"": ""2026-10""}",22,8,6,0,6,0,10,11,7,2,0,0,0,0,8
+state:56,Wyoming,state,WY,,80,80,777,48,155,1,"{""house_price_sa_quarterly"": ""2026-Q3"", ""house_price_yoy_quarterly"": ""2026-Q3"", ""unemployment_sa_monthly"": ""2026-10""}",22,8,6,0,6,0,10,11,7,2,0,0,0,0,8
