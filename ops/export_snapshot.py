@@ -92,9 +92,14 @@ def monitor_rows(release, catalog, pulse):
             url = source["url"]
             if any(start <= period <= end for start, end in series.get("partnerCoverage", [])):
                 url = series["partnerUrl"]
+            note = series.get("footnotes", {}).get(period, "")
+            for previous in series.get("retainedReleases", []):
+                if any(start <= period <= end for start, end in previous["periods"]):
+                    note = f"{note} Retained from verified release {previous['release']} after an API quota limit.".strip()
+                    break
             ref = f"data/releases/{release}/pulse.json#/series/{idx}/points/{i}"
             yield point(period, value, release, geo, metric, url, ref) + [
-                metric.get("adjustment"), series.get("sourceSeriesId"), series.get("footnotes", {}).get(period),
+                metric.get("adjustment"), series.get("sourceSeriesId"), note,
                 series.get("note"),
             ]
 

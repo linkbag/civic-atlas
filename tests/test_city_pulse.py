@@ -113,3 +113,24 @@ class CityMonitorTests(unittest.TestCase):
                     file.write_text(heading+valid.replace(", CA",", TX"))
                     with self.assertRaisesRegex(ValueError,"Conflicting state"):
                         pulse.city_reference(c,2025,path)
+
+    def test_quota_keeps_known_revisions_only_from_an_unchanged_or_older_bulk_baseline(self):
+        gid = "place:0667000"
+        month = pulse.serial_period(2025, 1, 12)
+        series = {"geo": gid, "sourceSeriesId": A, "metric": pulse.CITY_MONTHLY,
+                  "points": [["2025-01", 5.1], ["2025-02", None], ["2025-03", 3.2], ["2025-04", 3.9]],
+                  "apiCoverage": [["2025-01", "2025-03"]]}
+        base = {"url": pulse.BLS + "la.data.65.City", "sha256": "a" * 64,
+                "lastModified": "Mon, 16 Nov 2026 19:04:05 GMT"}
+        prior = ("b" * 20, "c" * 64, {"sources": [{"id": pulse.CITY_LAUS, "artifacts": [base]}], "series": [series]})
+        for sha, stamp, keep in [(base["sha256"], base["lastModified"], True),
+                                 ("d" * 64, "Tue, 17 Nov 2026 19:04:05 GMT", False),
+                                 ("e" * 64, "Sun, 15 Nov 2026 19:04:05 GMT", True)]:
+            with self.subTest(stamp=stamp):
+                incoming = {gid: {month: 4.2, month+1: 5.0, month+2: None, month+3: 4.0}}
+                receipt = {**base, "sha256": sha, "lastModified": stamp}
+                groups = pulse.retain_published_cells(prior, {A: gid}, {A}, 2025, incoming, {gid: {}},
+                                                      bulk_receipt=receipt, authoritative={gid: {month+2}})
+                self.assertEqual(incoming[gid], {month: 5.1 if keep else 4.2, month+1: None if keep else 5.0,
+                                                month+2: None, month+3: 4.0})
+                self.assertEqual(groups.get(gid, {}).get(prior[:2], set()), {month, month+1} if keep else set())

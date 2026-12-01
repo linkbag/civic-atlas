@@ -10,6 +10,7 @@ import json
 import re
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 from urllib.parse import urljoin
 
@@ -158,6 +159,7 @@ def labor(cache, states, through):
     if quota["limitReached"]:
         raw, raw_notes, bulk_receipts = bulk_rates(cache, id_map, through, "la.data.3.AllStatesS")
         receipts.extend(bulk_receipts)
+        authoritative = {gid: set(periods) for gid, periods in values.items()}
         for gid, api_values in values.items():
             coverage[gid] = period_ranges(api_values)
             for i, v in api_values.items():
@@ -167,7 +169,7 @@ def labor(cache, states, through):
                     raw_notes[gid][i] = notes[gid][i]
         values, notes = raw, raw_notes
         retained = retain_published_cells(prior_monitor(ROOT / "dist/data"), id_map, set(quota["deferredSeries"]),
-                                          through, values, notes, MONTHLY)
+                                          through, values, notes, MONTHLY, bulk_receipts[0], authoritative)
     end = max(max(vals) for vals in values.values())
     out = []
     for sid, gid in id_map.items():
@@ -285,12 +287,33 @@ def prior_monitor(data_root):
     return release, digest, json.loads(raw)
 
 
-def retain_published_cells(prior, ids, deferred, through, values, notes, metric=CITY_MONTHLY):
+def previous_bulk_is_current(bundle, metric, receipt):
+    """Prove the current bulk baseline has not advanced past the verified release's baseline."""
+    if not receipt:
+        return False
+    source_id = CITY_LAUS if metric == CITY_MONTHLY else LAUS
+    for source in bundle.get("sources", []):
+        if source["id"] != source_id:
+            continue
+        for prior in source["artifacts"]:
+            if prior["url"] != receipt["url"]:
+                continue
+            if prior["sha256"] == receipt["sha256"]:
+                return True
+            if prior.get("lastModified") and receipt.get("lastModified"):
+                return parsedate_to_datetime(receipt["lastModified"]) < parsedate_to_datetime(prior["lastModified"])
+    return False
+
+
+def retain_published_cells(prior, ids, deferred, through, values, notes, metric=CITY_MONTHLY,
+                           bulk_receipt=None, authoritative=None):
     """Keep verified history on a cold acquisition cache or a changed batch."""
     retained = defaultdict(lambda: defaultdict(set))
     if not prior:
         return retained
     release, digest, bundle = prior
+    keep_api_revisions = previous_bulk_is_current(bundle, metric, bulk_receipt)
+    authoritative = authoritative or {}
     for series in bundle["series"]:
         sid, gid = series.get("sourceSeriesId"), series["geo"]
         if not sid and metric == MONTHLY and gid.startswith("state:"):
@@ -299,15 +322,18 @@ def retain_published_cells(prior, ids, deferred, through, values, notes, metric=
             continue
         for period, previous in series["points"]:
             year, month = map(int, period.split("-"))
-            if not FIRST <= year <= through or previous is None:
+            if not FIRST <= year <= through:
                 continue
             i = serial_period(year, month, 12)
-            if values[gid].get(i) is not None:
+            if i in authoritative.get(gid, ()) or previous == values[gid].get(i):
+                continue
+            original = next(((r["release"],r["sha256"]) for r in series.get("retainedReleases", [])
+                             if any(start <= period <= end for start, end in r["periods"])), None)
+            has_prior_api = original or any(start <= period <= end for start, end in series.get("apiCoverage", []))
+            if i in values[gid] and not (keep_api_revisions and has_prior_api):
                 continue
             values[gid][i] = previous
-            original = next(((r["release"],r["sha256"]) for r in series.get("retainedReleases", [])
-                             if any(start <= period <= end for start, end in r["periods"])), (release,digest))
-            retained[gid][original].add(i)
+            retained[gid][original or (release,digest)].add(i)
             notes[gid][i] = series.get("footnotes", {}).get(period) or "Retained published value. The BLS API revision check was quota-limited."
     return retained
 
@@ -391,8 +417,9 @@ def city_labor(cache, through, cohort_year, cohort_path=None, known_limit=None):
     partner, partner_receipts, partner_url = washington_updates(cache, ids, through, values, notes)
     retained = {}
     if quota["limitReached"]:
+        authoritative = {gid: set(recent[gid]) | partner[gid] for gid in ids.values()}
         retained = retain_published_cells(prior_monitor(ROOT / "dist/data"), ids, set(quota["deferredSeries"]),
-                                          through, values, notes)
+                                          through, values, notes, CITY_MONTHLY, bulk_receipts[0], authoritative)
     rows, latest_by_place = [], Counter()
     for sid, gid in ids.items():
         end = max(values[gid])
