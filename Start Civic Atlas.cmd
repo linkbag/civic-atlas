@@ -19,7 +19,10 @@ if errorlevel 1 (
 "%ATLAS_PY%" -c "import openpyxl, xlrd" >nul 2>nul
 if errorlevel 1 (
   "%ATLAS_PY%" -m pip install -r requirements.txt
-  if errorlevel 1 goto failed
+  if errorlevel 1 (
+    echo The bundled dataset is available offline. To enable fresh collection later, run:
+    echo   "%ATLAS_PY%" -m pip install -r requirements.txt
+  )
 )
 "%ATLAS_PY%" serve.py --port 8878 --no-ai --open
 if not errorlevel 1 exit /b 0

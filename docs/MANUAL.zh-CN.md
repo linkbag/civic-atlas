@@ -15,7 +15,7 @@ Civic Atlas 随附已采集的数据和读取公开来源的 Python 采集器。
 
 ## 在本机采集
 
-下载并解压仓库，或使用 Git 克隆。在 Windows 上安装 Python 后，可直接双击 `Start Civic Atlas.cmd`。首次启动会创建虚拟环境并安装采集依赖，默认关闭 AI。也可采用以下手动步骤。在包含 `serve.py` 的目录打开终端。需要 Python 3.11 或更高版本，以下示例使用 Python 3.13。
+下载并解压仓库，或使用 Git 克隆。在 Windows 上安装 Python 后，可直接双击 `Start Civic Atlas.cmd`。首次启动会创建虚拟环境并安装采集依赖，默认关闭 AI。如果首次下载依赖失败，启动器仍会打开随附数据。联网后安装依赖即可采集更新。也可采用以下手动步骤。在包含 `serve.py` 的目录打开终端。需要 Python 3.11 或更高版本，以下示例使用 Python 3.13。
 
 **Windows PowerShell**
 
@@ -52,7 +52,7 @@ python3 -m venv .venv
 
 1. 将公开仓库复刻到自己的 GitHub 账号，或使用自己有写入权限的副本。如 GitHub 提示，请在复刻仓库中启用 Actions。
 2. 在 **Actions** 中选择 **Refresh public data**，点击 **Run workflow**，从默认分支运行。
-3. 成功完成后，在运行结果页面下载名称以 **civic-atlas-verified** 开头的文件包。其中包括已校验的静态应用和 `dist/` 内的数据，以及地区覆盖情况 CSV。解压后运行 `python -m http.server 8000 --bind 127.0.0.1 --directory dist`，即可在[本机 8000 端口](http://127.0.0.1:8000/)查看结果。
+3. 成功完成后，在运行结果页面下载名称以 **civic-atlas-verified** 开头的文件包。包中有 `dist/` 目录下的应用和数据、地区覆盖表，以及 `downloads/` 中可直接分析的年度、月度和季度数据压缩包。解压运行结果后，执行 `python -m http.server 8000 --bind 127.0.0.1 --directory dist`，即可在[本机 8000 端口](http://127.0.0.1:8000/)查看结果。
 
 工作流会重新采集公开数据，提供保留 14 天的结果文件包。仓库内的数据和已上线的网站由维护者发布更新。如数据发布机构临时无法从 GitHub 的服务器访问，可查看错误所在的采集步骤并重试，也可改用本机采集。
 

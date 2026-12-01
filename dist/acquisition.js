@@ -14,7 +14,9 @@ function instructions(container) {
       "可在此查看、对比和导出已发布数据。如需从官方来源抓取更新，请在本机或自己的 GitHub 复刻仓库中运行采集器。两种方式均使用同一套 Python 采集流程，无需 AI 服务或 API 密钥。") +
     '</p><p><a class="source-link" href="' + guideURL() + '">' + t("Manual collection guide", "手动采集指南") +
     '</a> · <a class="source-link" href="' + repository + '/archive/refs/heads/main.zip">' +
-    t("Download code and datasets", "下载代码和数据集") + '</a></p></section>';
+    t("Download code and datasets", "下载代码和数据集") +
+    '</a> · <a class="source-link" href="'+repository+'/releases/latest">'+t("Download published CSV and JSON", "下载已发布的 CSV 和 JSON")+
+    '</a> · <a class="source-link" href="'+repository+'/actions/workflows/refresh.yml">'+t("GitHub collection workflow", "GitHub 采集工作流")+'</a></p></section>';
 }
 
 let redrawActive;

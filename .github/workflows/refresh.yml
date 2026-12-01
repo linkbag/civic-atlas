@@ -43,6 +43,8 @@ jobs:
         run: python -u pipeline/release.py
       - name: Verify both indexes, geographic coverage, and uncertainty
         run: python ops/audit_snapshot.py --csv coverage-by-geography.csv --census-cache "$HOME/.cache/civic-atlas/census"
+      - name: Export annual and subannual CSV tables
+        run: python ops/export_snapshot.py --output-dir downloads
       - name: Upload verified application and datasets
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -50,5 +52,6 @@ jobs:
           path: |
             dist/
             coverage-by-geography.csv
+            downloads/
           if-no-files-found: error
           retention-days: 14

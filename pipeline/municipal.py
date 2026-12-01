@@ -6,7 +6,7 @@ import json
 import math
 import re
 from collections import Counter, defaultdict
-from datetime import datetime
+from datetime import date, datetime, timezone
 from html.parser import HTMLParser
 from io import BytesIO
 from pathlib import Path
@@ -368,11 +368,47 @@ class ScheduleAYears(HTMLParser):
     def __init__(self):
         super().__init__()
         self.years = set()
+        self.year_select = False
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
-        if tag == "input" and attrs.get("name") == "islYear" and re.fullmatch(r"20\d\d", attrs.get("value", "")):
-            self.years.add(int(attrs["value"]))
+        year_control = "islYear" in (attrs.get("name"), attrs.get("id"))
+        if tag == "select":
+            self.year_select = year_control
+        if (tag == "option" and self.year_select) or (tag == "input" and year_control):
+            value = (attrs.get("value") or "").strip()
+            if re.fullmatch(r"20\d\d", value):
+                self.years.add(int(value))
+
+    def handle_endtag(self, tag):
+        if tag == "select":
+            self.year_select = False
+
+
+def access_denied(body):
+    """Some DLS responses are HTTP 200 HTML error pages."""
+    markers = rb"access denied|request rejected|request blocked|403 forbidden|verify you are human|just a moment\.\.\."
+    return bool(re.search(markers, body[:16000], flags=re.I))
+
+
+def schedule_a_years(archive, as_of=None):
+    body = archive.get(MA_FORM)
+    if access_denied(body):
+        raise ValueError("Massachusetts Schedule A report returned an access restriction")
+    selector = ScheduleAYears()
+    selector.feed(body.decode("utf-8", errors="replace"))
+    # Schedule A reports fiscal years ending June 30. A completed year is a
+    # candidate only; each pair of year-specific official Excel reports must prove it.
+    if as_of is None and getattr(archive, "offline", False):
+        stamp = archive.receipts[MA_FORM]["retrievedAt"]
+        as_of = datetime.fromisoformat(stamp.replace("Z", "+00:00")).date()
+    as_of = as_of or datetime.now(timezone.utc).date()
+    closed = as_of.year if as_of >= date(as_of.year, 7, 1) else as_of.year - 1
+    listed = sorted(y for y in selector.years if FIRST <= y <= closed)
+    complete = bool(listed) and listed == list(range(FIRST, closed + 1))
+    candidates = listed if complete else list(range(FIRST, closed + 1))
+    return candidates, {"source": MA_FORM, "method": "report selector" if complete else "direct fiscal-year exports",
+                        "listedYears": listed, "lastCompletedFiscalYear": closed, "unfiledYears": []}
 
 
 MA_FIELDS = {
@@ -388,11 +424,15 @@ MA_FIELDS = {
 def schedule_a_export(archive, year, kind):
     url = MA_REPORT + urlencode(dict(rdReport="ScheduleA.GeneralFund", islYear=year, islAmountType=kind,
                                      rdReportFormat="NativeExcel", rdExportTableID="xtGenFund", rdExcelOutputFormat="Excel2007"))
-    book = load_workbook(BytesIO(archive.get(url)), read_only=True, data_only=True)
+    body = archive.get(url)
+    if not body.startswith(b"PK"):
+        reason = "access restriction" if access_denied(body) else "response is not an Excel workbook"
+        raise ValueError(f"Massachusetts Schedule A FY{year} {kind}: {reason} at {url}")
+    book = load_workbook(BytesIO(body), read_only=True, data_only=True)
     try:
         reader = book.active.values
         fields = MA_FIELDS[kind]
-        raw_header = next(reader)
+        raw_header = next(reader, ())
         expected = ("DOR Code", "Municipality", "Fiscal Year", *fields)
         if set(raw_header) != set(expected) or len(raw_header) != len(expected):
             raise ValueError(f"Changed Schedule A {kind} categories in FY{year}: {raw_header!r}")
@@ -402,9 +442,11 @@ def schedule_a_export(archive, year, kind):
             code = str(record["DOR Code"])
             if code == "Totals:":
                 continue
-            if not re.fullmatch(r"\d{3}", code) or code in data or int(record["Fiscal Year"]) != year:
-                raise ValueError(f"Unexpected DOR municipality or fiscal year in {kind}: {row[:3]}")
-            data[code] = (record["Municipality"], {key: amount(record[key]) for key in fields})
+            name = record["Municipality"]
+            if (not re.fullmatch(r"\d{3}", code) or code in data or str(record["Fiscal Year"]).strip() != str(year)
+                    or not isinstance(name, str) or not name.strip()):
+                raise ValueError(f"Unexpected DOR municipality or fiscal year in FY{year} {kind}: {row[:3]}")
+            data[code] = (name.strip(), {key: amount(record[key]) for key in fields})
     finally:
         book.close()
     return url, data
@@ -426,11 +468,7 @@ def ma_values(income, expense, gid, year, checks):
 
 
 def massachusetts(archive, cohort, crosswalk, records, filings, checks):
-    selector = ScheduleAYears()
-    selector.feed(archive.get(MA_FORM).decode())
-    years = sorted(y for y in selector.years if y >= FIRST)
-    if not years or years != list(range(FIRST, max(years) + 1)):
-        raise ValueError("Incomplete fiscal-year selector on Massachusetts Schedule A report")
+    years, discovery = schedule_a_years(archive)
     names = {g["name"]: gid for gid, g in cohort.items() if g["state"] == "MA"}
     editions = []
     for year in years:
@@ -438,12 +476,21 @@ def massachusetts(archive, cohort, crosswalk, records, filings, checks):
         expense_url, expense = schedule_a_export(archive, year, "Expenditures")
         if income.keys() != expense.keys() or len(income) != 351:
             raise ValueError(f"Massachusetts workbook municipality roster changed in {year}")
-        files = [dict(year=year, url=income_url, table="Revenues"), dict(year=year, url=expense_url, table="Expenditures")]
-        editions.extend(files)
+        municipality_names = {name for name, _ in income.values()}
+        if len(municipality_names) != 351 or set(names) - municipality_names:
+            raise ValueError(f"Missing or duplicate Massachusetts municipality in FY{year}")
+        if any(income[code][0] != expense[code][0] for code in income):
+            raise ValueError(f"Municipality mismatch between Massachusetts DOR reports in FY{year}")
+        if not any(amount not in (None, 0) for schedule in (income, expense)
+                   for _, amounts in schedule.values() for amount in amounts.values()):
+            discovery["unfiledYears"].append(year)
+            continue
+        if discovery["unfiledYears"]:
+            raise ValueError(f"Entirely empty Massachusetts fiscal year before filed FY{year}")
+        editions.extend([dict(year=year, url=income_url, table="Revenues"),
+                         dict(year=year, url=expense_url, table="Expenditures")])
         for code, (name, receipts) in income.items():
-            expense_name, spending = expense[code]
-            if name != expense_name:
-                raise ValueError(f"Municipality mismatch for Massachusetts DOR code {code} in {year}")
+            spending = expense[code][1]
             if name not in names:
                 continue
             gid = names[name]
@@ -456,9 +503,9 @@ def massachusetts(archive, cohort, crosswalk, records, filings, checks):
                 filing["gap"] = "DLS shows all-zero or blank lines in both general fund reports. A usable Schedule A return is unavailable in this snapshot."
             else:
                 records[gid, year] = values
-    if set(names.values()) - crosswalk.keys():
-        raise ValueError("Missing incorporated Massachusetts city in DOR directory")
-    return editions
+    if not editions or set(names.values()) - crosswalk.keys():
+        raise ValueError("No verified Massachusetts fiscal series for the selected governments")
+    return editions, discovery
 
 
 def run(args):
@@ -467,7 +514,7 @@ def run(args):
     crosswalk, records, filings, checks = {}, defaultdict(dict), {}, Counter()
     ca = california(archive, cohort, crosswalk, records, filings, checks)
     ny = new_york(archive, cohort, crosswalk, records, filings, checks)
-    ma = massachusetts(archive, cohort, crosswalk, records, filings, checks)
+    ma, ma_discovery = massachusetts(archive, cohort, crosswalk, records, filings, checks)
     sources = [
         dict(id=CA, name="California State Controller · City Financial Transactions Reports",
              agency="California State Controller’s Office", url=ca[-1]["edition"], methodologyUrl=CA_GUIDE,
@@ -540,6 +587,7 @@ def run(args):
     result = dict(sources=sources, geographies=[cohort[gid] for gid in sorted(crosswalk)], metrics=METRICS, series=observations,
                   validation=dict(acsCohortYear=acs_year, cohortBasis="Provided Census place cohort" if args.cohort else "ACS 1-year incorporated places with population of at least 100,000",
                                   releaseYears={state: [FIRST, year] for state, year in last_year.items()},
+                                  massachusettsYearDiscovery=ma_discovery,
                                   reconciliations=dict(checks), cityCounts=dict(Counter(u["state"] for u in crosswalk.values()))),
                   crosswalk={gid: {**unit, "censusName": cohort[gid]["officialName"]} for gid, unit in sorted(crosswalk.items())},
                   filings={gid: {str(y): info for (city, y), info in sorted(filings.items()) if city == gid} for gid in sorted(crosswalk)},

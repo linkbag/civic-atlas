@@ -3,9 +3,11 @@ import json
 import tempfile
 import unittest
 from collections import Counter, defaultdict
+from datetime import date
 from io import BytesIO
 from pathlib import Path
 from unittest.mock import patch
+from urllib.parse import parse_qs, urlsplit
 
 from openpyxl import Workbook
 
@@ -20,6 +22,87 @@ def workbook_bytes(book):
 
 
 class MunicipalTests(unittest.TestCase):
+    def test_schedule_a_selector_and_direct_discovery(self):
+        class Source:
+            def __init__(self, html):
+                self.html = html
+            def get(self, url):
+                self.assert_url = url
+                return self.html
+
+        with patch.object(m, "FIRST", 2025):
+            for html, path in [
+                (b'<input name="islYear" value="2025"><input name="islYear" value="2026">', "report selector"),
+                (b'<select id="islYear"><option value="2025">2025</option><option value="2026">2026</option></select>', "report selector"),
+                (b'<html><title>Schedule A General Fund</title></html>', "direct fiscal-year exports"),
+                (b'<select name="other"><option value="2025"><option value="2026"></select>', "direct fiscal-year exports"),
+                (b'<input name="islYear" value="2026">', "direct fiscal-year exports"),
+            ]:
+                with self.subTest(path=path, html=html):
+                    source = Source(html)
+                    years, discovery = m.schedule_a_years(source, date(2026, 11, 30))
+                    self.assertEqual(m.MA_FORM, source.assert_url)
+                    self.assertEqual([2025, 2026], years)
+                    self.assertEqual(path, discovery["method"])
+            source = Source(b'<title>Schedule A General Fund</title>')
+            self.assertEqual([2025], m.schedule_a_years(source, date(2026, 6, 30))[0])
+            with self.assertRaisesRegex(ValueError, "access restriction"):
+                m.schedule_a_years(Source(b'<title>403 Forbidden</title>'))
+
+    def test_schedule_a_direct_files_gate_editions_on_filing_and_geography(self):
+        class Source:
+            offline = True
+            receipts = {m.MA_FORM: {"retrievedAt": "2026-11-30T03:14:00+00:00"}}
+
+            def __init__(self, corrupt=None):
+                self.corrupt = corrupt
+                self.calls = []
+
+            def get(self, url):
+                self.calls.append(url)
+                if url == m.MA_FORM:
+                    return b'<html><title>Schedule A General Fund</title></html>'
+                q = parse_qs(urlsplit(url).query)
+                year, kind = int(q["islYear"][0]), q["islAmountType"][0]
+                if self.corrupt == "denied":
+                    return b'<title>Request Rejected</title>'
+                if self.corrupt == "unavailable":
+                    raise OSError("Unavailable underlying workbook")
+                if self.corrupt == "wrong year":
+                    year -= 1
+                book = Workbook(write_only=True)
+                sheet = book.create_sheet("Schedule A")
+                fields = m.MA_FIELDS[kind]
+                sheet.append([("Wrong code" if self.corrupt == "column" else "DOR Code"), "Municipality", "Fiscal Year", *fields])
+                for n in range(1, 352):
+                    city = "Boston" if n == 35 else f"Town {n}"
+                    if self.corrupt == "city" and kind == "Expenditures" and n == 35:
+                        city = "Other city"
+                    values = dict.fromkeys(fields, 0)
+                    if year == 2025 and n == 35:
+                        values[fields[0]] = values[fields[-1]] = 100
+                    sheet.append([f"{n:03d}", city, year, *values.values()])
+                return workbook_bytes(book)
+
+        gid = "place:2507000"
+        cohort = {gid: {"name": "Boston", "state": "MA"}}
+        with patch.object(m, "FIRST", 2025):
+            source = Source()
+            crosswalk, records, filings = {}, defaultdict(dict), {}
+            editions, discovery = m.massachusetts(source, cohort, crosswalk, records, filings, Counter())
+            self.assertEqual([2025, 2025], [f["year"] for f in editions])
+            self.assertEqual([2026], discovery["unfiledYears"])
+            self.assertEqual(5, len(source.calls))
+            self.assertEqual([2025], [year for _, year in records])
+            self.assertEqual("035", crosswalk[gid]["code"])
+            self.assertEqual(100, records[gid, 2025]["ma_city_revenue"])
+            self.assertNotIn((gid, 2026), filings)
+            for problem, exception, message in [("column", ValueError, "categories"), ("wrong year", ValueError, "fiscal year"),
+                                                 ("city", ValueError, "mismatch"), ("denied", ValueError, "access restriction"),
+                                                 ("unavailable", OSError, "Unavailable underlying workbook")]:
+                with self.subTest(problem=problem), self.assertRaisesRegex(exception, message):
+                    m.massachusetts(Source(problem), cohort, {}, defaultdict(dict), {}, Counter())
+
     def test_input_cohort_keeps_city_governments_only(self):
         places = [
             {"id": "place:0644000", "name": "Los Angeles", "state": "CA", "officialName": "Los Angeles city, California"},

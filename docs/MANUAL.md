@@ -15,7 +15,7 @@ The public site displays a versioned snapshot. You can run a new acquisition fro
 
 ## Collect on a workstation
 
-Download and extract the repository or clone it with Git. On Windows with Python installed, double-click **Start Civic Atlas.cmd** to create a project environment, install collector dependencies and open the workstation with AI disabled. To set up manually, follow the commands below. Open a terminal in the directory containing `serve.py`. Python 3.11 or later is required. The following examples use Python 3.13.
+Download and extract the repository or clone it with Git. On Windows with Python installed, double-click **Start Civic Atlas.cmd** to create a project environment, install collector dependencies and open the workstation with AI disabled. If the first dependency download fails, the launcher still opens the included dataset. Install the dependencies when internet access returns to enable collection. To set up manually, follow the commands below. Open a terminal in the directory containing `serve.py`. Python 3.11 or later is required. The following examples use Python 3.13.
 
 **Windows PowerShell**
 
@@ -52,7 +52,7 @@ For a later replay from populated source caches, use `pipeline/release.py --offl
 
 1. Fork the public repository into your GitHub account or use a copy where you have write access. Enable Actions on the fork if prompted.
 2. In **Actions**, select **Refresh public data**, then **Run workflow** on the default branch.
-3. After a successful run, download the **civic-atlas-verified** artifact from the run summary. It contains the verified static application in `dist/` and a geography coverage CSV. Extract it and run `python -m http.server 8000 --bind 127.0.0.1 --directory dist` to explore the result at [localhost:8000](http://127.0.0.1:8000/).
+3. After a successful run, download the **civic-atlas-verified** artifact from the run summary. It contains the verified application in `dist/`, a geography coverage CSV, and an analysis ZIP with the annual and subannual tables in `downloads/`. Extract the artifact and run `python -m http.server 8000 --bind 127.0.0.1 --directory dist` to explore the result at [localhost:8000](http://127.0.0.1:8000/).
 
 The workflow checks public agency releases and uploads a 14-day download artifact. The checked-in data and deployed site change only when a maintainer publishes a refreshed release. If a provider is unavailable from GitHub's runner, inspect the failed acquisition step and retry or use the workstation.
 
