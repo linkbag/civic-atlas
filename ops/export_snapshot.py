@@ -59,6 +59,10 @@ def annual_rows(folder, release, catalog):
                 year_key = str(year)
                 flags = [code for code, years in series.get("flags", {}).items() if year in years]
                 notes = []
+                continuity = source.get("continuity", {})
+                if continuity.get("mode") == "retained":
+                    notes.append(f"Retained from verified release {continuity['release']}. "
+                                 f"Last source retrieval: {continuity['originalRetrievedAt']}.")
                 if value is None:
                     reason = (series.get("gaps", {}).get(year_key) or series.get("missingReasons", {}).get(year_key)
                               or source.get("missingPeriods", {}).get(year_key) or "No value in the selected source release.")

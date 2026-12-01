@@ -293,6 +293,13 @@ def read_laus(files, area_map, values):
 
 
 BLS_API = "https://api.bls.gov/publicAPI/v2/timeseries/data/"
+CPS_BULK = "https://downloadt.bls.gov/pub/time.series/ln/ln.data.1.AllData"
+
+
+class AnnualQuotaReached(Exception):
+    def __init__(self, receipt):
+        super().__init__("BLS daily API quota reached")
+        self.receipt = receipt
 
 
 def api_annual(cache, series_ids, start, end):
@@ -300,6 +307,10 @@ def api_annual(cache, series_ids, start, end):
     path, metadata = cache.download(BLS_API, body)
     obj = json.loads(path.read_bytes())
     rows = obj.get("Results", {}).get("series", [])
+    if obj.get("status") != "REQUEST_SUCCEEDED" and any(
+        "daily threshold" in str(msg).lower() for msg in obj.get("message", [])
+    ):
+        raise AnnualQuotaReached(metadata)
     if obj.get("status") != "REQUEST_SUCCEEDED" or {s["seriesID"] for s in rows} != set(series_ids):
         raise ValueError(f"BLS annual series query failed: {obj.get('message')}")
     return [(row["seriesID"], obs) for row in rows for obs in row["data"] if obs["period"] == "M13"], metadata
@@ -307,16 +318,90 @@ def api_annual(cache, series_ids, start, end):
 
 def read_cps(cache, values, end):
     artifacts = []
-    for start in range(START, end + 1, 10):
-        rows, metadata = api_annual(cache, list(CPS), start, min(end, start + 9))
-        for sid, row in rows:
-            mid, _, unit, _ = LABOR[CPS[sid]]
-            add(values, "US", mid, int(row["year"]), number(row["value"], 1000 if unit == "people" else 1))
-        artifacts.append(metadata)
-    return artifacts
+    rows = []
+    quota = None
+    try:
+        for start in range(START, end + 1, 10):
+            part, receipt = api_annual(cache, list(CPS), start, min(end, start + 9))
+            rows.extend(part)
+            artifacts.append(receipt)
+    except AnnualQuotaReached as err:
+        quota = err.receipt
+        path, receipt = cache.download(CPS_BULK)
+        rows = read_cps_bulk(path, end)
+        artifacts = [receipt]
+    for sid, row in rows:
+        mid, _, unit, _ = LABOR[CPS[sid]]
+        add(values, "US", mid, int(row["year"]), number(row["value"], 1000 if unit == "people" else 1))
+    return artifacts, quota
 
 
-def fill_latest_cities(cache, values, flags, notes, ranking, area_map, year):
+def read_cps_bulk(path, end):
+    """Use the agency's published annual averages, including its missing-month treatment."""
+    selected = []
+    expected = {s.encode() for s in CPS}
+    with path.open("rb") as stream:
+        columns = [s.strip() for s in stream.readline().split(b"\t")]
+        if columns != [b"series_id", b"year", b"period", b"value", b"footnote_codes"]:
+            raise ValueError("Unrecognized BLS national CPS bulk layout")
+        for line in stream:
+            if b"\tM13\t" not in line:
+                continue
+            sid, year, _, raw, _ = line.split(b"\t")
+            sid = sid.strip()
+            if sid in expected and START <= int(year) <= end:
+                selected.append((sid.decode(), {"year": int(year), "value": raw.strip().decode()}))
+    keys = {(sid, row["year"]) for sid, row in selected}
+    required = {(sid, year) for sid in CPS for year in range(START, end + 1)}
+    if len(keys) != len(selected) or keys != required:
+        raise ValueError("Incomplete national CPS annual averages in official bulk file")
+    return selected
+
+
+def retain_city_year(data_root, wanted, year, values, flags, notes):
+    """Only unavailable API supplement cells can inherit a verified city/year value."""
+    if not wanted or not (data_root / "current.json").is_file():
+        return 0
+    import release
+    pointer = release.read(data_root / "current.json")
+    rid = pointer["release"]
+    if not re.fullmatch(r"[a-f0-9]{20}", rid):
+        raise ValueError("Invalid prior annual data release")
+    folder = data_root / "releases" / rid
+    release.verify_release(folder, pointer)
+    catalog = release.read(folder / "catalog.json")
+    original_notes = catalog["sources"][BLS_ID]["footnotes"]
+    retained = 0
+    by_geo = defaultdict(list)
+    for gid, mid in sorted(wanted):
+        by_geo[gid].append(mid)
+    for gid, metrics in by_geo.items():
+        if gid not in catalog["geographies"]:
+            continue
+        records = release.read(folder / "geo" / (gid.replace(":", "_") + ".json"))
+        for mid in metrics:
+            if mid not in records or catalog["metrics"][mid]["source"] != BLS_ID:
+                continue
+            series = records[mid]
+            val = dict(series["points"]).get(year)
+            if val is None or values[gid, mid].get(year) is not None:
+                continue
+            existing = [c for c, years in series.get("flags", {}).items() if year in years]
+            for c in existing:
+                if c in original_notes:
+                    notes.setdefault(c, original_notes[c])
+                    flags[gid, mid][year].add(c)
+            if not any(c.startswith("atlas_retained_") for c in existing):
+                code = "atlas_retained_" + rid
+                notes[code] = ("BLS daily API quota reached. This city and reference-year observation is "
+                               f"retained from verified Civic Atlas release {rid}.")
+                flags[gid, mid][year].add(code)
+            values[gid, mid][year] = val
+            retained += 1
+    return retained
+
+
+def fill_latest_cities(cache, values, flags, notes, ranking, area_map, year, quota=None):
     # The API sometimes publishes annual observations ahead of the bulk city
     # file. Give the largest cities a bounded, key-free check of missing cells.
     wanted = {}
@@ -331,7 +416,13 @@ def fill_latest_cities(cache, values, flags, notes, ranking, area_map, year):
     artifacts, filled = [], 0
     ids = sorted(wanted)
     for start in range(0, len(ids), 25):
-        rows, metadata = api_annual(cache, ids[start:start + 25], year, year)
+        if quota:
+            break
+        try:
+            rows, metadata = api_annual(cache, ids[start:start + 25], year, year)
+        except AnnualQuotaReached as err:
+            quota = err.receipt
+            break
         artifacts.append(metadata)
         for sid, row in rows:
             target = wanted[sid]
@@ -343,7 +434,8 @@ def fill_latest_cities(cache, values, flags, notes, ranking, area_map, year):
                     if code := footnote.get("code"):
                         notes.setdefault(code, footnote["text"])
                         flags[target][year].add(code)
-    return artifacts, filled
+    retained = retain_city_year(ROOT / "dist/data", set(wanted.values()), year, values, flags, notes) if quota else 0
+    return artifacts, filled, quota, retained
 
 
 def validate(values, geos):
@@ -397,8 +489,8 @@ def build(cache, cohort_year):
     warnings, latest_quarter = read_hpi(files, states, values)
     flags, notes = read_laus(files, area_map, values)
     labor_end = max(values["state:06", "unemployment_rate"])
-    cps_files = read_cps(cache, values, labor_end)
-    city_files, filled = fill_latest_cities(cache, values, flags, notes, ranking, area_map, labor_end)
+    cps_files, national_quota = read_cps(cache, values, labor_end)
+    city_files, filled, quota, retained = fill_latest_cities(cache, values, flags, notes, ranking, area_map, labor_end, national_quota)
     rates_checked, balances_checked = validate(values, geos)
     nulls = 0
     series = []
@@ -466,7 +558,9 @@ def build(cache, cohort_year):
     return {"sources": sources, "metrics": metrics, "geographies": list(geos.values()), "series": series,
             "validation": {"laborBalanceChecks": balances_checked, "unemploymentRateChecks": rates_checked, "nullCells": nulls,
                            "cohortYear": cohort_year, "cohortPlaces": len(cohort), "exactBlsPlaceMatches": len(covered_places),
-                           "latestCityApiObservations": filled, "placesWithoutExactBlsGeography": sorted(cohort - covered_places)},
+                           "latestCityApiObservations": filled, "placesWithoutExactBlsGeography": sorted(cohort - covered_places),
+                           **({"annualApiQuotaReceipt": quota, "cityYearRetainedFromPublishedRelease": retained,
+                               "nationalAnnualMethod": "BLS CPS bulk M13" if national_quota else "BLS annual API"} if quota else {})},
             "missingPolicy": "Unpublished cells remain null. Place GDP and house price indexes are outside the source geography. LAUS uses only exact whole-place matches. After the last annual observation, no value is projected."}
 
 

@@ -2,11 +2,14 @@
 import json
 import tempfile
 import unittest
+from argparse import Namespace
 from collections import Counter, defaultdict
 from datetime import date
+from email.message import Message
 from io import BytesIO
 from pathlib import Path
 from unittest.mock import patch
+from urllib.error import HTTPError
 from urllib.parse import parse_qs, urlsplit
 
 from openpyxl import Workbook
@@ -22,6 +25,66 @@ def workbook_bytes(book):
 
 
 class MunicipalTests(unittest.TestCase):
+    def test_dls_export_diagnostics_and_retention_boundary(self):
+        class Source:
+            def __init__(self, result):
+                self.result = result
+            def get(self, url):
+                if isinstance(self.result, BaseException):
+                    raise self.result
+                return self.result
+        headers = Message()
+        headers["Content-Type"] = "text/html; charset=utf-8"
+        error = HTTPError(m.MA_FORM, 503, "Service unavailable", headers, None)
+        with self.assertRaises(m.MassachusettsUnavailable) as result:
+            m.dls_get(Source(error), m.MA_FORM)
+        self.assertEqual(503, result.exception.diagnostic["httpStatus"])
+        self.assertEqual("text/html", result.exception.diagnostic["contentType"])
+        self.assertEqual("dls-gw.dor.state.ma.us", result.exception.diagnostic["host"])
+        for html, expected in [(b'<html><body>Portal</body></html>', "HTML returned"),
+                               (b'<iframe src="/_Incapsula_Resource?requestId=private-value">', "Imperva"),
+                               (b'<html><script src="challenge.js"></script></html>', "browser challenge")]:
+            with self.subTest(expected=expected), self.assertRaises(m.MassachusettsUnavailable) as detail:
+                m.schedule_a_export(Source(html), 2025, "Revenues")
+            self.assertIn(expected, detail.exception.diagnostic["classification"])
+            self.assertNotIn("private-value", str(detail.exception))
+        with self.assertRaisesRegex(ValueError,"unrecognized content") as unrecognized:
+            m.schedule_a_export(Source(b"not a workbook"), 2025, "Expenditures")
+        self.assertNotIsInstance(unrecognized.exception, m.MassachusettsUnavailable)
+        with self.assertRaises(HTTPError):
+            m.dls_get(Source(HTTPError(m.MA_FORM, 404, "missing", headers, None)), m.MA_FORM)
+
+    def test_retention_only_after_opt_in_and_only_for_whole_ma_component(self):
+        error = m.MassachusettsUnavailable(m.MA_FORM,"upstream service unavailable",status=503)
+        def fail_after_partial(archive, cohort, units, values, reported, reconciliations):
+            units["partial"] = {"state":"MA"}
+            values["partial",2024] = {"ma_city_revenue":123}
+            reported["partial",2024] = {}
+            reconciliations["MA revenues components"] += 1
+            raise error
+        prior = {"sources":[{"id":m.MA,"retrievedAt":"2026-11-01T00:00:00Z"}],
+                 "validation":{"snapshotContinuity":{"mode":"retained_normalized","originRelease":"original",
+                    "evidenceRelease":"last","originalRetrievedAt":"2026-11-01T00:00:00Z","rawRevalidated":False}},
+                 "acquisitions":[{"url":m.MA_FORM,"sha256":"original hash"}]}
+        with tempfile.TemporaryDirectory() as folder:
+            args = Namespace(cache=Path(folder), offline=False, retain_unavailable_ma=False)
+            units,values,filings,checks = {},defaultdict(dict),{},Counter()
+            with patch.object(m,"massachusetts",side_effect=fail_after_partial), patch("pipeline.ma_snapshot.load_ma_snapshot",return_value=prior) as loader:
+                with self.assertRaises(m.MassachusettsUnavailable):
+                    m.acquire_massachusetts(args,{},units,values,filings,checks)
+                loader.assert_not_called()
+                args.retain_unavailable_ma = True
+                _,_,bundle,receipts = m.acquire_massachusetts(args,{},units,values,filings,checks)
+                self.assertEqual({"original hash"}, {r["sha256"] for r in receipts})
+                self.assertFalse(any([units,values,filings,checks]))
+                self.assertEqual("original", bundle["sources"][0]["continuity"]["release"])
+                self.assertFalse(bundle["sources"][0]["continuity"]["rawRevalidated"])
+                self.assertEqual("2026-11-01T00:00:00Z",bundle["sources"][0]["retrievedAt"])
+            with patch.object(m,"massachusetts",side_effect=ValueError("fiscal-year mismatch")), patch("pipeline.ma_snapshot.load_ma_snapshot") as loader:
+                with self.assertRaisesRegex(ValueError,"fiscal-year mismatch"):
+                    m.acquire_massachusetts(args,{},units,values,filings,checks)
+                loader.assert_not_called()
+
     def test_schedule_a_selector_and_direct_discovery(self):
         class Source:
             def __init__(self, html):

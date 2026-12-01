@@ -37,7 +37,7 @@ def semantic_metadata(value):
     """Exclude transport times while retaining source URLs, content hashes and definitions."""
     if isinstance(value,dict):
         return {k:semantic_metadata(v) for k,v in sorted(value.items())
-                if k not in {"retrievedAt","retrieved","generatedAt","etag","lastModified"}}
+                if k not in {"retrievedAt","retrieved","generatedAt","attemptedAt","etag","lastModified"}}
     if isinstance(value,list):
         return [semantic_metadata(v) for v in value]
     return value
@@ -266,12 +266,14 @@ def monitor_index(bundle,catalog):
         raise ValueError("Incomplete state monitor")
     return observed,dict(monitorObservations=len(observed),monitorMetrics=len(metrics),monitorGaps=missing)
 
-def acquire(name, directory, offline):
+def acquire(name, directory, offline, retain_unavailable_ma=False):
     command = [sys.executable,str(ROOT/"pipeline"/(name+".py")),"--output",str(directory/(name+".json"))]
     if name in {"healthplaces","permits","municipal","pulse"}:
         command.extend(["--cohort",str(directory/"census.json")])
     if offline:
         command.append("--offline")
+    if name == "municipal" and retain_unavailable_ma:
+        command.append("--retain-unavailable-ma")
     outcome = subprocess.run(command,cwd=ROOT,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,errors="replace",timeout=1800)
     if outcome.returncode:
         raise RuntimeError(f"{name} failed: {outcome.stdout[-1200:]}")
@@ -281,6 +283,8 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--from-dir",type=Path,help="Validate existing adapter JSON files instead of downloading.")
     parser.add_argument("--offline",action="store_true",help="Replay the checksummed acquisition cache.")
+    parser.add_argument("--retain-unavailable-ma",action="store_true",
+                        help="Allow a verified prior Massachusetts Schedule A extract when the official export is unavailable.")
     parser.add_argument("--accept-loss",action="store_true",help="Accept confirmed removals from the previous release.")
     args=parser.parse_args()
     started=now()
@@ -293,7 +297,7 @@ def main():
                     directory=Path(staging)
                     acquire("census",directory,args.offline)
                     with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
-                        list(pool.map(lambda name:acquire(name,directory,args.offline),(*ADAPTERS[1:],"pulse")))
+                        list(pool.map(lambda name:acquire(name,directory,args.offline,args.retain_unavailable_ma),(*ADAPTERS[1:],"pulse")))
                     result=build(directory,args.accept_loss)
                     archive=WORK/"bundles"/result["release"]
                     if not archive.exists():

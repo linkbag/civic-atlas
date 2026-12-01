@@ -52,6 +52,7 @@ For a later replay from populated source caches, use `pipeline/release.py --offl
 
 1. Fork the public repository into your GitHub account or use a copy where you have write access. Enable Actions on the fork if prompted.
 2. In **Actions**, select **Refresh public data**, then **Run workflow** on the default branch.
+   The preselected Massachusetts option allows reuse of its verified city finance records when the agency's Excel export is unavailable. The summary gives the retained release and original retrieval time. Clear the option to require a live Massachusetts export. Schema, accounting and geography checks still apply.
 3. After a successful run, download the **civic-atlas-verified** artifact from the run summary. It contains the verified application in `dist/`, a geography coverage CSV, and an analysis ZIP with the annual and subannual tables in `downloads/`. Extract the artifact and run `python -m http.server 8000 --bind 127.0.0.1 --directory dist` to explore the result at [localhost:8000](http://127.0.0.1:8000/).
 
 The workflow checks public agency releases and uploads a 14-day download artifact. The checked-in data and deployed site change only when a maintainer publishes a refreshed release. If a provider is unavailable from GitHub's runner, inspect the failed acquisition step and retry or use the workstation.

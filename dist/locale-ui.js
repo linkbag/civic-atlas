@@ -56,6 +56,8 @@ export const uiPhrases=Object.fromEntries([
   ["Classification changes in this year.","该年统计分类发生变化。"],["Unknown","未知"],["View source on GitHub","在 GitHub 查看代码与数据"]
 ]);
 export const uiPatterns=[
+ [/^Last verified source retrieval: (\S+)\. Retained from release ([a-f0-9]{20})\.$/,"本次未能重新取得该来源。上次核验取数时间为 $1，沿用版本 $2。"],
+ [/^BLS daily API quota reached\. This city and reference-year observation is retained from verified Civic Atlas release ([a-f0-9]{20})\.$/,"美国劳工统计局当日 API 配额已用完。本城市该年度的数值沿用已核验的 Civic Atlas 版本 $1。"],
  [/^([$]?)(-?[0-9,.]+)([KMBT])$/,(_,currency,number,scale)=>currency+new Intl.NumberFormat("zh-CN",{notation:"compact",maximumFractionDigits:2}).format(Number(number.replaceAll(",",""))*({K:1e3,M:1e6,B:1e9,T:1e12})[scale])],
  [/^Economic and social indicators across 50 states, DC and (\d+) major U\.S\. places\.$/,"覆盖美国 50 个州、哥伦比亚特区及 $1 个主要城市和普查地的经济与社会指标。"],
  [/^(\d+) results?$/,"$1 个结果"],[/^First 50 of (\d+) results?$/,"共 $1 个结果，显示前 50 个"],[/^View all (\d+)$/,"查看全部 $1 项"],

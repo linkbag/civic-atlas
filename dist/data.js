@@ -26,7 +26,15 @@ export const latest = s=>s?.points?.filter(p=>Number.isFinite(p[1])).at(-1);
 export function diff(s,m){const cur=latest(s);if(!cur||m.breaks?.includes(cur[0]))return null;const prev=s.points.find(p=>p[0]===cur[0]-1);if(!Number.isFinite(prev?.[1]))return null;const pp=m.unit==="%";if(!pp && prev[1]===0)return null;const v=pp?cur[1]-prev[1]:100*(cur[1]-prev[1])/Math.abs(prev[1]);return {v,text:(v>0?"+":"")+v.toFixed(1)+(pp?" pp":"%"),period:prev[0]+"–"+cur[0]}}
 export function fmt(v,m,compact=false){if(!Number.isFinite(v))return "—";const u=m?.unit||"",usd=/USD|dollar/i.test(u),percent=u==="%"||/^percent$/i.test(u);const opts={maximumFractionDigits:compact?(percent||(!Number.isInteger(v)&&Math.abs(v)<100)?1:0):6};if(compact&&Math.abs(v)>=1e5){opts.notation="compact";opts.maximumFractionDigits=1}return (usd?"$":"")+new Intl.NumberFormat("en-US",opts).format(v)+(percent?"%":"");}
 export const titleGeo=g=>g?.type==="city"&&g?.state?g.name+", "+g.state:g?.name||"Unknown";
-export function sourceLink(source){return '<a class="source-link" href="'+esc(source.url)+'" target="_blank" rel="noopener">'+esc(source.name)+' '+icon("external",12)+'</a>'}
+function retainedSourceNote(source){
+ const record=source.continuity;
+ return record?.mode==="retained"?"Last verified source retrieval: "+record.originalRetrievedAt+". Retained from release "+record.release+".":"";
+}
+export function sourceLink(source){
+ const link='<a class="source-link" href="'+esc(source.url)+'" target="_blank" rel="noopener">'+esc(source.name)+' '+icon("external",12)+'</a>';
+ const note=retainedSourceNote(source);
+ return note?link+' <span class="note">'+esc(note)+'</span>':link;
+}
 export function options(list,selected){return list.map(([id,name])=>'<option value="'+esc(id)+'" '+(id==selected?"selected":"")+'>'+esc(name)+'</option>').join("")}
 export function spark(points=[],color="currentColor",w=96,h=34,breaks=[]){const vals=points.filter(p=>Number.isFinite(p[1]));if(vals.length<2)return "";const min=Math.min(...vals.map(p=>p[1])),max=Math.max(...vals.map(p=>p[1])),first=points[0][0],last=points.at(-1)[0];const x=y=>2+(w-4)*(y-first)/(last-first||1),y=v=>h-4-(h-8)*(v-min)/(max-min||1);let d="",before=-Infinity;for(const [yr,v] of vals){d+=(yr===before+1&&!breaks.includes(yr)?"L":"M")+x(yr).toFixed(1)+" "+y(v).toFixed(1);before=yr}return '<svg class="sparkline" aria-hidden="true" viewBox="0 0 '+w+" "+h+'"><path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>'}
 export function csv(name,rows){const content="\uFEFF"+rows.map(r=>r.map(v=>'"'+String(v??"").replaceAll('"','""')+'"').join(",")).join("\r\n");const url=URL.createObjectURL(new Blob([content],{type:"text/csv;charset=utf-8"})),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)}
@@ -35,6 +43,7 @@ export function observationNote(m,s,year,v){
  if(v==null)parts.push(s.gaps?.[year]||s.missingReasons?.[year]||src.missingPeriods?.[year]||"No value in the selected source release.");
  if(m.breaks?.includes(year))parts.push("Classification changes in this year.");
  for(const [id,years] of Object.entries(s.flags||{})){if(years.includes(year)&&src.footnotes?.[id])parts.push(src.footnotes[id])}
+ if(src.continuity?.mode==="retained")parts.push(retainedSourceNote(src));
  return parts.join(" ");
 }
 export function observationURL(m,year,s,g){

@@ -10,7 +10,8 @@ from datetime import date, datetime, timezone
 from html.parser import HTMLParser
 from io import BytesIO
 from pathlib import Path
-from urllib.parse import urlencode
+from urllib.error import HTTPError, URLError
+from urllib.parse import urlencode, urlsplit
 
 from openpyxl import load_workbook
 
@@ -385,16 +386,44 @@ class ScheduleAYears(HTMLParser):
             self.year_select = False
 
 
-def access_denied(body):
-    """Some DLS responses are HTTP 200 HTML error pages."""
-    markers = rb"access denied|request rejected|request blocked|403 forbidden|verify you are human|just a moment\.\.\."
-    return bool(re.search(markers, body[:16000], flags=re.I))
+class MassachusettsUnavailable(ValueError):
+    """A transport outage or recognizable access/maintenance response at the DLS report endpoint."""
+    def __init__(self, url, issue, *, status=None, content_type=None, response_format=None):
+        self.diagnostic = {"host": urlsplit(url).hostname, "endpoint": url, "classification": issue}
+        if status is not None:
+            self.diagnostic["httpStatus"] = status
+        if content_type:
+            self.diagnostic["contentType"] = content_type
+        if response_format:
+            self.diagnostic["responseFormat"] = response_format
+        details = ", ".join(str(v) for k, v in self.diagnostic.items() if k != "endpoint")
+        super().__init__(f"Massachusetts Schedule A source unavailable ({details}) at {url}")
+
+
+def dls_get(archive, url):
+    try:
+        raw = archive.get(url)
+    except HTTPError as error:
+        if error.code not in (401, 403, 407, 408, 429, 451, 500, 502, 503, 504):
+            raise
+        mime = error.headers.get_content_type() if error.headers else None
+        raise MassachusettsUnavailable(url, "HTTP access restriction or upstream outage",
+                                       status=error.code, content_type=mime) from error
+    except (TimeoutError, ConnectionError, URLError) as error:
+        raise MassachusettsUnavailable(url, "network connection unavailable") from error
+    if raw.startswith(b"PK"):
+        return raw
+    sample = raw[:16000]
+    restrictions = rb"access (?:has been )?denied|request rejected|request blocked|403 forbidden|verify you are human|just a moment\.\.\."
+    if re.search(restrictions, sample, re.I):
+        raise MassachusettsUnavailable(url, "access restriction", response_format="HTML or text")
+    if re.search(rb"<title[^>]*>\s*(?:50[234] |temporarily )?(?:bad gateway|service unavailable|gateway time.?out|scheduled maintenance)", sample, re.I):
+        raise MassachusettsUnavailable(url, "upstream service unavailable", response_format="HTML")
+    return raw
 
 
 def schedule_a_years(archive, as_of=None):
-    body = archive.get(MA_FORM)
-    if access_denied(body):
-        raise ValueError("Massachusetts Schedule A report returned an access restriction")
+    body = dls_get(archive, MA_FORM)
     selector = ScheduleAYears()
     selector.feed(body.decode("utf-8", errors="replace"))
     # Schedule A reports fiscal years ending June 30. A completed year is a
@@ -424,10 +453,25 @@ MA_FIELDS = {
 def schedule_a_export(archive, year, kind):
     url = MA_REPORT + urlencode(dict(rdReport="ScheduleA.GeneralFund", islYear=year, islAmountType=kind,
                                      rdReportFormat="NativeExcel", rdExportTableID="xtGenFund", rdExcelOutputFormat="Excel2007"))
-    body = archive.get(url)
+    body = dls_get(archive, url)
     if not body.startswith(b"PK"):
-        reason = "access restriction" if access_denied(body) else "response is not an Excel workbook"
-        raise ValueError(f"Massachusetts Schedule A FY{year} {kind}: {reason} at {url}")
+        # DLS can return HTML with a successful HTTP response from the same
+        # export URL. Preserve the distinction between an HTML reply and proven denial.
+        sample = body[:24000]
+        request = urlsplit(url)
+        html = re.search(rb"<(?:html\b|!doctype\s+html\b|head\b|body\b|script\b|iframe\b|title\b)", sample, re.I)
+        if html and request.hostname == "dls-gw.dor.state.ma.us":
+            if re.search(rb"_Incapsula_Resource|incident id.*imperva|imperva.*incident id", sample, re.I):
+                kind_of_page = "Excel export unavailable; Imperva gateway HTML returned"
+            elif re.search(rb"awswaf|aws-waf-token|challenge\.js|cf-chl-|verify.{0,24}browser", sample, re.I):
+                kind_of_page = "Excel export unavailable; browser challenge HTML returned"
+            elif re.search(rb"<title[^>]*>[^<]*(?:Division of Local Services|DLS Gateway)", sample, re.I):
+                kind_of_page = "Excel export unavailable; DLS portal HTML returned"
+            else:
+                kind_of_page = "Excel export unavailable; HTML returned"
+            raise MassachusettsUnavailable(url, kind_of_page, response_format="HTML")
+        raise ValueError(f"Massachusetts Schedule A FY{year} {kind} from {request.hostname}: "
+                         f"response is not an Excel workbook (unrecognized content, {len(body)} bytes)")
     book = load_workbook(BytesIO(body), read_only=True, data_only=True)
     try:
         reader = book.active.values
@@ -508,13 +552,45 @@ def massachusetts(archive, cohort, crosswalk, records, filings, checks):
     return editions, discovery
 
 
+def acquire_massachusetts(args, cohort, crosswalk, records, filings, checks):
+    """Commit this source as a unit. Never mix partially fetched years with retained data."""
+    ma_archive = Archive(args.cache, args.offline)
+    units, values, reported, reconciliations = {}, defaultdict(dict), {}, Counter()
+    try:
+        files, discovery = massachusetts(ma_archive, cohort, units, values, reported, reconciliations)
+    except MassachusettsUnavailable as error:
+        if not getattr(args, "retain_unavailable_ma", False):
+            raise
+        if __package__:
+            from .ma_snapshot import load_ma_snapshot
+        else:
+            from ma_snapshot import load_ma_snapshot
+        prior = load_ma_snapshot(ROOT / "dist" / "data", cohort,
+                                 expected_metrics=[m for m in METRICS if m["source"] == MA])
+        original = prior["validation"]["snapshotContinuity"]
+        status = dict(mode="retained", release=original["originRelease"],
+                      originalRetrievedAt=original["originalRetrievedAt"], rawRevalidated=False,
+                      attemptedAt=datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                      attemptMode="archive replay" if args.offline else "online",
+                      reason=error.diagnostic["classification"], diagnostic=error.diagnostic)
+        prior["sources"][0]["continuity"] = status
+        prior["validation"]["snapshotContinuity"] = {**status, **original}
+        print(f"Massachusetts: {status['reason']}. Using verified evidence from {status['release']}.", flush=True)
+        return None, prior["validation"].get("massachusettsYearDiscovery"), prior, prior["acquisitions"]
+    crosswalk.update(units)
+    records.update(values)
+    filings.update(reported)
+    checks.update(reconciliations)
+    return files, discovery, None, list(ma_archive.receipts.values())
+
+
 def run(args):
     archive = Archive(args.cache, args.offline)
     acs_year, cohort = incorporated_cohort(archive, args.cohort)
     crosswalk, records, filings, checks = {}, defaultdict(dict), {}, Counter()
     ca = california(archive, cohort, crosswalk, records, filings, checks)
     ny = new_york(archive, cohort, crosswalk, records, filings, checks)
-    ma, ma_discovery = massachusetts(archive, cohort, crosswalk, records, filings, checks)
+    ma, ma_discovery, retained, ma_receipts = acquire_massachusetts(args, cohort, crosswalk, records, filings, checks)
     sources = [
         dict(id=CA, name="California State Controller · City Financial Transactions Reports",
              agency="California State Controller’s Office", url=ca[-1]["edition"], methodologyUrl=CA_GUIDE,
@@ -529,19 +605,27 @@ def run(args):
              methodologyUrl=NY_GUIDE, description="City Level One actuals from local government annual financial reports outside New York City. State and federal aid are separately reported. Debt proceeds are a financing source.",
              period=f"FY{FIRST}–FY{ny[-1]['year']}", files=ny, frequency="Annual",
              yearUrls={str(f["year"]): f["url"] for f in ny}),
-        dict(id=MA, name="Massachusetts DLS · Schedule A General Fund",
+    ]
+    if retained:
+        sources.extend(retained["sources"])
+        ma_last = retained["validation"]["releaseYears"]["MA"][1]
+    else:
+        ma_last = ma[-1]["year"]
+        sources.append(dict(id=MA, name="Massachusetts DLS · Schedule A General Fund",
              agency="Massachusetts Department of Revenue, Division of Local Services", url=MA_GUIDE,
              methodologyUrl="https://www.mass.gov/doc/scheduleaguidelinepdf/download",
              description="General fund figures from the annual city and town financial return. Current-year data fill in as municipalities submit. "
                          "All-zero general fund returns are unavailable. Other funds follow separate schedules.",
              period=f"FY{FIRST}–FY{ma[-1]['year']}", files=ma, frequency="Annual",
-             yearUrls={str(f["year"]): MA_FORM + "&islYear=" + str(f["year"]) for f in ma}),
-    ]
+             yearUrls={str(f["year"]): MA_FORM + "&islYear=" + str(f["year"]) for f in ma}))
+    receipts = {**archive.receipts, **{r["url"]: r for r in ma_receipts}}
     for source in sources:
-        source["retrievedAt"] = max(archive.receipts[f["url"]]["retrievedAt"] for f in source["files"])
+        if retained and source["id"] == MA:
+            continue
+        source["retrievedAt"] = max(receipts[f["url"]]["retrievedAt"] for f in source["files"])
     observations = []
     source_for_state = {"CA": CA, "NY": NY, "MA": MA}
-    last_year = {"CA": ca[-1]["last"], "NY": ny[-1]["year"], "MA": ma[-1]["year"]}
+    last_year = {"CA": ca[-1]["last"], "NY": ny[-1]["year"], "MA": ma_last}
     for gid, unit in sorted(crosswalk.items()):
         state = unit["state"]
         for m in METRICS:
@@ -578,20 +662,29 @@ def run(args):
             if gid == SF_ID:
                 series["note"] = SF_NOTE
             observations.append(series)
+    metrics = METRICS
+    source_filings = {gid: {str(y): info for (city, y), info in filings.items() if city == gid} for gid in sorted(crosswalk)}
+    if retained:
+        metrics = [m for m in METRICS if m["source"] != MA] + retained["metrics"]
+        observations.extend(retained["series"])
+        crosswalk.update(retained["crosswalk"])
+        source_filings.update(retained["filings"])
+        checks.update(retained["validation"]["reconciliations"])
     for name in ("CA revenue form", "CA expenditure form", "CA summary balance", "CA instrument principal", "NY revenue components",
                  "NY total sources", "NY total uses", "MA revenues components", "MA expenditures components"):
         if not checks[name]:
             raise ValueError("No completed reconciliation for " + name)
-    if not all(any(v is not None for s in observations if s["metric"] == m["id"] for _, v in s["points"]) for m in METRICS):
+    if not all(any(v is not None for s in observations if s["metric"] == m["id"] for _, v in s["points"]) for m in metrics):
         raise ValueError("A municipal metric has no observations")
-    result = dict(sources=sources, geographies=[cohort[gid] for gid in sorted(crosswalk)], metrics=METRICS, series=observations,
+    result = dict(sources=sources, geographies=[cohort[gid] for gid in sorted(crosswalk)], metrics=metrics, series=observations,
                   validation=dict(acsCohortYear=acs_year, cohortBasis="Provided Census place cohort" if args.cohort else "ACS 1-year incorporated places with population of at least 100,000",
                                   releaseYears={state: [FIRST, year] for state, year in last_year.items()},
                                   massachusettsYearDiscovery=ma_discovery,
                                   reconciliations=dict(checks), cityCounts=dict(Counter(u["state"] for u in crosswalk.values()))),
                   crosswalk={gid: {**unit, "censusName": cohort[gid]["officialName"]} for gid, unit in sorted(crosswalk.items())},
-                  filings={gid: {str(y): info for (city, y), info in sorted(filings.items()) if city == gid} for gid in sorted(crosswalk)},
-                  acquisitions=sorted(archive.receipts.values(), key=lambda r: r["url"]))
+                  filings=source_filings, acquisitions=sorted(receipts.values(), key=lambda r: r["url"]))
+    if retained:
+        result["validation"]["snapshotContinuity"] = retained["validation"]["snapshotContinuity"]
     atomic(args.output, json.dumps(result, ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode())
     print(f"Municipal finance: {len(crosswalk)} cities, {len(METRICS)} measures, {sum(checks.values())} accounting checks.", flush=True)
 
@@ -602,4 +695,6 @@ if __name__ == "__main__":
     parser.add_argument("--cache", type=Path, default=ROOT / ".work" / "municipal-archive")
     parser.add_argument("--cohort", type=Path, help="Fresh census.json bundle or release catalog with the selected Census geographies.")
     parser.add_argument("--offline", action="store_true", help="Replay archived responses and verify each SHA-256.")
+    parser.add_argument("--retain-unavailable-ma", action="store_true",
+                        help="On a Massachusetts source outage, retain only its verified current-release component with its original source dates.")
     run(parser.parse_args())

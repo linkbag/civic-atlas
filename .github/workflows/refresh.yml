@@ -2,6 +2,12 @@ name: Refresh public data
 
 on:
   workflow_dispatch:
+    inputs:
+      retain_unavailable_ma:
+        description: Keep the verified Massachusetts city finance extract if its official export is unavailable
+        required: true
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -40,11 +46,39 @@ jobs:
           restore-keys: |
             public-source-files-${{ runner.os }}-
       - name: Collect and validate public sources
-        run: python -u pipeline/release.py
+        env:
+          RETAIN_MA: ${{ inputs.retain_unavailable_ma }}
+        run: |
+          args=()
+          if [[ "$RETAIN_MA" == "true" ]]; then args+=(--retain-unavailable-ma); fi
+          python -u pipeline/release.py "${args[@]}"
       - name: Verify both indexes, geographic coverage, and uncertainty
         run: python ops/audit_snapshot.py --csv coverage-by-geography.csv --census-cache "$HOME/.cache/civic-atlas/census"
       - name: Export annual and subannual CSV tables
         run: python ops/export_snapshot.py --output-dir downloads
+      - name: Report source coverage and retained observations
+        run: |
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          from pathlib import Path
+          data = Path("dist/data")
+          pointer = json.loads((data / "current.json").read_bytes())
+          folder = data / "releases" / pointer["release"]
+          catalog = json.loads((folder / "catalog.json").read_bytes())
+          audit = json.loads((folder / "acquisition.json").read_bytes())
+          print(f"Verified snapshot `{pointer['release']}` with {pointer['observations']:,} annual and {pointer['monitorObservations']:,} subannual observations.\n")
+          ma = catalog["sources"]["ma_dls_schedule_a"]
+          if retained := ma.get("continuity"):
+              print(f"- Massachusetts city finances used verified release `{retained['release']}`. Last original retrieval: {ma['retrievedAt']}. The official export was unavailable to this runner.")
+          else:
+              print("- Massachusetts city finance workbooks passed the source checks.")
+          annual = audit["economy"]["validation"].get("cityYearRetainedFromPublishedRelease", 0)
+          print(f"- Annual BLS city observations retained after a quota limit: {annual:,}.")
+          pulse = json.loads((folder / "pulse.json").read_bytes())
+          retained_cells = sum(1 for s in pulse["series"] for period, value in s["points"] if value is not None and any(
+              start <= period <= end for record in s.get("retainedReleases", []) for start, end in record["periods"]))
+          print(f"- Monthly BLS observations retained after a quota limit: {retained_cells:,}.")
+          PY
       - name: Upload verified application and datasets
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
