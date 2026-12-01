@@ -41,6 +41,9 @@ class MunicipalTests(unittest.TestCase):
         self.assertEqual(503, result.exception.diagnostic["httpStatus"])
         self.assertEqual("text/html", result.exception.diagnostic["contentType"])
         self.assertEqual("dls-gw.dor.state.ma.us", result.exception.diagnostic["host"])
+        with self.assertRaisesRegex(m.MassachusettsUnavailable, "empty response") as empty:
+            m.schedule_a_export(Source(b""), 2018, "Revenues")
+        self.assertEqual("empty", empty.exception.diagnostic["responseFormat"])
         for html, expected in [(b'<html><body>Portal</body></html>', "HTML returned"),
                                (b'<iframe src="/_Incapsula_Resource?requestId=private-value">', "Imperva"),
                                (b'<html><script src="challenge.js"></script></html>', "browser challenge")]:

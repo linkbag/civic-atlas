@@ -454,6 +454,8 @@ def schedule_a_export(archive, year, kind):
     url = MA_REPORT + urlencode(dict(rdReport="ScheduleA.GeneralFund", islYear=year, islAmountType=kind,
                                      rdReportFormat="NativeExcel", rdExportTableID="xtGenFund", rdExcelOutputFormat="Excel2007"))
     body = dls_get(archive, url)
+    if not body:
+        raise MassachusettsUnavailable(url, "Excel export unavailable; empty response", response_format="empty")
     if not body.startswith(b"PK"):
         # DLS can return HTML with a successful HTTP response from the same
         # export URL. Preserve the distinction between an HTML reply and proven denial.
