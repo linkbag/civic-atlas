@@ -9,6 +9,7 @@ export function currentScope(world,hash=location.hash) {
   const [page="",first="",second="",third="",fourth=""]=raw.map(v=>{try{return decodeURIComponent(v)}catch{return ""}});
   let regions=[],indicator="",period="",view="us";
   const pick=id=>globalThis.document?.querySelector?.("#"+id)?.value||"";
+  if(page==="regions")return {...(data.compareContext||{view:"world",page:"regions",label:t("Compare regions","地区比较"),regions:[]}),chinaRelease:world.china.release};
   if(page==="lab"){
     const s=data.studioContext;
     return {view:"studio",page,label:t("Formula Studio","公式工作台"),regions:[],...s,chinaRelease:world.china.release};
@@ -96,7 +97,7 @@ export async function answerAtlas(world,question,scope,previous={},options={}){
       const result=await readAtlasSeries(world,{region_id:regions[0],indicator_id:expr,periods:years||undefined});
       return {...result,regions,expression:expr};
     }
-    return runAtlasCalculation(world,{regions,expression:expr,from:requestedYears[0]||scope.from||(scope.page==="compare"?scope.period:"")||"",to:requestedYears.at(-1)||scope.to||(scope.page==="compare"?scope.period:"")||"",common:scope.view==="studio"&&!!scope.common,name:current?scope.name||"":""});
+    return runAtlasCalculation(world,{regions,expression:expr,from:requestedYears[0]||scope.from||(scope.page==="compare"?scope.period:"")||"",to:requestedYears.at(-1)||scope.to||(scope.page==="compare"?scope.period:"")||"",common:(scope.view==="studio"||scope.page==="regions")&&!!scope.common,name:current?scope.name||"":""});
   }
   if(expr)return {kind:"directory",name:"regions",matches:[],expression:expr,message:t("Include a region name or open a regional profile to calculate this measure.","请输入地区名称，或打开地区页面后计算该指标。")};
   if(!catalog&&target.hits.length&&normalize(q)===normalize(world.regionMap.get(target.hits[0]).name))return regionList(target.hits.map(id=>world.regionMap.get(id)));

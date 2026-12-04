@@ -19,13 +19,16 @@ export const colors=["#15644f","#aa592b","#4e6f9b","#914f76","#71602e","#2b8594"
 export function trend(series,unit,options={}){
  const rows=series.flatMap(s=>s.rows.filter(p=>Number.isFinite(p.value)));
  if(!rows.length)return '<p class="world-empty">'+t("No observations in this selection.","此选项没有观测值。")+'</p>';
- const years=[...new Set(series.flatMap(s=>s.rows.map(p=>p.year)))].sort((a,b)=>Number(a)-Number(b)),vals=rows.map(r=>r.value);
- const lo=Math.min(...vals),hi=Math.max(...vals),scale=Math.max(Math.abs(lo),Math.abs(hi))||1;
+ const years=options.years||[...new Set(series.flatMap(s=>s.rows.map(p=>p.year)))].sort((a,b)=>Number(a)-Number(b)),vals=rows.map(r=>r.value);
+ const [lo,hi]=options.domain||[Math.min(...vals),Math.max(...vals)],scale=Math.max(Math.abs(lo),Math.abs(hi))||1;
  const low=lo/scale,high=hi/scale,pad=low===high ? 0.04 : (high-low)*0.08;
  const y=v=>148-(v/scale-low+pad)/(high-low+2*pad)*127,x=v=>years.length===1?330.5:78+(Number(v)-Number(years[0]))/(Number(years.at(-1))-Number(years[0]))*505;
  const tickFormat=new Intl.NumberFormat(language(),scale>=1e18||scale<1e-5?{notation:"scientific",maximumFractionDigits:2}:{notation:"compact",maximumFractionDigits:2});
  const lines=[lo,...(lo===hi?[]:[((high+low)/2)*scale,hi])].map(v=>'<path d="M76 '+y(v)+'h510" stroke="#dee5df"/><text x="68" y="'+(y(v)+4)+'" text-anchor="end">'+esc(tickFormat.format(v))+'</text>').join("");
+ const ink=i=>colors[(i+(options.offset||0))%colors.length];
+ const strokes=["","7 3","2 3","9 3 2 3","5 3","12 3","3 2 7 2","2 2"];
+ const dash=i=>options.patterns?strokes[(i+(options.offset||0))%strokes.length]:"";
  const plots=series.map((s,i)=>{let prev=null,d="",dots="";for(const p of s.rows){if(!Number.isFinite(p.value)){prev=null;continue}const xx=x(p.year),yy=y(p.value);d+=(prev!==null&&Number(p.year)===prev+1?"L":"M")+xx+" "+yy+" ";prev=Number(p.year);dots+='<circle '+(options.inspect?'data-chart-year="'+p.year+'" data-chart-region="'+(i+(options.offset||0))+'" ':'')+'cx="'+xx+'" cy="'+yy+'" r="2.8"><title>'+esc(s.name+" · "+p.year+" · "+number(p.value))+'</title></circle>'}
- return '<g fill="'+colors[i%colors.length]+'"><path d="'+d+'" stroke="'+colors[i%colors.length]+'" stroke-width="2.4" fill="none"/>'+dots+'</g>'}).join("");
- return '<div class="world-legend">'+series.map((s,i)=>'<span><i style="background:'+colors[i%colors.length]+'"></i>'+esc(s.name)+'</span>').join("")+'</div><svg class="world-chart" viewBox="0 0 620 180" role="img" aria-label="'+esc(t("Annual observations","年度观测")+" · "+unit)+'">'+lines+plots+'<text x="'+x(years[0])+'" text-anchor="'+(years.length===1?'middle':'start')+'" y="171">'+esc(years[0])+'</text>'+(years.length>1?'<text x="583" y="171" text-anchor="end">'+esc(years.at(-1))+'</text>':'')+'</svg>';
+ return '<g fill="'+ink(i)+'"><path d="'+d+'" stroke="'+ink(i)+'" stroke-width="2.4" stroke-dasharray="'+dash(i)+'" fill="none"/>'+dots+'</g>'}).join("");
+ return (options.legend===false?"":'<div class="world-legend">'+series.map((s,i)=>'<span>'+(options.patterns?'<svg width="24" height="10" aria-hidden="true"><path d="M0 5h24" stroke="'+ink(i)+'" stroke-width="3" stroke-dasharray="'+dash(i)+'"/></svg>':'<i style="background:'+ink(i)+'"></i>')+esc(s.name)+'</span>').join("")+'</div>')+'<svg class="world-chart" viewBox="0 0 620 180" role="img" aria-label="'+esc(t("Annual observations","年度观测")+" · "+unit)+'">'+lines+plots+'<text x="'+x(years[0])+'" text-anchor="'+(years.length===1?'middle':'start')+'" y="171">'+esc(years[0])+'</text>'+(years.length>1?'<text x="583" y="171" text-anchor="end">'+esc(years.at(-1))+'</text>':'')+'</svg>';
 }

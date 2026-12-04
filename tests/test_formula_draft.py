@@ -43,6 +43,12 @@ class FormulaDraftTests(unittest.TestCase):
         for name in ("to_km", "to_miles", "to_km2", "to_mi2"):
             self.assertIn(name + "(", instructions)
 
+    def test_auto_tool_choice_gets_one_structured_retry(self):
+        self.reply("birth_rate")
+        self.client.reply.side_effect=[{"content":"I can draft that."},self.client.reply.return_value]
+        self.assertEqual(draft(self.client,self.body)["expression"],"birth_rate")
+        self.assertEqual(self.client.reply.call_count,2)
+
     def test_model_may_not_invent_variables_or_call_other_tools(self):
         for expr, name in [("deaths - births","draft_indicator"), ("birth_rate!", "draft_indicator"),
                            ("birth_rate","another_tool")]:

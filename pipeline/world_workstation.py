@@ -47,9 +47,14 @@ def draft(client, payload):
             raise ValueError("Invalid input variable.")
         identifiers.add(identifier)
         inputs.append({k:str(item.get(k,""))[:160] for k in ("id","name","unit")})
-    msg = client.reply([{"role":"system","content":"Draft a reproducible indicator for Civic Atlas. "+FORMULA_HELP},
-                        {"role":"user","content":json.dumps({"question":text,"inputs":inputs,"language":"zh-CN" if payload.get("locale")=="zh-CN" else "en"},ensure_ascii=False)}],
-                       [DRAFT_TOOL],require_tool=True)
+    messages = [{"role":"system","content":"Call draft_indicator to return a reproducible indicator for Civic Atlas. "+FORMULA_HELP},
+                {"role":"user","content":json.dumps({"question":text,"inputs":inputs,
+                            "language":"zh-CN" if payload.get("locale")=="zh-CN" else "en"},ensure_ascii=False)}]
+    msg = client.reply(messages,[DRAFT_TOOL],require_tool=True)
+    if not msg.get("tool_calls") and isinstance(msg.get("content"),str) and msg["content"].strip():
+        messages.extend([{"role":"assistant","content":msg["content"][:1600]},
+                         {"role":"user","content":"Return the formula with the native draft_indicator tool."}])
+        msg = client.reply(messages,[DRAFT_TOOL],require_tool=True)
     try:
         call = msg["tool_calls"][0]["function"]
         result = json.loads(call["arguments"])
@@ -68,7 +73,7 @@ def draft(client, payload):
                 raise ValueError()
             at=token.end()
     except (IndexError,KeyError,TypeError,ValueError):
-        raise ProviderError("MiMo could not produce a structured formula. Try a more specific question.") from None
+        raise ProviderError("The selected model could not produce a structured formula. Try a more specific question.") from None
     return {k:result[k][:1000] for k in ("name","expression","note")}
 
 

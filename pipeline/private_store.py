@@ -64,6 +64,13 @@ class Store:
             if "context_hash" not in {col[1] for col in db.execute("PRAGMA table_info(turns)")}:
                 db.execute("ALTER TABLE turns ADD COLUMN context_hash TEXT NOT NULL DEFAULT ''")
 
+            columns = {col[1] for col in db.execute("PRAGMA table_info(turns)")}
+            for col in ("provider","model","route"):
+                if col not in columns:
+                    db.execute("ALTER TABLE turns ADD COLUMN "+col+" TEXT")
+            if "provider" not in columns:
+                db.execute("UPDATE turns SET provider='mimo',route='default' WHERE mode IN ('research','update') AND provider IS NULL")
+
     @contextmanager
     def db(self, write=False):
         conn = sqlite3.connect(self.file, timeout=15)
@@ -89,16 +96,19 @@ class Store:
         fields = [request[k] for k in ("id","thread","question","mode","locale","release")]
         identity = [request.get("workspace"), request.get("imports"),request.get("context","")]
         fields.append(hashlib.sha256(packed(identity).encode("utf-8")).hexdigest())
+        fields.extend(request.get(k) for k in ("provider","model","route"))
         with self.db(write=True) as db:
-            previous = db.execute("SELECT id,thread,question,mode,locale,release,context_hash FROM turns WHERE id=?",fields[:1]).fetchone()
+            previous = db.execute("SELECT id,thread,question,mode,locale,release,context_hash,provider,model,route FROM turns WHERE id=?",fields[:1]).fetchone()
             if previous:
-                if list(previous)[:6] != fields[:6] or (previous["context_hash"] and previous["context_hash"] != fields[6]):
+                if (list(previous)[:6] != fields[:6] or (previous["context_hash"] and previous["context_hash"] != fields[6])
+                        or (previous["model"] is not None and list(previous)[7:] != fields[7:])
+                        or (previous["provider"] and fields[7] and previous["provider"] != fields[7])):
                     raise Conflict("This request ID already identifies a different turn.")
                 return False
             self.recover(db)
             if db.execute("SELECT 1 FROM turns WHERE status='running'").fetchone():
                 raise Conflict("A private research turn is already running.")
-            db.execute("INSERT INTO turns(id,thread,question,mode,locale,release,context_hash,created,lease,status) VALUES(?,?,?,?,?,?,?,?,?,?)",
+            db.execute("INSERT INTO turns(id,thread,question,mode,locale,release,context_hash,provider,model,route,created,lease,status) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
                        (*fields,stamp(),time.time()+600,"running"))
             return True
 
@@ -157,9 +167,14 @@ class Store:
                            if out["locale"]=="zh-CN" else "No verified evidence or write receipt was returned in this turn. Retry the request."))
             return out
 
-    def history(self, thread, limit=14):
+    def history(self, thread, limit=14, *, provider=None, route=None):
+        query = "SELECT id FROM turns WHERE thread=?"
+        params = [thread]
+        if provider is not None:
+            query += " AND provider=? AND route=?"
+            params.extend([provider,route])
         with self.db() as db:
-            ids = [r[0] for r in db.execute("SELECT id FROM turns WHERE thread=? ORDER BY rowid DESC LIMIT ?",(thread,limit))]
+            ids = [r[0] for r in db.execute(query+" ORDER BY rowid DESC LIMIT ?",(*params,limit))]
         return [self.turn(tid) for tid in reversed(ids)]
 
     def threads(self):

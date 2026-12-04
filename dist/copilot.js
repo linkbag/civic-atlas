@@ -252,7 +252,7 @@ export async function detectModel(){
       if(!r.ok||!r.headers.get("Content-Type")?.includes("json"))throw Error("status unavailable");
       const s=await r.json();
       if(s.disabled===true)return {kind:"none",label:"AI disabled on this workstation"};
-      if(s.provider==="mimo")return {kind:"none",label:"Use the private MiMo workspace for model-assisted research."};
+      if(s.provider&&s.provider!=="ollama")return {kind:"none",label:"Use the private AI workspace for model-assisted research."};
       if(typeof s.available!=="boolean")throw Error("invalid status");
       if(s.available)return {kind:"ollama",label:"Local Ollama · "+s.model};
     }catch{return {kind:"none",label:"The local model is unavailable."}}

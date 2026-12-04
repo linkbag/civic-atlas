@@ -1,5 +1,7 @@
 # Atlas Copilot
 
+Select a private vendor and model from any workspace. [Provider setup · 模型服务配置](docs/MODEL-PROVIDERS.md)
+
 ## Working across regions
 
 Open **Atlas Copilot** in the header or **Ask Copilot** in Formula Studio. Use the workspace chooser in the panel to move between China, the U.S., World and Studio. Returning to the panel preserves the conversation and your unsent question. Source receipts link to native profiles or the calculated indicator.
@@ -8,12 +10,12 @@ Open **Atlas Copilot** in the header or **Ask Copilot** in Formula Studio. Use t
 | --- | --- |
 | Evidence search | Find regions, indicators and source agencies in either language. Type a formula such as `gdp / population for California and Guangdong in 2022`, or ask to run the current Studio formula. |
 | On-device AI | Select relevant catalog inputs using an available browser model or local Ollama. Evidence and arithmetic come from the atlas. |
-| Private MiMo, read only | Inspect the active view, read source observations in both countries, check coverage, calculate indicators, and review saved research and collection status. |
-| Private MiMo, update workspace | Save calculations backed by a numeric result, save or revise sourced briefs, import verified Census observations, start the U.S. collector or a named Jingwei collector, and synchronize a configured China ledger. |
+| Private AI, read only | Inspect the active view, read source observations in both countries, check coverage, calculate indicators, and review saved research and collection status. |
+| Private AI, update workspace | Save calculations backed by a numeric result, save or revise sourced briefs, import verified Census observations, start the U.S. collector or a named Jingwei collector, and synchronize a configured China ledger. |
 
-Private updates carry a server-side receipt. Open **Saved indicators** in Studio to reopen a saved private formula. Updating its name/version record requires reading the current version. Browser CSV inputs stay local by default. The per-turn checkbox permits selected regional rows to be used for private analysis and their evidence to be processed by MiMo. Reopening a formula using those inputs on another device requires importing its source series there.
+Private updates carry a server-side receipt. Open **Saved indicators** in Studio to reopen a saved private formula. Updating its name/version record requires reading the current version. Browser CSV inputs stay local by default. The per-turn checkbox permits selected regional rows to be used for private analysis and their evidence to be processed by the selected provider. Reopening a formula using those inputs on another device requires importing its source series there.
 
-## Private Xiaomi MiMo workstation
+## Xiaomi MiMo configuration example
 
 On Windows, open **Start Private Copilot.cmd**. The launcher opens the unified atlas on loopback, starting at port 8879. Use **Atlas Copilot** from any workspace. Install Node.js 22 or newer alongside Python for private regional lookups and calculations. Choose English or 简体中文 in the top bar. Set the external key-file path before the first private launch.
 
@@ -55,7 +57,7 @@ py -3.13 serve.py --private-view --port 8880 --open
 
 The cohort names for the command line are `all_states`, `all_cities` and `all_geographies`. **Start Civic Atlas.cmd** opens the ordinary manual workstation and its official-source refresh controls. [Manual collection guide](docs/MANUAL.md)
 
-## 私有 MiMo 工作站
+## 小米 MiMo 配置示例
 
 双击 **Start Private Copilot.cmd**，可在顶部切换简体中文。选择 **只读研究** 核对已发布指标、误差范围、数据缺口和来源。选择 **更新工作区** 导入官方 ACS 数据，或创建、修订带来源的简报。例如，可以要求“将 2024 和 2025 年波士顿和西雅图没有可用车辆的家庭户数导入我的私有图集”。工具会在取数后列出新增、修订及重复的观测数量。点击 **已导入指标** 查看图表、来源及 CSV。点击 **已保存简报** 查看引用数据和历史版本。
 

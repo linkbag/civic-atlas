@@ -91,6 +91,7 @@ function outcome(s){
   if(r.briefs)return '<p>'+f(r.briefs.length)+' '+t("saved briefs","份已保存简报")+'</p>';
   return "";
 }
+import {selection,providerControls,bindProviders,receiptLabel} from "./provider-picker.js";
 const statuses={
   running:["Running","运行中"],completed:["Completed","已完成"],incomplete:["Incomplete","未完成"],
   interrupted:["Interrupted","已中断"],failed:["Failed","失败"],
@@ -102,7 +103,7 @@ export function turnCard(run){
   const actions=run.steps.filter(s=>s.status==="ok"&&s.result?.atlasUrl?.startsWith("#")).reverse();
   const action=actions.find(s=>s.name==="save_indicator")||actions.find(s=>s.name==="calculate_indicator")||actions.find(s=>s.name==="read_atlas_series");
   const open=action?'<p class="pr-result-link">'+localLink(action.result.atlasUrl,action.name==="save_indicator"?t("Open saved indicator","打开已保存指标"):action.name==="calculate_indicator"?t("Open calculation in Studio","在工作台打开计算"):t("Open source series","打开来源序列"))+'</p>':"";
-  return '<article class="pr-turn panel" data-turn="'+esc(run.id)+'"><div class="pr-meta">'+esc(when(run.created))+' · '+esc(run.mode==="manual"?t("Manual import","手动导入"):run.mode==="update"?t("Update workspace","更新工作区"):t("Research","研究"))+' · '+esc(title)+'</div><h3 translate="no">'+esc(run.question)+'</h3>'+
+  return '<article class="pr-turn panel" data-turn="'+esc(run.id)+'"><div class="pr-meta">'+esc(when(run.created))+' · '+esc(run.mode==="manual"?t("Manual import","手动导入"):run.mode==="update"?t("Update workspace","更新工作区"):t("Research","研究"))+' · '+esc(title)+receiptLabel(run)+'</div><h3 translate="no">'+esc(run.question)+'</h3>'+
     (run.answer?'<div class="pr-answer" translate="no">'+narrative(run.answer)+'</div>':"")+
     (run.error?'<p class="pr-error" role="alert">'+esc(run.error)+'</p>':"")+
     open+(steps?'<div class="pr-steps">'+steps+'</div>':"")+'</article>';
@@ -127,17 +128,18 @@ async function chat(el){
     ["research",t("Find the official Census table for households without a vehicle.","检索没有可用车辆的家庭户数对应的官方人口普查局表格。")],
     ["update",t("Add the latest two years of households without a vehicle for Seattle to my private atlas.","将西雅图最近两年没有可用车辆的家庭户数导入我的私有图集。")]
   ];
-  el.insertAdjacentHTML("beforeend",'<section class="panel pr-compose"><form><label for="private-question">'+t("Ask MiMo","向 MiMo 提问")+'</label><textarea id="private-question" maxlength="2400" rows="3" required placeholder="'+t("Ask about a place, review a source, or request an update…","输入地区、需要核对的来源或希望更新的数据…")+'"></textarea><div class="pr-controls"><label>'+t("Access for this turn","本轮权限")+' <select id="pr-mode"><option value="research">'+t("Research only","只读研究")+'</option><option value="update">'+t("Update workspace","更新工作区")+'</option></select></label><button type="submit" class="primary pr-send">'+t("Send to MiMo","发送给 MiMo")+' '+icon("arrow",15)+'</button></div><p class="pr-status" role="status"></p></form><div class="pr-suggestions">'+presets.map(([m,q],i)=>'<button type="button" data-preset="'+i+'">'+esc(q)+'</button>').join("")+'</div></section>'+
+  el.insertAdjacentHTML("beforeend",'<section class="panel pr-compose"><form>'+providerControls()+'<label for="private-question">'+t("Question","问题")+'</label><textarea id="private-question" maxlength="2400" rows="3" required placeholder="'+t("Ask about a place, review a source, or request an update…","输入地区、需要核对的来源或希望更新的数据…")+'"></textarea><div class="pr-controls"><label>'+t("Access for this turn","本轮权限")+' <select id="pr-mode"><option value="research">'+t("Research only","只读研究")+'</option><option value="update">'+t("Update workspace","更新工作区")+'</option></select></label><button type="submit" class="primary pr-send">'+t("Send","发送")+' '+icon("arrow",15)+'</button></div><p class="pr-status" role="status"></p></form><div class="pr-suggestions">'+presets.map(([m,q],i)=>'<button type="button" data-preset="'+i+'">'+esc(q)+'</button>').join("")+'</div></section>'+
     '<div class="pr-thread-bar"><label>'+t("Conversation","对话")+' <select id="pr-thread">'+threadOptions(threads,thread)+'</select></label><button class="secondary" id="pr-new">'+t("New conversation","新对话")+'</button></div><div class="pr-history"></div>');
   const form=$("form",el),question=$("#private-question",el),mode=$("#pr-mode",el),history=$(".pr-history",el),status=$(".pr-status",el);
+  bindProviders(form);
   const remember=()=>drafts.set(thread,{question:question.value,mode:mode.value});
   question.oninput=remember;mode.onchange=remember;
-  function busy(value){form.querySelector("button").disabled=value;mode.disabled=value;question.readOnly=value;}
+  function busy(value){form.querySelector("button").disabled=value;for(const input of form.querySelectorAll(".model-picker select"))input.disabled=value;mode.disabled=value;question.readOnly=value;}
   function display(runs){history.innerHTML=[...runs].reverse().map(turnCard).join("");}
   function statusFor(run){
     if(run.status!=="running")return "";
     const tool=run.steps.at(-1)?.name;
-    return tool?t("MiMo is working","MiMo 正在处理")+" · "+t(...(toolNames[tool]||[tool,tool])):t("Contacting Xiaomi MiMo…","正在连接小米 MiMo…");
+    return tool?t("Working","正在处理")+" · "+t(...(toolNames[tool]||[tool,tool])):t("Contacting the selected model…","正在连接所选模型…");
   }
   async function monitor(id){
     if(!el.isConnected||active!==id)return;
@@ -174,11 +176,11 @@ async function chat(el){
     const sendingThread=thread;busy(true);
     try{await syncResearchRelease();}catch(err){busy(false);status.textContent=err.message;return}
     if(!el.isConnected||thread!==sendingThread)return;
-    const signature=JSON.stringify([thread,q,mode.value,language(),data.release.release]);
+    const signature=JSON.stringify([thread,q,mode.value,language(),data.release.release,selection()]);
     if(lastSubmission?.signature!==signature)lastSubmission={signature,id:crypto.randomUUID()};
     const id=lastSubmission.id;
-    const request={id,thread,mode:mode.value,locale:language(),release:data.release.release,question:q,context:data.researchContext||""};
-    busy(true);active=id;status.textContent=t("Contacting Xiaomi MiMo…","正在连接小米 MiMo…");
+    const request={...selection(),id,thread,mode:mode.value,locale:language(),release:data.release.release,question:q,context:data.researchContext||""};
+    busy(true);active=id;status.textContent=t("Contacting the selected model…","正在连接所选模型…");
     try{
       const run=await api("turns",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(request)});
       if(!el.isConnected||active!==id)return;
@@ -205,7 +207,7 @@ async function briefs(el,id,version){
     return;
   }
   const rows=await api("briefs");
-  el.insertAdjacentHTML("beforeend",rows.length?'<div class="panel pr-list">'+rows.map(b=>'<a href="#research/brief/'+b.id+'"><b translate="no">'+esc(b.title)+'</b><small>v'+esc(b.version)+' · '+esc(when(b.updated))+'</small>'+icon("right",16)+'</a>').join("")+'</div>':'<p class="panel pr-empty">'+t("Ask MiMo to save a source-backed brief in Update workspace mode.","选择“更新工作区”，可请 MiMo 保存附有来源依据的简报。")+'</p>');
+  el.insertAdjacentHTML("beforeend",rows.length?'<div class="panel pr-list">'+rows.map(b=>'<a href="#research/brief/'+b.id+'"><b translate="no">'+esc(b.title)+'</b><small>v'+esc(b.version)+' · '+esc(when(b.updated))+'</small>'+icon("right",16)+'</a>').join("")+'</div>':'<p class="panel pr-empty">'+t("Ask the copilot to save a source-backed brief in Update workspace mode.","选择“更新工作区”，可请助手保存附有来源依据的简报。")+'</p>');
 }
 async function indicators(el){
   await loadPrivateCatalog();
@@ -216,8 +218,7 @@ export async function research(section="chat",id="",version=""){
   if(!["chat","brief","data"].includes(section))throw Error("Unknown research view");
   const el=document.createElement("section");el.className="pr-page";el.setAttribute("translate","no");
   if(!data.privateAI&&section==="chat")section="data";
-  const state=data.privateAI?await fetch("/api/copilot/status",{cache:"no-store"}).then(r=>r.json()):{};
-  el.innerHTML='<div class="pr-heading"><div><div class="pr-meta">'+icon("spark",15)+(data.privateAI?' Xiaomi MiMo · '+esc(state.model):t("Local records","本机记录"))+'</div><h1>'+t("Private research","私有研究")+'</h1><p>'+(data.privateAI?t("Questions and selected evidence go to Xiaomi MiMo. Imports, briefs and activity are saved on this computer.","问题和选取的证据会发送给小米 MiMo。导入数据、研究简报和操作记录保存在本机。"):t("Browse the observations and briefs saved on this computer.","查看本机保存的观测值和研究简报。"))+'</p></div><button class="secondary pr-local-search">'+t("Search without AI","无 AI 检索")+'</button></div>'+tabs(section);
+  el.innerHTML='<div class="pr-heading"><div><div class="pr-meta">'+icon("spark",15)+(data.privateAI?t("Private AI workstation","私有 AI 工作站"):t("Local records","本机记录"))+'</div><h1>'+t("Private research","私有研究")+'</h1><p>'+(data.privateAI?t("Imports, briefs and activity are saved on this computer.","导入数据、研究简报和操作记录保存在本机。"):t("Browse the observations and briefs saved on this computer.","查看本机保存的观测值和研究简报。"))+'</p></div><button class="secondary pr-local-search">'+t("Search without AI","无 AI 检索")+'</button></div>'+tabs(section);
   const draw=async()=>{try{
     if(section==="chat")await chat(el);else if(section==="brief")await briefs(el,id,version);else await indicators(el);
   }catch(e){el.insertAdjacentHTML("beforeend",'<p class="panel pr-error" role="alert">'+esc(e.message)+'</p>')}};

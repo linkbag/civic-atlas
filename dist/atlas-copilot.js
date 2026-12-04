@@ -7,6 +7,7 @@ import {formulaInputs} from "./formula-engine.js";
 import {exportUserCsv} from "./user-series.js";
 import {evidence,turnCard,getThread,keepThread} from "./private-research.js";
 
+import {selection,providerControls,bindProviders,providerName} from "./provider-picker.js";
 let panel,world,opener,mode="",thread="",transcript=[],runs=[],draft="",busy=false,status="",pending=null,provider=null;
 const narrow=typeof window!=="undefined"?window.matchMedia("(max-width:600px)"):null;
 let lastContext={},sendVersion=0,viewVersion=0,activeTurn="",monitorTimer,syncTimer,allowImports=false;
@@ -33,7 +34,7 @@ function close(){
 function setStatus(msg){status=msg;if(panel)$("status").textContent=msg}
 function buttons(){
  $("send").disabled=busy||data.viewLoading||!draft.trim();$("mode").disabled=busy;$("new").disabled=busy;
- $("imports").disabled=busy;
+ $("imports").disabled=busy;for(const node of panel.querySelectorAll(".model-picker select"))node.disabled=busy;
 }
 function renderHistory(){
  const area=$("history"),atEnd=area.scrollHeight-area.scrollTop-area.clientHeight<70,scroll=area.scrollTop;
@@ -49,7 +50,7 @@ function renderHistory(){
  if(atEnd)area.scrollTop=area.scrollHeight;else area.scrollTop=scroll;
 }
 function updateScope(){
- if(!panel||!world)return;const s=scope();$("scope").textContent=shortScope(s);$("jump").value=s.view;
+ if(!panel||!world)return;const s=scope();$("scope").textContent=shortScope(s);$("jump").value=s.page==="regions"?"regions":s.view;
  $("formula").textContent=s.view==="studio"?s.expression||"":s.indicator?[(isChinese()?world.variableMap.get(s.indicator)?.nameZh:"")||world.variableMap.get(s.indicator)?.name||s.indicator,s.period].filter(Boolean).join(" · "):"";$("formula").hidden=!$("formula").textContent;
  const imported=s.userInputs?.length>0&&mode==="private";$("permission").hidden=!imported;
  const us=s.view==="us"&&mode!=="private";$("advanced").hidden=!us;
@@ -61,21 +62,23 @@ function updateScope(){
  $("prompts").replaceChildren(...examples.map(([label,q])=>{const b=document.createElement("button");b.type="button";b.textContent=label;b.onclick=()=>{draft=q;$("question").value=q;buttons();$("question").focus()};return b}));
 }
 function render(){
- const modes=[...(data.globalAI?[["private",t("Private MiMo","私有 MiMo")]]:[]),["manual",t("Evidence search","证据检索")],
+ const modes=[...(data.globalAI?[["private",t("Private AI","私有 AI")]]:[]),["manual",t("Evidence search","证据检索")],
               ...(data.allowDeviceAI&&!data.privateEnabled?[["device",t("On-device AI","设备端 AI")]]:[])];
  if(!modes.some(([k])=>k===mode))mode=modes[0][0];
  panel.innerHTML='<div class="ac-top"><span class="ac-symbol">'+icon("spark",21)+'</span><h2 id="ac-title">'+t("Atlas Copilot","图集助手")+'</h2><button id="ac-close" type="button" aria-label="'+t("Close copilot","关闭助手")+'">'+icon("close")+'</button></div>'+
-    '<div class="ac-context"><div class="ac-workspace"><span>'+t("Current workspace","当前工作区")+'</span><select id="ac-jump" aria-label="'+t("Switch workspace","切换工作区")+'">'+[["world",t("World","世界")],["us",t("United States","美国")],["china",t("China","中国")],["studio",t("Studio","工作台")]].map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join("")+'</select></div><b id="ac-scope"></b><code id="ac-formula" dir="ltr"></code></div>'+
+    '<div class="ac-context"><div class="ac-workspace"><span>'+t("Current workspace","当前工作区")+'</span><select id="ac-jump" aria-label="'+t("Switch workspace","切换工作区")+'">'+[["world",t("World","世界")],["us",t("United States","美国")],["china",t("China","中国")],["regions",t("Compare regions","地区比较")],["studio",t("Studio","工作台")]].map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join("")+'</select></div><b id="ac-scope"></b><code id="ac-formula" dir="ltr"></code></div>'+
     '<div class="ac-tools"><label>'+t("Assistant mode","助手模式")+'<select id="ac-mode">'+modes.map(([k,v])=>'<option value="'+k+'"'+(k===mode?" selected":"")+'>'+v+'</option>').join("")+'</select></label><button type="button" id="ac-new">'+t("New chat","新对话")+'</button></div>'+
-    '<p class="ac-caption">'+(mode==="private"?t("MiMo can read both atlases and calculate indicators. Choose update access to save changes locally.","MiMo 可核对中美数据并计算指标。选择更新权限可在本机保存结果。"):mode==="device"?t("The device model selects source indicators. First use may download model weights.","设备端模型选择来源指标。首次使用可能下载模型权重。"):t("Search both catalogs and run calculations locally using the published evidence.","在本机检索中美目录，并使用来源观测计算指标。"))+'</p>'+
+    (mode==="private"?providerControls():"")+
+    '<p class="ac-caption">'+(mode==="private"?t("The copilot can read both atlases and calculate indicators. Choose update access to save changes locally.","助手可核对中美数据并计算指标。选择更新权限可在本机保存结果。"):mode==="device"?t("The device model selects source indicators. First use may download model weights.","设备端模型选择来源指标。首次使用可能下载模型权重。"):t("Search both catalogs and run calculations locally using the published evidence.","在本机检索中美目录，并使用来源观测计算指标。"))+'</p>'+
     '<div id="ac-history" class="ac-history" role="region" tabindex="0" aria-label="'+t("Conversation and evidence","对话及证据")+'"></div>'+
     '<form id="ac-form"><div id="ac-prompts" class="ac-prompts"></div><label class="ac-input-label" for="ac-question">'+t("Your question","你的问题")+'</label><textarea id="ac-question" rows="2" maxlength="2400" required placeholder="'+t("Ask about this view or another region…","询问当前视图或其他地区…")+'"></textarea>'+
-    '<label id="ac-permission" class="ac-consent" hidden><input id="ac-imports" type="checkbox">'+t("Use imported rows for these regions in this MiMo turn","允许本轮 MiMo 使用所选地区的本地导入数据")+'</label>'+
+    '<label id="ac-permission" class="ac-consent" hidden><input id="ac-imports" type="checkbox">'+'<span id="ac-consent-text"></span>'+'</label>'+
     '<div class="ac-sendbar">'+(mode==="private"?'<label>'+t("Access","权限")+' <select id="ac-access"><option value="research">'+t("Read only","只读")+'</option><option value="update">'+t("Update workspace","更新工作区")+'</option></select></label>':"")+
     '<button class="primary" id="ac-send" type="submit">'+t("Send","发送")+' '+icon("arrow",15)+'</button></div><p id="ac-status" role="status"></p></form>'+
-    '<div class="ac-footer"><button type="button" id="ac-advanced" hidden>'+t("U.S. series and rankings","美国序列与排名")+'</button>'+(data.privateEnabled?'<a href="#research/brief">'+t("Research library","研究资料库")+'</a>':'<a href="https://github.com/linkbag/civic-atlas/blob/main/COPILOT.md" target="_blank" rel="noreferrer">'+t("Private MiMo setup","配置私有 MiMo")+' ↗</a>')+'</div>';
+    '<div class="ac-footer"><button type="button" id="ac-advanced" hidden>'+t("U.S. series and rankings","美国序列与排名")+'</button>'+(data.privateEnabled?'<a href="#research/brief">'+t("Research library","研究资料库")+'</a>':'<a href="https://github.com/linkbag/civic-atlas/blob/main/COPILOT.md" target="_blank" rel="noreferrer">'+t("Set up private AI","配置私有 AI")+' ↗</a>')+'</div>';
+ bindProviders(panel);updateRecipient();
  $("question").value=draft;$("imports").checked=allowImports;$("imports").onchange=e=>{allowImports=e.target.checked};
- $("jump").onchange=e=>{location.hash=({world:"world",us:"overview",china:"china",studio:"lab"})[e.target.value]};
+ $("jump").onchange=e=>{location.hash=({world:"world",us:"overview",china:"china",regions:"regions",studio:"lab"})[e.target.value]};
  $("close").onclick=close;$("question").oninput=e=>{draft=e.target.value;buttons()};
  $("question").onkeydown=e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();$("form").requestSubmit()}};
  $("mode").onchange=e=>{mode=e.target.value;status="";render();if(mode==="private")restore().catch(e=>setStatus(e.message))};
@@ -85,6 +88,10 @@ function render(){
  $("history").onclick=e=>{const b=e.target.closest("[data-choice]");if(!b)return;const [i,j]=b.dataset.choice.split(",").map(Number),prior=transcript[i],v=prior.result.matches[j];
     draft=v.id;$("question").value=draft;send({expression:v.id,regions:prior.result.regions?.length?prior.result.regions:undefined})};
  renderHistory();updateScope();buttons();setStatus(status);flags(!panel.hidden);
+}
+function updateRecipient(){
+ if(!panel?.querySelector("#ac-consent-text"))return;
+ $("consent-text").textContent=t("Share selected imported rows with ","本轮将所选导入行发送给 ")+providerName();
 }
 function showRuns(run){
  const i=runs.findIndex(r=>r.id===run.id);if(i<0)runs.push(run);else runs[i]=run;
@@ -104,7 +111,7 @@ async function monitor(id){
    const run=await api("turns/"+id);
    if(activeTurn!==id)return;
    showRuns(run);
-   if(run.status==="running"){setStatus(t("Working","处理中")+" · "+(run.steps.at(-1)?.name||"MiMo"));monitorTimer=setTimeout(()=>monitor(id),1100);return}
+   if(run.status==="running"){setStatus(t("Working","处理中")+" · "+(run.steps.at(-1)?.name||providerName(run.provider)));monitorTimer=setTimeout(()=>monitor(id),1100);return}
    activeTurn="";busy=false;buttons();setStatus("");await loadPrivateCatalog();
    const actions=run.steps.filter(step=>step.status==="ok").map(step=>step.name);
    world=await loadWorldCatalog();updateScope();
@@ -126,9 +133,9 @@ async function send(options={}){
    if(mode==="private"){
      thread=thread||getThread()||crypto.randomUUID();keepThread(thread);
      const imports=[];
-     if(allowImports&&s.view==="studio")for(const id of (s.userInputs||[]))imports.push(exportUserCsv(id,undefined,s.regions));
+     if(allowImports&&(s.view==="studio"||s.page==="regions"))for(const id of (s.userInputs||[]))imports.push(exportUserCsv(id,undefined,s.regions));
      if(imports.length>4||new TextEncoder().encode(imports.join("")).length>120000)throw Error(t("Include up to four inputs and 120 KB. Narrow the region selection.","最多可使用四项输入、120 KB 数据。请缩小地区范围。"));
-     const fields={thread,mode:access,question,workspace:s,context:s.page,locale:language(),release:data.release.release,imports};
+     const fields={...selection(),thread,mode:access,question,workspace:s,context:s.page,locale:language(),release:data.release.release,imports};
      const signature=JSON.stringify(fields);
      if(pending?.signature!==signature)pending={signature,request:{...fields,id:crypto.randomUUID()}};
      const run=await api("turns",pending.request);pending=null;activeTurn=run.id;showRuns(run);allowImports=false;$("imports").checked=false;
@@ -169,6 +176,7 @@ export async function openAssistant(trigger){
    });
    document.addEventListener("atlas-view-changing",()=>{if($("scope")){buttons();$("scope").textContent=t("Loading selection…","正在加载所选视图…")}});
    document.addEventListener("atlas-view",async()=>{const id=++viewVersion;try{const next=await loadWorldCatalog();if(id===viewVersion){world=next;if($("scope")){updateScope();buttons()}}}catch(e){if($("status"))setStatus(e.message)}});
+   document.addEventListener("atlas-provider",()=>{allowImports=false;if($("imports"))$("imports").checked=false;pending=null;updateRecipient()});
    document.addEventListener("atlas-selection",()=>{if($("scope"))updateScope()});
    document.addEventListener("change",e=>{if(e.target.closest("#main")&&$("scope"))updateScope()});
    document.addEventListener("atlas-studio-state",()=>{if($("scope"))updateScope()});

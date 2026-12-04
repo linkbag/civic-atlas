@@ -1,3 +1,4 @@
+import {comparisonMeasureCN} from "./world-catalog.js";
 import {data} from "./data.js";
 import {isChinese} from "./locale-runtime.js";
 import {esc,t,number,option,sourceLink,trend,download} from "./world-ui.js";
@@ -108,9 +109,10 @@ async function regionView(el,world,regionId,metricId,remember){
      }
    }
    const query=new URLSearchParams({r:"CN:"+r.id,e:id});
+   const compare=new URLSearchParams({r:"CN:"+r.id,e:comparisonMeasureCN(world,world.regionMap.get("CN:"+r.id),raw,id)});
    panel.innerHTML='<article class="world-panel"><div class="world-kicker">'+esc(categoryLabel(metric.category))+'</div><h2>'+esc(displayMetric(metric))+
      '</h2><p>'+esc(metric.basis)+'</p>'+(rows.length?trend([{name:label(r),rows}],metric.unit):'')+
-     '<div class="world-actions">'+(rows.some(p=>p.value!==null)?'<a class="secondary" href="#lab?'+esc(query.toString())+'">'+
+     '<div class="world-actions">'+(series.annualCount?'<a class="secondary" href="#regions?'+esc(compare.toString())+'">'+t("Compare this region","比较此地区")+'</a>':"")+(rows.some(p=>p.value!==null)?'<a class="secondary" href="#lab?'+esc(query.toString())+'">'+
      t("Use in formula studio","在公式工作台中使用")+'</a>':'')+'<button class="secondary" id="cn-csv">'+t("Download series CSV","导出序列 CSV")+
      '</button></div></article><h2>'+t("Source observations","来源观测")+' <small>'+number(all.length)+'</small></h2>'+observationTable(all,i.sources,notes);
    panel.querySelector("#cn-csv").onclick=()=>download("jingwei-"+r.id+"-"+id+".csv",chinaExportRows(r,metric,all,i.sources,i.release));

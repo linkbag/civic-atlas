@@ -62,6 +62,9 @@ export const concepts = [
   concept("net_international_migration","Net international migration","国际净迁移人数","people","net_international_migration",migrationNote)
 ];
 
+export function comparisonMeasureUS(id){return concepts.find(v=>v.us===id)?.id||"us_"+id}
+export function comparisonMeasureCN(world,g,raw,id){return concepts.find(v=>binding(world,g,v,raw)?.nativeId===id)?.id||id}
+
 const conversions = {
   "亿元":["CNY",1e8],"万元":["CNY",1e4],"元":["CNY",1],"元/人":["CNY/person",1],
   "美元":["USD",1],"千美元":["USD",1e3],"万美元":["USD",1e4],"百万美元":["USD",1e6],"亿美元":["USD",1e8],
@@ -318,7 +321,7 @@ export async function listRegionVariables(regionId,options={}) {
 }
 
 function judgment(level, reason, reasonZh) {return {level,allowed:level!=="incompatible",reason,reasonZh};}
-function assess(groups,keys) {
+function assess(groups,keys,allowMixedLevels=false) {
   const flat=groups.flat();
   if(!flat.length)return judgment("incompatible","Select regions and an indicator.","请选择地区和指标。");
   if(flat.some(s=>!s?.available||!s.annualCount||!s.observations.some(r=>Number.isFinite(r.value))))
@@ -328,7 +331,7 @@ function assess(groups,keys) {
   if(incompatibleUnits)return judgment("incompatible","Output units, currency or price bases differ. Read each series in its own unit; a shared level or numeric difference would be misleading.",
     "结果的单位、币种或价格基期不同。可分别查看本地单位的序列；不可直接比较水平或差值。");
   const regions=[...new Map(flat.map(s=>[s.regionId,s.region])).values()];
-  if(new Set(regions.map(g=>g.level)).size>1 && !(regions.every(g=>g.level==="city"||g.municipality))){
+  if(!allowMixedLevels && new Set(regions.map(g=>g.level)).size>1 && !(regions.every(g=>g.level==="city"||g.municipality))){
     return judgment("incompatible","The selected jurisdictions have different administrative levels.","所选地区的行政层级不同。");
   }
   const customGroups=groups.filter(series=>series.some(s=>s.userDefined));
@@ -345,12 +348,14 @@ function assess(groups,keys) {
     return judgment("qualified","Administrative boundaries and statistical methods differ. "+notes.map(n=>n[0]).join(" "),
       "行政边界与统计方法有差异。"+notes.map(n=>n[1]).join(""));
   }
-  if(regions.length>1&&regions.some(g=>g.originalLevel==="supplemental"||g.level!==regions[0].level))
+  if(regions.length>1&&regions.some(g=>g.originalLevel==="supplemental"||(!allowMixedLevels&&g.level!==regions[0].level)))
     return judgment("qualified","Supplemental, historical and municipality reporting areas may have different boundaries. Check the source jurisdiction at each date.",
       "补充、历史及直辖市统计地区的边界可能不同，请逐年核对来源所用辖区。");
   if(groups.some(series=>new Set(series.map(s=>s.nativeId)).size>1)){
     return judgment("qualified","The common concept is drawn from different source definitions. Inspect the underlying series and observation dates.","同一概念对应不同来源定义，请核对原始序列和观测日期。");
   }
+  if(allowMixedLevels&&new Set(regions.map(g=>g.level)).size>1)
+    return judgment("qualified","The source measure and units match across these reporting areas.","各辖区所用来源指标及单位一致。");
   return judgment("aligned","Same indicator definition and geographic level. Compare common years with reported data.","指标定义与地理层级匹配，请按共同有值年份比较。");
 }
 export function compareWorldSeries(series) {
@@ -369,8 +374,8 @@ export async function compareWorldInputs(regionIds,variableIds,unitKeys,options=
 
 // Reuse the same source records that were actually evaluated. Apply the date filter
 // to output rows before calling, so lags and sparse series count their real overlap.
-export function compareWorldResults(fieldsByRegion,variableIds,unitKeys,rowsByRegion) {
-  const result=assess(variableIds.map(id=>fieldsByRegion.map(fields=>fields[id])),unitKeys);
+export function compareWorldResults(fieldsByRegion,variableIds,unitKeys,rowsByRegion,{allowMixedLevels=false}={}) {
+  const result=assess(variableIds.map(id=>fieldsByRegion.map(fields=>fields[id])),unitKeys,allowMixedLevels);
   if(!result.allowed||!rowsByRegion)return result;
   if(!rowsByRegion.length)return judgment("incompatible","No evaluated observations.","暂无计算结果。");
   const periods=rowsByRegion.map(rows=>new Set(rows.filter(r=>Number.isFinite(r.value)).map(r=>r.year)));

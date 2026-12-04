@@ -1,5 +1,6 @@
 import {esc,t,option} from "./world-ui.js";
 import {presets,formulaHelp} from "./studio-core.js";
+import {providerControls} from "./provider-picker.js";
 import {icon} from "./data.js";
 
 export function studioEditor(s,ai){
@@ -19,5 +20,5 @@ export function studioEditor(s,ai){
  '<div class="studio-preview"><div id="lab-stale" class="studio-stale" role="status" hidden></div><div id="lab-result" aria-busy="true"><div class="world-panel">'+t("Loading regional observations…","正在加载地区观测…")+'</div></div>'+
  '<div class="world-panel studio-save"><label>'+t("Indicator name","指标名称")+'<input id="lab-name" maxlength="90" value="'+esc(s.name)+'" placeholder="'+t("Name this calculation","为此计算命名")+'"></label><button id="lab-save" class="secondary" disabled>'+icon("book",15)+' '+t("Save indicator","保存指标")+'</button></div></div></div>'+
  '<details class="world-panel studio-library" id="lab-shelf"><summary>'+t("Saved indicators","已保存指标")+'</summary><div id="lab-saved"></div><div id="lab-private-saved"></div></details><div id="lab-custom" class="world-panel"></div>'+
- (ai?'<details class="world-panel"><summary>'+t("Draft an expression with MiMo","使用 MiMo 起草表达式")+'</summary><label>'+t("Describe the calculation","描述计算方法")+'<textarea id="lab-prompt" rows="2" maxlength="1400"></textarea></label>'+btn("lab-ai","Generate formula","生成公式")+'<p id="lab-ai-status" role="status"></p></details>':"");
+ (ai?'<details class="world-panel"><summary>'+t("Draft an expression with AI","使用 AI 起草表达式")+'</summary>'+providerControls()+'<label>'+t("Describe the calculation","描述计算方法")+'<textarea id="lab-prompt" rows="2" maxlength="1400"></textarea></label>'+btn("lab-ai","Generate formula","生成公式")+'<p id="lab-ai-status" role="status"></p></details>':"");
 }

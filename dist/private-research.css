@@ -31,3 +31,8 @@
 .pr-data-row:last-child { border-bottom: 0; }
 .pr-data-row > a:first-child { flex: 1 1 19rem; }
 .pr-list .pr-export { display: inline-flex; gap: .4rem; font-size: .84rem; color: #17664e; }
+
+.model-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem .65rem;margin:.65rem 0}
+.model-picker label{display:grid;gap:.2rem;font-size:.8rem;font-weight:600}.model-picker select{min-width:0;width:100%;font:inherit}
+.model-picker small{grid-column:1/-1;line-height:1.4;color:#53635d}
+.atlas-assistant>.model-picker{margin:.25rem 1rem}

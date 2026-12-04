@@ -4,6 +4,8 @@
 
 Civic Atlas brings the U.S. observatory and Jingwei Macro into one bilingual regional data application. Use the country selector to explore 410 U.S. geographies or 173 Chinese reporting areas. The China edition includes 79 target provincial and city jurisdictions alongside supplemental and historical names. The two directories retain their native reporting periods, units and source records. [Coverage, attribution and downloads](docs/WORLD-DATA.md)
 
+Open **Compare regions** to overlay annual series, use side-by-side charts or read a year-by-year table for up to eight regions. Click a value for the original observations and sources. Select an eligible common base year to compare growth paths. The private copilot can use any of 14 providers. [Open regional comparisons](https://linkbag.github.io/civic-atlas/?lang=en#regions) · [Comparison methods](docs/REGIONAL-COMPARISON.md) · [Private model setup](docs/MODEL-PROVIDERS.md)
+
 Open **Formula studio** to apply an expression to up to eight regions. Select a preset or enter a calculation such as `gdp / population`, `birth_rate - death_rate`, or a rolling correlation with a one-year lag. Select a result to inspect its inputs. You can also import source-attributed annual CSV data, save a named indicator and export the results with their evidence. The studio checks currency, price basis, geographic level and common years before sharing a chart. [Comparison methodology](docs/CROSS-COUNTRY.md)
 
 ## Use without AI
@@ -14,11 +16,11 @@ The public application works in English and Simplified Chinese. Select the langu
 
 For U.S. data, launch the workstation and choose **Sources & coverage → Refresh from sources**, or run `python pipeline/release.py`. For China, start the server with `--jingwei-root PATH` pointing at an installed Jingwei workstation. In **China sources & collection**, open the local console to collect data, then synchronize the ledger. A GitHub Actions workflow also runs the U.S. collector from a repository you control. [Manual U.S. collection](docs/MANUAL.md) · [China collection and snapshot rebuild](docs/WORLD-DATA.md)
 
-## Private research with Xiaomi MiMo
+## Private research copilot
 
-Open **Start Private Copilot.cmd** to research a question, add verified Census observations, or save and revise an evidence-backed brief. The browser works in English and Simplified Chinese. The local server manages the external key file. Questions and selected evidence go to Xiaomi. Imports and briefs stay in the workstation database. [Setup, manual import and examples](COPILOT.md)
+Open **Start Private Copilot.cmd** to research a question, add verified Census observations, or save and revise an evidence-backed brief. The browser works in English and Simplified Chinese. The local server manages the external key file. Questions and selected evidence go to the provider you choose. Imports and briefs stay in the workstation database. [Setup, manual import and examples](COPILOT.md)
 
-Open **Atlas Copilot** from World, the U.S., China, or Formula Studio. The panel follows your current region, period and expression while keeping the conversation open. On a private MiMo workstation it can retrieve source records from both countries, run the Studio calculation, save verified indicators and briefs, and start configured collectors. Public evidence search and manual Studio calculations run locally in the browser. [Copilot modes and setup](COPILOT.md)
+Open **Atlas Copilot** from World, the U.S., China, or Formula Studio. The panel follows your current region, period and expression while keeping the conversation open. On a configured private workstation it can retrieve source records from both countries, run the Studio calculation, save verified indicators and briefs, and start configured collectors. Public evidence search and manual Studio calculations run locally in the browser. [Copilot modes and setup](COPILOT.md)
 
 ## Use the workstation application
 

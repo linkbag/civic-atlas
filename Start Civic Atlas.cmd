@@ -24,7 +24,9 @@ if errorlevel 1 (
     echo   "%ATLAS_PY%" -m pip install -r requirements.txt
   )
 )
-if /i "%~1"=="--mimo" (
+if /i "%~1"=="--private-ai" (
+  "%ATLAS_PY%" serve.py --port 8879 --private-ai --open
+) else if /i "%~1"=="--mimo" (
   "%ATLAS_PY%" serve.py --port 8879 --mimo --open
 ) else (
   "%ATLAS_PY%" serve.py --port 8878 --no-ai --open

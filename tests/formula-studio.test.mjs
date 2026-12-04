@@ -98,3 +98,15 @@ test("conflicting imported definitions block shared charts and asymmetric unit e
   assert.equal(partial.judgement.allowed,false);
   assert.throws(()=>calculateStudioSeries("gdp + user_offset",[groups[1]],[gd]),{code:"unit_mismatch"});
 });
+
+test("comparison indexes require positive bases and preserve original finite readings at display overflow",async()=>{
+ const {comparisonDisplay}=await import("../dist/region-comparison.js");
+ const fields=[ca,gd].map(g=>({x:field(g,"x","people",[[2020,0],[2021,1],[2022,Number.MAX_VALUE]])}));
+ const result=calculateStudioSeries("x",fields,[ca,gd]);
+ const display=comparisonDisplay(result,{expression:"x",indexed:true,base:2021,common:true,layout:"overlay"});
+ assert(!display.bases.includes(2020));assert.equal(display.base,2021);assert(!display.shown.includes(2022));
+ assert.equal(display.maps[0].get(2022).value,Number.MAX_VALUE);
+ assert(display.notes.some(n=>n.includes("numeric range")));
+ const all=comparisonDisplay(result,{expression:"x",indexed:true,base:2020,common:false,layout:"overlay"});
+ assert.equal(all.base,2021);assert.equal(all.charts[0].rows.find(r=>r.year===2022).value,null);
+});

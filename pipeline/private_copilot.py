@@ -15,53 +15,29 @@ from .private_store import Conflict, Store
 
 from . import atlas_agent
 
-MIMO_URL = "https://api.xiaomimimo.com/v1/chat/completions"
-DEFAULT_MODEL = "mimo-v2.6-pro"
+from .model_providers import Client, NoRedirect, ProviderError, Providers, SelectionError, VENDORS, continuation
+
+MIMO_URL = VENDORS["mimo"].endpoint
+DEFAULT_MODEL = VENDORS["mimo"].model
 
 
-class ProviderError(RuntimeError):
-    pass
-
-
-class NoRedirect(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
-        return None
-
-
-class MiMo:
+class MiMo(Client):
+    """Backward-compatible client for the original private launcher and scripts."""
     def __init__(self, key_file, model=DEFAULT_MODEL):
-        self.key_file, self.model = Path(key_file), model
-        if not re.fullmatch(r"mimo-[a-zA-Z0-9.-]{1,64}", model):
+        self.key_file = Path(key_file)
+        if not re.fullmatch(r"mimo-[a-zA-Z0-9.-]{1,64}",model):
             raise ValueError("Invalid MiMo model name.")
         self._key()
+        super().__init__("mimo",model,"default",self._key)
 
     def _key(self):
         try:
-            key = self.key_file.read_text(encoding="utf-8-sig").strip()
-        except (OSError, UnicodeError):
+            key=self.key_file.read_text("utf-8-sig").strip()
+        except (OSError,UnicodeError):
             raise ValueError("The configured MiMo key file could not be read.") from None
         if not re.fullmatch(r"sk-[A-Za-z0-9_-]{12,200}",key):
             raise ValueError("The file must contain one Xiaomi pay-as-you-go API key.")
         return key
-
-    def reply(self, messages, tools, require_tool=False):
-        body = dict(model=self.model,messages=messages,thinking={"type":"disabled"},max_completion_tokens=1800,
-                    temperature=0.2, tools=tools,tool_choice="required" if require_tool else "auto")
-        request = urllib.request.Request(MIMO_URL, data=json.dumps(body).encode(),headers={
-            "api-key":self._key(), "Content-Type":"application/json", "User-Agent":"CivicAtlas-private-research/1.0"})
-        try:
-            with urllib.request.build_opener(NoRedirect()).open(request,timeout=65) as response:
-                data = json.loads(response.read(2_000_000))
-            message = data["choices"][0]["message"]
-            if not isinstance(message,dict):
-                raise ValueError()
-            return message
-        except urllib.error.HTTPError as error:
-            reason = {401:"Check the configured key.",403:"The account cannot use this model.",
-                      402:"Check the MiMo account balance.",429:"Rate limit reached. Try again later."}
-            raise ProviderError(f"Xiaomi MiMo returned HTTP {error.code}. "+reason.get(error.code,"Try the request again later.")) from None
-        except (OSError,ValueError,KeyError,TypeError,IndexError):
-            raise ProviderError("The MiMo service could not complete this request. Check the network and try again.") from None
 
 
 def spec(name, description, properties=None, required=None):
@@ -397,8 +373,20 @@ class Workbench:
     def __init__(self, directory, data_dir, client):
         self.store = Store(directory)
         self.data_dir = Path(data_dir)
-        self.client = client
+        self.providers = client if isinstance(client,Providers) else None
+        self.client = self.providers.select() if self.providers else client
         self.china = None
+
+    def selected_client(self, payload):
+        if self.providers:
+            return self.providers.select(payload.get("provider"),payload.get("model"))
+        if self.client is None:
+            raise SelectionError("Private AI is disabled.")
+        if "provider" in payload and payload["provider"]!="mimo":
+            raise SelectionError("This server is configured for MiMo.")
+        if "model" in payload and payload["model"]!=self.client.model:
+            raise SelectionError("This model is unavailable on this server.")
+        return self.client
 
     def submit(self, payload):
         if not isinstance(payload,dict) or not all(valid_id(payload.get(k)) for k in ("id","thread")):
@@ -410,6 +398,9 @@ class Workbench:
         if payload.get("release") != rid:
             raise Conflict("The snapshot changed. Reload this page before continuing.")
         request = {**payload,"release":rid,"question":q,"workspace":atlas_agent.context(payload),"imports":atlas_agent.validate_imports(payload)}
+        client = self.selected_client(payload)
+        request.update(provider=client.provider if self.providers else "mimo",model=str(client.model),
+                       route=client.route if self.providers else "default")
         if self.store.start(request):
             threading.Thread(target=self.run,args=(request,),daemon=True).start()
         return self.store.turn(request["id"])
@@ -423,13 +414,14 @@ class Workbench:
                 self.store.renew(tid)
         threading.Thread(target=keep_lease, daemon=True).start()
         try:
+            client = self.selected_client(request)
             session = ResearchTurn(self.store,self.data_dir,request)
             session.china = self.china
             tools = READ + atlas_agent.tool_specs(spec) + ((WRITE + atlas_agent.tool_specs(spec,write=True)) if request["mode"]=="update" else [])
             specs = {s["function"]["name"]:s["function"]["parameters"] for s in tools}
             messages = [{"role":"system","content":SYSTEM}]
             # Replay user intent and completed actions. Evidence for new writes must be reread.
-            for turn in self.store.history(request["thread"],6):
+            for turn in self.store.history(request["thread"],7,provider=request.get("provider"),route=request.get("route")):
                 if turn["id"]==tid:
                     continue
                 messages.append({"role":"user","content":turn["question"]})
@@ -448,7 +440,7 @@ class Workbench:
             require_tool = True
             write_names = {t["function"]["name"] for t in WRITE + atlas_agent.tool_specs(spec,write=True)}
             for round_index in range(12):
-                reply = self.client.reply(messages, tools, require_tool=require_tool or not successful)
+                reply = client.reply(messages, tools, require_tool=require_tool or not successful)
                 require_tool = False
                 pending = reply.get("tool_calls") or []
                 if not pending:
@@ -466,7 +458,7 @@ class Workbench:
                         self.store.finish(tid,"incomplete",message)
                         return
                     if not isinstance(answer,str) or not answer.strip():
-                        raise ProviderError("MiMo returned an empty answer.")
+                        raise ProviderError("The selected model returned an empty answer.")
                     if set(re.findall(r"\[(E\d+)\]",answer)) - session.evidence.keys():
                         if not corrected_citations:
                             corrected_citations = True
@@ -484,11 +476,15 @@ class Workbench:
                     raise ProviderError("The research turn reached its tool-call limit.")
                 clean = []
                 for tc in pending:
+                    if not isinstance(tc,dict) or not isinstance(tc.get("function"),dict):
+                        raise ProviderError("The selected model returned an invalid tool call.")
                     f = tc["function"]
                     if not isinstance(f.get("arguments"),str) or len(f["arguments"])>12000:
-                        raise ProviderError("MiMo returned oversized or invalid tool arguments.")
+                        raise ProviderError("The selected model returned invalid tool arguments.")
                     clean.append({"id":text_arg(tc.get("id"),160),"type":"function","function":{"name":text_arg(f.get("name"),80),"arguments":f["arguments"]}})
-                messages.append({"role":"assistant","content":str(reply.get("content") or "")[:1600],"tool_calls":clean})
+                if len({c["id"] for c in clean})!=len(clean):
+                    raise ProviderError("The selected model returned duplicate tool call IDs.")
+                messages.append(continuation(reply,clean))
                 for call in clean:
                     f = call["function"]; name = f["name"]
                     try:

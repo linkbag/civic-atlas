@@ -147,3 +147,47 @@ test("manual data refreshes an open catalog, preserves baseline formulas and qua
     else delete globalThis.localStorage;
   }
 });
+
+import {calculateStudioSeries} from "../dist/studio-core.js";
+import {comparisonState,comparisonLink,comparisonDisplay,comparisonExport} from "../dist/region-comparison.js";
+async function comparisonCase(regions,expression="population",options={}){
+ const w=await loadWorldCatalog(),groups=await Promise.all(regions.map(id=>loadRegionVariables(id,[expression])));
+ const state={...comparisonState("",w),regions,expression,...options};
+ const calc=calculateStudioSeries(expression,groups,regions.map(id=>w.regionMap.get(id)),state.from,state.to);
+ return {calc,state,display:comparisonDisplay(calc,state)};
+}
+test("city-to-state levels can be plotted with boundary notes and the original Studio rules remain strict",async()=>{
+ const {calc,display}=await comparisonCase(["US:place:0667000","US:state:06"]);
+ assert.equal(calc.judgement.allowed,false);assert.equal(display.layout,"overlay");
+ assert.match(display.notes.join(" "),/part of a selected state/);
+ assert(!display.notes.join(" ").includes("Supplemental"));
+ assert.equal(display.maps[0].get(2025).value,826079);
+});
+test("cross-country levels, a shared index base and CSV trace to annual source evidence",async()=>{
+ const regionIds=["US:place:3651000","CN:广州"];
+ const {display,calc,state}=await comparisonCase(regionIds,"population",{layout:"table",indexed:true,base:2019,common:true});
+ assert.equal(display.shared,true);assert.equal(display.base,2019);assert.equal(display.shown.length,5);
+ assert.equal(display.shown.includes(2020),false);
+ for(const s of display.charts)assert.equal(s.rows.find(p=>p.year===2019).value,100);
+ const [header,...rows]=comparisonExport(calc,state,display);
+ const r=rows.find(row=>row[0]==="CN:广州"&&row[1]===2024);
+ assert.equal(r[2],18978000);assert.equal(r[header.indexOf("index_base_year")],2019);
+ assert.ok(r[header.indexOf("display_value")]>100);assert.match(r[header.indexOf("evidence_json")],/https:/);
+ const w=await loadWorldCatalog();assert.deepEqual(comparisonState(comparisonLink(state).split("?")[1],w),state);
+});
+test("local-currency GDP levels are split and explicitly rebased growth can share an axis",async()=>{
+ const {calc,state,display}=await comparisonCase(["US:state:06","CN:广东"],"gdp",{layout:"overlay"});
+ assert.equal(display.layout,"panels");assert.equal(display.shared,false);assert.equal(display.canIndex,true);
+ const index=comparisonDisplay(calc,{...state,indexed:true});
+ assert.equal(index.shared,true);assert.equal(index.layout,"overlay");assert.match(index.notes.join(" "),/own currency/);
+});
+test("no shared year, unavailable measures and invalid selection links keep missing values explicit",async()=>{
+ const sparse=await comparisonCase(["US:state:06","CN:广东"],"net_international_migration",{indexed:true,common:true});
+ assert.deepEqual(sparse.display.shown,[]);assert.equal(sparse.display.canIndex,false);
+ const {calc,state}=await comparisonCase(["US:state:06","US:state:48"],"population",{from:"2100",to:"2101"});
+ assert.deepEqual(comparisonDisplay(calc,state).common,[]);assert.equal(comparisonDisplay(calc,state).shared,false);
+ const w=await loadWorldCatalog(),ids=w.regions.slice(0,12).map(g=>g.id);
+ const params=new URLSearchParams([["r","unknown"],["r",ids[0]],...ids.map(id=>["r",id]),["view","bogus"]]);
+ const valid=comparisonState(params,w);assert.equal(valid.regions.length,8);assert.equal(valid.layout,"auto");
+ assert.deepEqual(comparisonState("r=",w).regions,[]);
+});

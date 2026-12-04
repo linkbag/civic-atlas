@@ -14,13 +14,13 @@ import webbrowser
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
-from pipeline import jobs, world_workstation
+from pipeline import jobs, world_workstation, model_providers
 from pipeline.private_copilot import DEFAULT_MODEL, MiMo, Workbench, valid_id
 from pipeline.private_store import Conflict
 
 DIST = Path(__file__).resolve().parent / "dist"
 WORKSPACE_ID = hashlib.sha256(str(DIST.parent).encode("utf-8")).hexdigest()[:24]
-WORKSTATION_API = 3
+WORKSTATION_API = 4
 OLLAMA = "http://127.0.0.1:11434"
 MODEL_LOCK = threading.BoundedSemaphore(1)
 
@@ -56,6 +56,9 @@ def model_selection(model, question, ids, metrics):
 
 
 class AtlasServer(ThreadingHTTPServer):
+    # A cold dashboard loads several ES modules and regional data shards concurrently.
+    request_queue_size = 64
+
     def server_bind(self):
         # Windows SO_REUSEADDR permits two listeners on the same port. An
         # exclusive bind keeps a manual-mode launch attached to its own server.
@@ -126,7 +129,7 @@ class AtlasHandler(SimpleHTTPRequestHandler):
         if not self.server.ai_enabled:
             return self.reply(200, {"available": False, "disabled": True, "model": None})
         if getattr(self.server, "bench", None):
-            return self.reply(200, {"available": True, "provider": "mimo", "model": self.server.bench.client.model})
+            return self.reply(200, {"available": True, "provider": self.server.provider, "model": self.server.bench.client.model})
         try:
             tags = {m["name"] for m in ollama("/api/tags")["models"]}
             return self.reply(200, {"available": self.server.model in tags, "model": self.server.model})
@@ -157,7 +160,7 @@ class AtlasHandler(SimpleHTTPRequestHandler):
         if not self.server.ai_enabled:
             return self.reply(403, {"error": "AI is disabled on this workstation."})
         if getattr(self.server, "bench", None):
-            return self.reply(409, {"error": "Use the private MiMo research workspace."})
+            return self.reply(409, {"error": "Use the private research workspace."})
         if self.headers.get_content_type() != "application/json" or self.headers.get("Transfer-Encoding"):
             return self.reply(415, {"error": "Send a JSON research question."})
         try:
@@ -205,7 +208,7 @@ class AtlasHandler(SimpleHTTPRequestHandler):
     def private_request(self, path):
         bench = getattr(self.server, "bench", None)
         if not bench or (self.command != "GET" and not self.server.ai_enabled):
-            return self.reply(403, {"error": "Start the private MiMo workstation to open this workspace."})
+            return self.reply(403, {"error": "Start the private workstation to open this workspace."})
         if self.headers.get("Sec-Fetch-Site") == "cross-site":
             return self.reply(403, {"error": "The private workspace requires its local origin."})
         store = bench.store
@@ -225,7 +228,7 @@ class AtlasHandler(SimpleHTTPRequestHandler):
                     if not MODEL_LOCK.acquire(blocking=False):
                         return self.reply(429,{"error":"Another formula draft is running."})
                     try:
-                        return self.reply(200,world_workstation.draft(bench.client,payload))
+                        return self.reply(200,world_workstation.draft(bench.selected_client(payload),payload))
                     except world_workstation.ProviderError as error:
                         return self.reply(503,{"error":str(error)})
                     finally:
@@ -233,6 +236,10 @@ class AtlasHandler(SimpleHTTPRequestHandler):
                 return self.reply(202, bench.submit(payload))
             if self.command != "GET":
                 return self.reply(405, {"error": "Unsupported private action."})
+            if path == "/api/private/providers":
+                if not self.server.ai_enabled or not bench.providers:
+                    return self.reply(403, {"error":"Private provider selection is disabled."})
+                return self.reply(200,bench.providers.catalog())
             if path == "/api/private/catalog":
                 return self.reply(200, store.catalog())
             if export := re.fullmatch(r"/api/private/export/(private_acs_[bc]\d{5}_\d{3})\.csv",path):
@@ -268,6 +275,8 @@ class AtlasHandler(SimpleHTTPRequestHandler):
             if path.startswith("/api/private/metric/") and re.fullmatch(r"private_acs_[bc]\d{5}_\d{3}",item):
                 return self.reply(200, store.metric(item))
             return self.reply(404, {"error":"Unknown private record."})
+        except model_providers.SelectionError as error:
+            return self.reply(400, {"error":str(error)})
         except Conflict as error:
             return self.reply(409, {"error":str(error)})
         except (ValueError,TypeError):
@@ -299,8 +308,10 @@ def main():
     p.add_argument("--model", default="qwen2.5:1.5b", help="Installed local Ollama model tag.")
     modes = p.add_mutually_exclusive_group()
     modes.add_argument("--no-ai", action="store_true", help="Run the manual workstation with all model providers disabled.")
+    modes.add_argument("--private-ai", action="store_true", help="Enable configured private model providers.")
     modes.add_argument("--mimo", action="store_true", help="Enable the private Xiaomi MiMo research workstation.")
     modes.add_argument("--private-view", action="store_true", help="Browse saved private observations and briefs without a model or key.")
+    p.add_argument("--providers-file", type=Path, help="Private provider settings, default .work/providers.json.")
     p.add_argument("--mimo-key-file", type=Path, help="External file containing a Xiaomi MiMo API key.")
     p.add_argument("--mimo-model", default=DEFAULT_MODEL)
     p.add_argument("--private-dir", type=Path, default=DIST.parent/".work"/"private-research")
@@ -314,27 +325,33 @@ def main():
     bench = None
     if args.mimo_key_file and not args.mimo:
         p.error("--mimo-key-file requires --mimo.")
-    if args.mimo or args.private_view:
+    if args.providers_file and not args.private_ai:
+        p.error("--providers-file requires --private-ai.")
+    if args.private_ai or args.mimo or args.private_view:
         directory = args.private_dir.resolve()
         if directory.is_relative_to(DIST.resolve()):
             p.error("Keep private research outside the static site directory.")
     if args.private_view:
         bench = Workbench(directory, DIST/"data", None)
         private_id = hashlib.sha256(str(directory).encode()).hexdigest()[:24]
-    if args.mimo:
-        key_file = args.mimo_key_file or os.environ.get("CIVIC_ATLAS_MIMO_KEY_FILE")
-        settings = DIST.parent/".work"/"mimo-settings.json"
+    if args.private_ai or args.mimo:
+        work = DIST.parent/".work"
         try:
-            if not key_file and settings.is_file():
-                key_file = json.loads(settings.read_text(encoding="utf-8-sig")).get("keyFile")
-            if not key_file:
-                p.error("Set CIVIC_ATLAS_MIMO_KEY_FILE or pass --mimo-key-file with the external file path.")
-            key_file = Path(key_file).expanduser().resolve()
-            if key_file.is_relative_to(DIST.resolve()):
-                p.error("Keep credentials outside the static site directory.")
-            bench = Workbench(directory, DIST/"data", MiMo(key_file,args.mimo_model))
-            private_id = hashlib.sha256(repr((str(directory),str(key_file),args.mimo_model)).encode()).hexdigest()[:24]
-        except (ValueError,OSError) as error:
+            legacy = {}
+            if (work/"mimo-settings.json").is_file():
+                legacy = model_providers.config_json(work/"mimo-settings.json")
+            if key_file := args.mimo_key_file or os.environ.get("CIVIC_ATLAS_MIMO_KEY_FILE"):
+                legacy["keyFile"] = str(Path(key_file).resolve())
+            legacy["model"] = args.mimo_model
+            cfg = args.providers_file or os.environ.get("CIVIC_ATLAS_PROVIDERS_FILE") or work/"providers.json"
+            if (args.providers_file or os.environ.get("CIVIC_ATLAS_PROVIDERS_FILE")) and not Path(cfg).is_file():
+                p.error("The specified provider settings file is missing.")
+            providers = model_providers.load_providers(cfg,DIST,legacy=legacy,only_mimo=args.mimo)
+            if not providers.clients:
+                p.error("Configure a provider API key or keyFile in .work/providers.json. Use --no-ai for manual analysis.")
+            bench = Workbench(directory,DIST/"data",providers)
+            private_id = hashlib.sha256((str(directory)+providers.identity).encode()).hexdigest()[:24]
+        except (ValueError,OSError,model_providers.ProviderError) as error:
             p.error(str(error))
     handler = functools.partial(AtlasHandler, directory=str(DIST))
     landing = "#research/data" if args.private_view else "#world" if bench else ""
@@ -360,7 +377,7 @@ def main():
         server.model = args.model
         server.ai_enabled = ai_enabled
         server.bench = bench
-        server.provider = "mimo" if bench else "ollama"
+        server.provider = bench.providers.default if bench and bench.providers else "ollama"
         server.private_id = private_id
         url = f"http://127.0.0.1:{server.server_port}/" + landing
         if args.open:
