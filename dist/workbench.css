@@ -47,3 +47,5 @@
 .studio-viewbar{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:8px 0 5px}.studio-viewbar [role=group]{display:inline-flex;border:1px solid #bdcbbe;border-radius:7px;overflow:hidden}.studio-viewbar [data-preview]{background:white;color:#375644;border:0;padding:5px 10px;font:550 12px var(--sans);cursor:pointer}.studio-viewbar [aria-pressed=true]{background:#dfecdf;color:#153c29}.studio .studio-viewbar .studio-tool{font-size:12px;padding:5px 8px}
 .studio .world-chart circle[data-chart-year]{cursor:pointer}.studio .world-chart .chosen-year{stroke:#26392c;stroke-width:2;r:4.4px}.studio .world-chart circle:hover{stroke:#26392c;stroke-width:2;r:5.5px}
 .studio #lab-link{width:100%;font-size:12px}.studio #lab-evidence:focus{outline:1px solid #739a80;outline-offset:2px}
+
+.studio-period label{white-space:nowrap}.studio-period select{width:auto;min-width:76px}
