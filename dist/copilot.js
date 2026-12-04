@@ -245,7 +245,7 @@ export async function answer(question,context){
   return {q:question,geos,records,ms,candidates,periods,scope:{ids,metrics:ms},html:'<p class="cp-intro">'+esc(intro)+'</p>'+body};
 }
 
-async function detectModel(){
+export async function detectModel(){
   if(["127.0.0.1","localhost"].includes(location.hostname)){
     try{
       const r=await fetch("/api/copilot/status",{cache:"no-store",signal:AbortSignal.timeout(2500)});
@@ -276,24 +276,24 @@ function verifyPicks(raw,ids){
 }
 function modelPrompt(a){
   return "Choose up to three complementary indicators for this research question. Return exactly one JSON object with an indicators array of IDs from the list. Question: "+JSON.stringify(researchQuestion(a.q))+"\nCandidates: "+
-    JSON.stringify(a.candidates.map(id=>({id,name:choice(id).name,definition:choice(id).description?.slice(0,145)})));
+    JSON.stringify(a.candidates.map(id=>({id,name:(a.fields?.get(id)||choice(id)).name,definition:(a.fields?.get(id)||choice(id)).description?.slice(0,145)})));
 }
-async function runModel(a,status,signal){
+async function runModel(a,status,signal,provider=model){
   const ids=a.candidates;
   let raw;
-  if(model.kind==="ollama"){
-    const r=await fetch("/api/copilot/select",{method:"POST",headers:{"Content-Type":"application/json"},signal,body:JSON.stringify({question:researchQuestion(a.q),ids,release:data.release.release})});
+  if(provider.kind==="ollama"){
+    const r=await fetch("/api/copilot/select",{method:"POST",headers:{"Content-Type":"application/json"},signal,body:JSON.stringify({question:researchQuestion(a.q),ids,release:data.release.release,...(a.fields?{fields:ids.map(id=>({id,name:a.fields.get(id).name,description:a.fields.get(id).description?.slice(0,145)||""}))}:{})})});
     const b=await r.json();
     if(!r.ok)throw Error(b.error||"The local model is unavailable.");
     raw=b.indicators;
-  }else if(model.kind==="chrome"){
+  }else if(provider.kind==="chrome"){
     const session=await LanguageModel.create({...chromeOptions,signal,monitor(m){m.addEventListener("downloadprogress",e=>status("Downloading model · "+Math.round(e.loaded*100)+"%"));}});
     try{
       const schema={type:"object",properties:{indicators:{type:"array",items:{type:"string",enum:ids},minItems:1,maxItems:3}},required:["indicators"]};
       const out=await session.prompt(modelPrompt(a),{responseConstraint:schema,signal});
       raw=JSON.parse(out).indicators;
     }finally{session.destroy();}
-  }else if(model.kind==="webgpu"){
+  }else if(provider.kind==="webgpu"){
     raw=await new Promise((resolve,reject)=>{
       const w=new Worker(assetURL("./model-worker.js"),{type:"module"});
       const abort=()=>{w.terminate();reject(new Error("Model request canceled."));};
@@ -392,4 +392,9 @@ export async function showCopilot(){
   },{once:true});
   input.focus();if(turns.length)scroll();updateModelLabels(dialog);
 
+}
+
+export async function selectAtlasInputs(provider,question,fields,status,signal){
+ const byId=new Map(fields.map(v=>[v.id,v]));
+ return runModel({q:question,candidates:[...byId.keys()],fields:byId},status,signal,provider);
 }

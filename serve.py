@@ -20,7 +20,7 @@ from pipeline.private_store import Conflict
 
 DIST = Path(__file__).resolve().parent / "dist"
 WORKSPACE_ID = hashlib.sha256(str(DIST.parent).encode("utf-8")).hexdigest()[:24]
-WORKSTATION_API = 2
+WORKSTATION_API = 3
 OLLAMA = "http://127.0.0.1:11434"
 MODEL_LOCK = threading.BoundedSemaphore(1)
 
@@ -180,6 +180,14 @@ class AtlasHandler(SimpleHTTPRequestHandler):
             if payload.get("release") != release:
                 return self.reply(409, {"error": "The release changed. Reload to use the current evidence."})
             metrics = catalog["metrics"]
+            if "fields" in payload:
+                fields = payload["fields"]
+                if (not isinstance(fields,list) or len(fields)!=len(ids) or
+                    any(not isinstance(f,dict) or f.get("id")!=i or
+                        not all(isinstance(f.get(k),str) and len(f[k])<=250 for k in ("name","description"))
+                        for f,i in zip(fields,ids))):
+                    return self.reply(400,{"error":"Invalid catalog choices."})
+                metrics = {f["id"]:f for f in fields}
             if any(i not in metrics for i in ids):
                 return self.reply(400, {"error": "Unknown indicator."})
         except (OSError, KeyError, ValueError):
@@ -206,7 +214,7 @@ class AtlasHandler(SimpleHTTPRequestHandler):
                 if self.headers.get_content_type() != "application/json" or self.headers.get("Transfer-Encoding"):
                     return self.reply(415, {"error": "Send a JSON research request."})
                 size = int(self.headers.get("Content-Length", "0"))
-                if not 1 <= size <= 20000:
+                if not 1 <= size <= (260000 if path.endswith("/turns") else 20000):
                     return self.reply(413, {"error": "Research request exceeds the size limit."})
                 self.connection.settimeout(15)
                 self.body_read=True
@@ -240,6 +248,8 @@ class AtlasHandler(SimpleHTTPRequestHandler):
                 return
             if path == "/api/private/briefs":
                 return self.reply(200, store.briefs())
+            if path == "/api/private/formulas":
+                return self.reply(200,store.formulas())
             if path == "/api/private/threads":
                 return self.reply(200, store.threads())
             if path.startswith("/api/private/briefs/"):
@@ -327,7 +337,7 @@ def main():
         except (ValueError,OSError) as error:
             p.error(str(error))
     handler = functools.partial(AtlasHandler, directory=str(DIST))
-    landing = "#research/data" if args.private_view else "#research" if bench else ""
+    landing = "#research/data" if args.private_view else "#world" if bench else ""
     ai_enabled = not (args.no_ai or args.private_view)
     for port in range(args.port,min(args.port+5,65536)):
         try:
@@ -345,6 +355,8 @@ def main():
         service = AtlasServer(("127.0.0.1", 0), handler)
     with service as server:
         server.china = world_workstation.ChinaWorkspace(china_root,DIST.parent/".work"/"world-china",ai_enabled)
+        if bench:
+            bench.china = server.china
         server.model = args.model
         server.ai_enabled = ai_enabled
         server.bench = bench

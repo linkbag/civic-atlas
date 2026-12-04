@@ -32,6 +32,16 @@ jobs:
           python3 ops/export_world.py --stage-pages .work/public-pages
           node --test tests/*.test.mjs
           node tests/research_locale.mjs
+      - name: Exercise the public Studio and global assistant in Chromium
+        run: |
+          python -m pip install playwright==1.65.2
+          python -m playwright install --with-deps chromium
+          python serve.py --no-ai --port 8878 > "$RUNNER_TEMP/atlas-browser.log" 2>&1 &
+          atlas_pid=$!
+          trap 'kill "$atlas_pid" || true' EXIT
+          curl --retry 10 --retry-connrefused --retry-delay 1 --fail http://127.0.0.1:8878/api/runtime
+          python tests/workspace_smoke.py --chromium --url http://127.0.0.1:8878
+          python tests/formula_studio_smoke.py --chromium --url http://127.0.0.1:8878
       - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
         with:

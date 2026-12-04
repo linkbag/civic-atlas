@@ -1,12 +1,14 @@
 """Transactional workstation records. Public release files are immutable inputs."""
 import csv
 import io
+import hashlib
 import json
 import sqlite3
 import time
 from collections import defaultdict
 from contextlib import contextmanager
 from pathlib import Path
+from urllib.parse import parse_qsl, urlencode
 
 from .census import stamp
 
@@ -51,10 +53,16 @@ class Store:
                     id INTEGER PRIMARY KEY, title TEXT NOT NULL UNIQUE, body TEXT NOT NULL, evidence TEXT NOT NULL,
                     version INTEGER NOT NULL, updated TEXT NOT NULL, turn TEXT NOT NULL REFERENCES turns(id)
                 );
+                CREATE TABLE IF NOT EXISTS formulas (
+                    name TEXT PRIMARY KEY, version INTEGER NOT NULL, record TEXT NOT NULL, turn TEXT NOT NULL REFERENCES turns(id)
+                );
                 CREATE TABLE IF NOT EXISTS brief_versions (
                     brief INTEGER NOT NULL, version INTEGER NOT NULL, record TEXT NOT NULL, PRIMARY KEY(brief,version)
                 );
             """)
+            db.execute("BEGIN IMMEDIATE")
+            if "context_hash" not in {col[1] for col in db.execute("PRAGMA table_info(turns)")}:
+                db.execute("ALTER TABLE turns ADD COLUMN context_hash TEXT NOT NULL DEFAULT ''")
 
     @contextmanager
     def db(self, write=False):
@@ -79,16 +87,18 @@ class Store:
 
     def start(self, request):
         fields = [request[k] for k in ("id","thread","question","mode","locale","release")]
+        identity = [request.get("workspace"), request.get("imports"),request.get("context","")]
+        fields.append(hashlib.sha256(packed(identity).encode("utf-8")).hexdigest())
         with self.db(write=True) as db:
-            previous = db.execute("SELECT id,thread,question,mode,locale,release FROM turns WHERE id=?",fields[:1]).fetchone()
+            previous = db.execute("SELECT id,thread,question,mode,locale,release,context_hash FROM turns WHERE id=?",fields[:1]).fetchone()
             if previous:
-                if list(previous) != fields:
+                if list(previous)[:6] != fields[:6] or (previous["context_hash"] and previous["context_hash"] != fields[6]):
                     raise Conflict("This request ID already identifies a different turn.")
                 return False
             self.recover(db)
             if db.execute("SELECT 1 FROM turns WHERE status='running'").fetchone():
                 raise Conflict("A private research turn is already running.")
-            db.execute("INSERT INTO turns(id,thread,question,mode,locale,release,created,lease,status) VALUES(?,?,?,?,?,?,?,?,?)",
+            db.execute("INSERT INTO turns(id,thread,question,mode,locale,release,context_hash,created,lease,status) VALUES(?,?,?,?,?,?,?,?,?,?)",
                        (*fields,stamp(),time.time()+600,"running"))
             return True
 
@@ -133,6 +143,7 @@ class Store:
                 raise KeyError("Unknown turn.")
             out = dict(row)
             out.pop("lease")
+            out.pop("context_hash", None)
             if out["status"] == "running" and row["lease"] < time.time():
                 out.update(status="interrupted", error="The worker stopped before completing this turn.")
             out["steps"] = [dict(name=s["name"],args=json.loads(s["args"]),status=s["status"],result=json.loads(s["result"]))
@@ -296,3 +307,25 @@ class Store:
                     return {**json.loads(saved[0]),"latestVersion":r["version"]}
                 return {**dict(r),"evidence":json.loads(r["evidence"]),"latestVersion":r["version"]}
             return [dict(r) for r in db.execute("SELECT id,title,version,updated FROM briefs ORDER BY updated DESC,id DESC")]
+
+    def save_formula(self, name, analysis, turn, step, version=None):
+        with self.db(write=True) as db:
+            self.active_write(db,turn,step,"save_indicator")
+            row = db.execute("SELECT version FROM formulas WHERE name=?", (name,)).fetchone()
+            current = row["version"] if row else None
+            if (version is not None and type(version) is not int) or current != version:
+                raise Conflict("Read the current indicator version before updating this name.")
+            params = [(k,v) for k,v in parse_qsl(analysis["atlasUrl"].partition("?")[2]) if k!="n"]
+            url = "#lab?"+urlencode(params+[("n",name)])
+            record = {"name":name,"expression":analysis["expression"],"regions":analysis["regions"],
+                      "common":analysis["common"],"from":analysis.get("from") or "","to":analysis.get("to") or "",
+                      "version":(version or 0)+1,"releases":analysis["releases"],"updated":stamp(),
+                      "atlasUrl":url,"userInputs":[i for i in analysis["inputs"] if i.startswith("user_")],
+                      "evidence":analysis["ref"],"turn":turn}
+            db.execute("INSERT OR REPLACE INTO formulas VALUES(?,?,?,?)",(name,record["version"],packed(record),turn))
+            self.step_done(step,True,record,db)
+            return record
+
+    def formulas(self):
+        with self.db() as db:
+            return [json.loads(r[0]) for r in db.execute("SELECT record FROM formulas ORDER BY rowid DESC")]

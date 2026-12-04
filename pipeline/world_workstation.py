@@ -5,6 +5,7 @@ import json
 import os
 import re
 import socket
+import sqlite3
 import subprocess
 import threading
 import time
@@ -207,3 +208,36 @@ class ChinaWorkspace:
                 else:
                     raise ValueError("The Jingwei console is still starting. Reconnect in a moment.")
         raise ValueError("No available port for a matching Jingwei console.")
+
+    def collection(self, adapter=None):
+        """Only a known local console and its advertised adapters can start collection."""
+        url = self.console()
+        class NoRedirect(urllib.request.HTTPRedirectHandler):
+            def redirect_request(self, *args):
+                return None
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
+        def request(path, body=None):
+            req = urllib.request.Request(url+path,data=body,headers={"Content-Type":"application/json","Origin":url})
+            with opener.open(req,timeout=10) as res:
+                content=res.read(131073)
+            if len(content)>131072:
+                raise ValueError("Oversized Jingwei response.")
+            return json.loads(content)
+        status = request("/api/status")
+        names = status.get("adapters",[])
+        result = {"kind":"china_collection","scope":"workstation","adapters":names,"running":bool(status.get("running")),
+                  "active":status.get("active",[])[:10],"atlasUrl":"#china-sources"}
+        if self.database and self.database.is_file():
+            from contextlib import closing
+            with closing(sqlite3.connect(self.database.as_uri()+"?mode=ro",uri=True,timeout=3)) as db:
+                db.row_factory=sqlite3.Row
+                columns={r[1] for r in db.execute("PRAGMA table_info(runs)")}
+                fields=[key for key in ("id","adapter","status","started_at","finished_at","added","updated","emitted","issues") if key in columns]
+                if {"id","status","adapter"}.issubset(fields):
+                    result["lastRuns"]=[dict(r) for r in db.execute("SELECT "+",".join(fields)+" FROM runs ORDER BY id DESC LIMIT 6")]
+        if adapter is not None:
+            if not isinstance(adapter,str) or not re.fullmatch("[a-z_]{2,32}",adapter) or adapter not in names:
+                raise ValueError("Choose a collector listed by china_collection_status.")
+            receipt = request("/api/refresh",json.dumps({"adapter":adapter}).encode())
+            result.update(adapter=adapter,started=receipt.get("started") is True,running=receipt.get("running") is True)
+        return result

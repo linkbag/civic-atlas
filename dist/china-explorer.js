@@ -117,7 +117,7 @@ async function regionView(el,world,regionId,metricId,remember){
  }
  function choose(id) {
    selected=id;
-   if(id){history.replaceState(history.state,"",keyLink(r.id,id));remember(id)}
+   if(id){history.replaceState(history.state,"",keyLink(r.id,id));document.dispatchEvent(new Event("atlas-selection"));remember(id)}
    show(id).catch(e=>panel.textContent=e.message);
  }
  el.querySelector("#cn-region").onchange=e=>location.hash=keyLink(e.target.value);

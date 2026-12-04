@@ -216,10 +216,10 @@ function quoteCell(v) {
   const value=v==null?"":typeof v==="string" && unsafeCell.test(v)?"'"+v:String(v);
   return '"'+value.replaceAll('"','""')+'"';
 }
-export function exportUserCsv(id,storage=storageOf()) {
+export function exportUserCsv(id,storage=storageOf(),regions=null) {
   const item=persisted(id,storage);
   if(!item) problem("Unknown manual indicator.","未找到此手动指标。");
-  const rows=item.rows.map(r=>[format,item.id,item.name,item.name_zh,item.unit,item.basis,r.region,r.year,r.value,r.definition,r.source,r.source_url,r.reason]);
+  const rows=item.rows.filter(r=>regions===null||regions.includes(r.region)).map(r=>[format,item.id,item.name,item.name_zh,item.unit,item.basis,r.region,r.year,r.value,r.definition,r.source,r.source_url,r.reason]);
   return "\uFEFF"+[fields,...rows].map(row=>row.map(quoteCell).join(",")).join("\r\n")+"\r\n";
 }
 export async function removeUserSeries(id,storage=storageOf()) {

@@ -18,7 +18,7 @@ For U.S. data, launch the workstation and choose **Sources & coverage → Refres
 
 Open **Start Private Copilot.cmd** to research a question, add verified Census observations, or save and revise an evidence-backed brief. The browser works in English and Simplified Chinese. The local server manages the external key file. Questions and selected evidence go to Xiaomi. Imports and briefs stay in the workstation database. [Setup, manual import and examples](COPILOT.md)
 
-In the private **Formula studio**, MiMo can draft an expression from your question and the available variable names and units. The browser evaluates it against the selected source records. Manual calculations use the same engine and run on both the public website and the local workstation.
+Open **Atlas Copilot** from World, the U.S., China, or Formula Studio. The panel follows your current region, period and expression while keeping the conversation open. On a private MiMo workstation it can retrieve source records from both countries, run the Studio calculation, save verified indicators and briefs, and start configured collectors. Public evidence search and manual Studio calculations run locally in the browser. [Copilot modes and setup](COPILOT.md)
 
 ## Use the workstation application
 

@@ -1,8 +1,21 @@
 # Atlas Copilot
 
+## Working across regions
+
+Open **Atlas Copilot** in the header or **Ask Copilot** in Formula Studio. Use the workspace chooser in the panel to move between China, the U.S., World and Studio. Returning to the panel preserves the conversation and your unsent question. Source receipts link to native profiles or the calculated indicator.
+
+| Mode | Actions |
+| --- | --- |
+| Evidence search | Find regions, indicators and source agencies in either language. Type a formula such as `gdp / population for California and Guangdong in 2022`, or ask to run the current Studio formula. |
+| On-device AI | Select relevant catalog inputs using an available browser model or local Ollama. Evidence and arithmetic come from the atlas. |
+| Private MiMo, read only | Inspect the active view, read source observations in both countries, check coverage, calculate indicators, and review saved research and collection status. |
+| Private MiMo, update workspace | Save calculations backed by a numeric result, save or revise sourced briefs, import verified Census observations, start the U.S. collector or a named Jingwei collector, and synchronize a configured China ledger. |
+
+Private updates carry a server-side receipt. Open **Saved indicators** in Studio to reopen a saved private formula. Updating its name/version record requires reading the current version. Browser CSV inputs stay local by default. The per-turn checkbox permits selected regional rows to be used for private analysis and their evidence to be processed by MiMo. Reopening a formula using those inputs on another device requires importing its source series there.
+
 ## Private Xiaomi MiMo workstation
 
-On Windows, open **Start Private Copilot.cmd**. The launcher opens **Private research** on the loopback workstation, normally port 8879. Choose English or 简体中文 in the top bar. An external key file is already configured on this workstation. On another machine, set the file path before launching.
+On Windows, open **Start Private Copilot.cmd**. The launcher opens the unified atlas on loopback, starting at port 8879. Use **Atlas Copilot** from any workspace. Install Node.js 22 or newer alongside Python for private regional lookups and calculations. Choose English or 简体中文 in the top bar. Set the external key-file path before the first private launch.
 
 ```powershell
 $env:CIVIC_ATLAS_MIMO_KEY_FILE = 'C:\private\mimo-key.txt'

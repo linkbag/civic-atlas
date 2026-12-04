@@ -10,13 +10,13 @@ from urllib.parse import urlencode
 from playwright.sync_api import expect, sync_playwright
 
 
-def check(url):
+def check(url,chromium=False):
     name = '=DÉCALER("Québec, région")'
     second = "Indicateur <em>privé</em>"
     expression = "gdp / population"
     query = urlencode({"r": "US:state:06", "e": expression, "from": 2022, "to": 2022})
     with sync_playwright() as pw, TemporaryDirectory() as temp:
-        browser = pw.chromium.launch(channel="chrome", headless=True)
+        browser = pw.chromium.launch(channel=None if chromium else "chrome", headless=True)
         context = browser.new_context(accept_downloads=True)
         page = context.new_page()
         errors = []
@@ -97,4 +97,6 @@ def check(url):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--url", default="http://127.0.0.1:8878")
-    check(parser.parse_args().url)
+    parser.add_argument("--chromium",action="store_true",help="Run with Playwright Chromium")
+    args=parser.parse_args()
+    check(args.url,args.chromium)

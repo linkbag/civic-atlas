@@ -2,6 +2,8 @@
 
 ## English
 
+Use **Calculation settings** beside the preview, or expand it on a phone. Filter inputs to annual values available in any or all selected regions. The year selector and the chart points identify the observations contributing to each estimate. **Trend** and **Table** switch views. **Copy view link** includes the expression, regions and period. An invalid edit keeps the previous preview visible and disables its export and save controls until the settings calculate successfully.
+
 Open **Formula studio** in the unified atlas. Choose a preset or search the input catalog and insert a variable into the expression. Add up to eight regions, select the year range, and run the calculation. Click an output cell to inspect the input years, original sources, uncertainties when supplied, and the reason for a gap. **Save indicator** keeps the expression, regions and date range in this browser. A link to the calculated view carries these settings. Other browsers need their own copies of any user-supplied inputs. Under **Saved indicators**, use **Remove** beside the entry to delete that saved recipe.
 
 | Expression | Interpretation |
@@ -33,6 +35,8 @@ On the private MiMo workstation, **Draft an indicator with MiMo** sends the ques
 **Physical unit conversions.** Use `to_km` and `to_miles` for lengths, and `to_km2` and `to_mi2` for areas. Inputs may use metres, kilometres, feet, miles, or their squared forms (for example `ft²`, `sq mi`, `square kilometers`). Convert each input before comparing or adding values in different scales. Evidence retains the original unit and value. One international mile is 1.609344 km and one international foot is 0.3048 m. Historical U.S. survey units require separate source-specific conversion. [NIST conversion factors](https://www.nist.gov/pml/us-surveyfoot/revised-unit-conversion-factors)
 
 ## 简体中文
+
+桌面端在预览旁编辑计算设置，手机端可展开同一面板。可以筛选任一或所有所选地区有年度数值的指标，使用年份选择器、图上的数据点或表格核对原始数据。“复制视图链接”包含表达式、地区和年份。输入有误时保留上一次预览并标明状态，计算成功后恢复导出及保存。
 
 在统一图集中打开**公式工作台**。选择预设公式，或检索并插入变量。最多可选择八个地区，指定起止年份后运行计算。点击结果单元格可核对输入年份、来源、已发布的不确定性和缺失原因。**保存指标**会在当前浏览器中保存表达式、地区和年份范围。运行结果页的链接携带这些设置。在其他浏览器中使用自有数据时，还须导入相应 CSV。在**已保存指标**中，点击某项旁边的**移除**可删除该公式。
 

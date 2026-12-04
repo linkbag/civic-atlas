@@ -14,6 +14,7 @@ def main():
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.goto(args.url + "/#profile/state%3A06", wait_until="networkidle")
         page.locator("#copilot").click()
+        page.locator("#ac-advanced").click()
 
         def ask(text):
             count = page.locator(".cp-turn").count()
@@ -42,6 +43,7 @@ def main():
         page.goto(args.url + "/#indicator/median_rent/place%3A0644000")
         expect(page.locator("h1")).to_contain_text("rent")
         page.locator("#copilot").click()
+        page.locator("#ac-advanced").click()
         expect(page.locator("#dialog[open] .cp-head small")).to_contain_text("Los Angeles")
         rents = ask("How has rent changed?")
         box = page.locator("#dialog").bounding_box()

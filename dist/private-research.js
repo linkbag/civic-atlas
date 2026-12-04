@@ -39,6 +39,10 @@ function narrative(text){
   return out.join("");
 }
 const toolNames={
+  inspect_workspace:["Review active workspace","核对当前工作区"],catalog_search:["Search the atlas","检索图集"],
+  read_atlas_series:["Read source series","读取来源序列"],calculate_indicator:["Evaluate formula","计算公式"],
+  save_indicator:["Save private indicator","保存私有指标"],list_saved_indicators:["Read private indicators","读取私有指标"],
+  sync_china:["Synchronize Jingwei","同步经纬台账"],china_sync_status:["Check ledger status","查询台账状态"],
   find_geographies:["Find places","匹配地区"], search_indicators:["Search indicators","检索指标"],
   search_sources:["Search official sources","检索官方来源"],
   review_series:["Review observations","核对观测值"],audit_release:["Audit snapshot","核验快照"],
@@ -47,17 +51,22 @@ const toolNames={
   save_brief:["Save research brief","保存研究简报"],refresh_status:["Check refresh status","查询采集状态"],
   refresh_atlas:["Start source refresh","启动采集"],
 };
-function evidence(e){
-  if(e.kind==="directory"||e.kind==="definitions")return '<p>'+e.matches.slice(0,10).map(m=>(external(m.url,m.name)||esc(m.line||m.name))+" <code>"+esc(m.variable||m.id)+"</code>").join(" · ")+'</p>'+sourceLinks(e);
+export function evidence(e){
+  if(e.kind==="workspace")return '<p>'+esc([e.label,...(e.regions||[]),e.expression].filter(Boolean).join(" · "))+'</p>';
+  if(e.kind==="library")return (e.indicators||[]).map(v=>'<p>'+localLink(v.atlasUrl,v.name)+' · v'+esc(v.version)+'</p>').join("")||t("No saved private indicators.","尚无已保存私有指标。");
+  if(e.kind==="china_collection")return '<p>'+esc(e.running?t("Collection running","采集运行中"):t("Collector idle","采集器空闲"))+' · '+esc(e.adapter||(e.adapters||[]).join(", "))+'</p>'+(e.lastRuns||[]).slice(0,3).map(r=>'<small>'+esc(r.adapter+" · "+r.status+" · "+(r.finished_at||r.started_at||""))+'</small>').join("<br>")+sourceLinks(e);
+  if(e.kind==="sync")return '<p>'+esc(e.error||(e.running?t("Synchronization is running.","正在同步。"):e.configured?t("Ledger configured. Collector idle.","已配置台账，当前空闲。"):t("No local ledger configured.","尚未配置本地台账。")))+'</p>'+sourceLinks(e);
+  if(e.kind==="analysis")return '<p><code>'+esc(e.expression)+'</code></p><p>'+esc(isChinese()?e.comparisonZh:e.comparison)+'</p>'+localLink(e.atlasUrl,t("Open calculation in Studio","在工作台打开计算"))+evidence({...e,kind:"series",atlasUrl:""});
+  if(e.kind==="directory"||e.kind==="definitions")return '<p>'+e.matches.slice(0,10).map(m=>(external(m.url,m.name)||(m.atlasUrl?.startsWith("#")?localLink(m.atlasUrl,(isChinese()?m.nameZh:"")||m.name):esc(m.line||(isChinese()?m.nameZh:"")||m.name)))+" <code>"+esc(m.variable||m.id)+"</code>").join(" · ")+'</p>'+sourceLinks(e);
   if(e.kind==="audit")return '<p><code>'+esc(e.release)+'</code> · '+f(e.geographies)+' '+t("geographies verified","个地区通过核验")+'</p><p>'+t("Annual observations","年度观测数")+' '+f(e.counts.observations)+' · '+t("Monthly and quarterly observations","月度及季度观测数")+' '+f(e.counts.monitorObservations)+'</p>'+sourceLinks(e);
   if(e.kind==="refresh")return refreshReceipt(e);
   const allRows=e.rows||e.observations||[], rows=allRows.slice(0,40), unit=e.unit||e.definition?.unit||"";
   const heading=e.name||e.definition?.line||"",showCI=rows.some(r=>Array.isArray(r.ci95)),showMOE=rows.some(r=>Object.hasOwn(r,"moe"));
   let body=rows.map(r=>{
     const bounds=Array.isArray(r.ci95)&&r.ci95.every(Number.isFinite)?r.ci95.map(f).join(" – "):"—";
-    const gap=r.gap||r.notes?.join(" · ")||"";
+    const gap=[r.gap,r.note,...(r.notes||[])].filter(Boolean).join(" · ");
     const period=String(r.year||r.period), periodLink=external(r.sourceUrl,period)||esc(period);
-    return "<tr><td>"+esc(r.place||e.place||r.geo)+"</td><td>"+periodLink+"</td><td>"+f(r.value)+(gap?'<small>'+esc(gap)+'</small>':"")+"</td>"+
+    return "<tr><td>"+esc(r.place||e.place||r.geo)+"</td><td>"+periodLink+"</td><td>"+f(r.value)+(!unit&&r.unit?" "+esc(r.unit):"")+(gap?'<small>'+esc(gap)+'</small>':"")+"</td>"+
       (showMOE?"<td>"+f(r.moe)+"</td>":"")+(showCI?"<td>"+esc(bounds)+"</td>":"")+"</tr>";
   }).join("");
   return '<div class="pr-evidence"><b>'+esc(heading)+'</b><div class="pr-meta">'+esc(e.definition?.universe||e.frequency||"")+' · '+esc(unit)+'</div>'+
@@ -71,7 +80,8 @@ function outcome(s){
   const r=s.result||{};
   if(s.status==="failed")return '<p class="pr-error">'+esc(r.error)+'</p>';
   if(s.status==="running")return '<p>'+t("Working…","处理中…")+'</p>';
-  if(r.ref)return evidence(r);
+  if(r.ref||r.kind==="sync"||r.kind==="china_collection")return evidence(r);
+  if(s.name==="save_indicator")return localLink(r.atlasUrl,r.name)+" · v"+esc(r.version);
   if(r.matches)return '<p>'+r.matches.slice(0,8).map(m=>(external(m.url,m.name)||esc(m.name||m.line||m.title))+" <code>"+esc(m.id||m.variable)+"</code>").join(" · ")+'</p>'+sourceLinks(r);
   if(s.name==="save_observations")return '<p>'+t("Added","新增")+" "+f(r.added)+" · "+t("Revised","修订")+" "+f(r.revised)+" · "+t("Unchanged","相同")+" "+f(r.unchanged)+'</p>'+localLink("#indicator/"+encodeURIComponent(r.metric)+"/"+encodeURIComponent(r.geo),t("Open imported indicator","打开已导入指标"));
   if(s.name==="save_brief")return localLink("#research/brief/"+r.id,r.title)+" · v"+esc(r.version);
@@ -85,19 +95,22 @@ const statuses={
   running:["Running","运行中"],completed:["Completed","已完成"],incomplete:["Incomplete","未完成"],
   interrupted:["Interrupted","已中断"],failed:["Failed","失败"],
 };
-function turnCard(run){
+export function turnCard(run){
   const title=t(...(statuses[run.status]||[run.status,run.status]));
   const steps=run.steps.map(s=>'<details class="pr-step"><summary>'+icon(s.status==="failed"?"cross":"layers",14)+' '+t(...(toolNames[s.name]||[s.name,s.name]))+
     (s.result?.ref?' <code>['+esc(s.result.ref)+']</code>':'')+' <small>'+esc(s.status==="failed"?t("Failed","失败"):s.status==="running"?t("Running","运行中"):"")+'</small></summary>'+outcome(s)+'</details>').join("");
+  const actions=run.steps.filter(s=>s.status==="ok"&&s.result?.atlasUrl?.startsWith("#")).reverse();
+  const action=actions.find(s=>s.name==="save_indicator")||actions.find(s=>s.name==="calculate_indicator")||actions.find(s=>s.name==="read_atlas_series");
+  const open=action?'<p class="pr-result-link">'+localLink(action.result.atlasUrl,action.name==="save_indicator"?t("Open saved indicator","打开已保存指标"):action.name==="calculate_indicator"?t("Open calculation in Studio","在工作台打开计算"):t("Open source series","打开来源序列"))+'</p>':"";
   return '<article class="pr-turn panel" data-turn="'+esc(run.id)+'"><div class="pr-meta">'+esc(when(run.created))+' · '+esc(run.mode==="manual"?t("Manual import","手动导入"):run.mode==="update"?t("Update workspace","更新工作区"):t("Research","研究"))+' · '+esc(title)+'</div><h3 translate="no">'+esc(run.question)+'</h3>'+
     (run.answer?'<div class="pr-answer" translate="no">'+narrative(run.answer)+'</div>':"")+
     (run.error?'<p class="pr-error" role="alert">'+esc(run.error)+'</p>':"")+
-    (steps?'<div class="pr-steps">'+steps+'</div>':"")+'</article>';
+    open+(steps?'<div class="pr-steps">'+steps+'</div>':"")+'</article>';
 }
-function getThread(){
+export function getThread(){
   try{return localStorage.getItem(sessionKey)||""}catch{return ""}
 }
-function keepThread(id){try{localStorage.setItem(sessionKey,id)}catch{}}
+export function keepThread(id){try{localStorage.setItem(sessionKey,id)}catch{}}
 const tabs=page=>'<nav class="pr-tabs" aria-label="'+t("Research views","研究视图")+'">'+[
   ["chat",t("Conversation","对话"),"#research"],["brief",t("Saved briefs","已保存简报"),"#research/brief"],
   ["data",t("Imported indicators","已导入指标"),"#research/data"]].filter(([key])=>key!=="chat"||data.privateAI).map(([key,name,url])=>'<a href="'+url+'"'+(key===page?' aria-current="page"':'')+'>'+name+'</a>').join("")+'</nav>';

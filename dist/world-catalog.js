@@ -306,12 +306,13 @@ export async function listRegionVariables(regionId,options={}) {
     const m=metadata(world,g,v,b);
     const years=periods.map(p=>g.country==="CN"?chinaAnnualYear(p,m.sourceDefinition):Number(p)).filter(Number.isInteger);
     out.push({...m,hasValues:rows.some(r=>Number.isFinite(r[1])),firstPeriod:periods[0],
-      lastPeriod:periods.at(-1),periodCount:periods.length,years,annualCount:years.length});
+      lastPeriod:periods.at(-1),periodCount:periods.length,years,annualCount:years.length,
+      annualNumericCount:g.country==="CN"?getSeries(world,g,v,raw).observations.filter(row=>Number.isFinite(row.value)).length:rows.filter(row=>Number.isFinite(row[1])).length});
   }
   for(const v of world.variables.filter(x=>x.userDefined)){
     const u=getUserSeries(g.id,v.id,world);
     if(u?.available)out.push({...v,region:g,regionId:g.id,country:g.country,available:true,hasValues:u.hasValues,
-      firstPeriod:u.firstPeriod,lastPeriod:u.lastPeriod,periodCount:u.periodCount,annualCount:u.annualCount,years:u.observations.map(r=>r.year)});
+      firstPeriod:u.firstPeriod,lastPeriod:u.lastPeriod,periodCount:u.periodCount,annualCount:u.annualCount,annualNumericCount:u.observations.filter(r=>Number.isFinite(r.value)).length,years:u.observations.map(r=>r.year)});
   }
   return out;
 }
@@ -340,7 +341,7 @@ function assess(groups,keys) {
       "自有输入须核实定义、空间边界、参考期及分母。货币换算还须核对汇率方向、年份和价格基准。");
   }
   if(new Set(regions.map(g=>g.country)).size>1){
-    const notes=[...new Map(flat.filter(s=>s.canonical).map(s=>[s.id,[s.caveat,s.caveatZh]])).values()];
+    const notes=[...new Map(flat.filter(s=>s.canonical).map(s=>[s.caveat,[s.caveat,s.caveatZh]])).values()];
     return judgment("qualified","Administrative boundaries and statistical methods differ. "+notes.map(n=>n[0]).join(" "),
       "行政边界与统计方法有差异。"+notes.map(n=>n[1]).join(""));
   }

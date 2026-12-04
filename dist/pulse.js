@@ -124,6 +124,9 @@ export async function pulse(requestedGeo, requestedMetric) {
     }
     const [period, value] = points[i];
     state.period = period;
+    data.pulseScope={geo:state.geo,metric:metric.id,period,name:metric.name,place:geo.name,unit:metric.unit,
+      sourceUrl:source.url,sourceName:source.name,frequency:metric.frequency,points:series.points,gaps:series.gaps||{}};
+    document.dispatchEvent(new Event("atlas-selection"));
     const recent = points.slice(0, i + 1).reverse(), shown = state.allRows ? recent : recent.slice(0,12);
     const previous = change(value, points[i-1]?.[1], rate);
     const annual = change(value, points[i - (monthly ? 12 : 4)]?.[1], rate);
