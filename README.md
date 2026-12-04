@@ -1,16 +1,28 @@
-# Civic Atlas
+# Civic Atlas / 经纬观测
 
 [Open the application](https://linkbag.github.io/civic-atlas/?lang=en) · [简体中文说明](README.zh-CN.md) · [Download the data snapshot](https://github.com/linkbag/civic-atlas/releases/latest)
 
-Civic Atlas is a U.S. public-data observatory with a map, place profiles, period-aligned comparisons, source-linked research briefs, an evidence copilot and CSV exports. The bundled snapshot works immediately. Data acquisition and model inference run separately.
+Civic Atlas brings the U.S. observatory and Jingwei Macro into one bilingual regional data application. Use the country selector to explore 410 U.S. geographies or 173 Chinese reporting areas. The China edition includes 79 target provincial and city jurisdictions alongside supplemental and historical names. The two directories retain their native reporting periods, units and source records. [Coverage, attribution and downloads](docs/WORLD-DATA.md)
+
+Open **Formula studio** to apply an expression to up to eight regions. Select a preset or enter a calculation such as `gdp / population`, `birth_rate - death_rate`, or a rolling correlation with a one-year lag. Select a result to inspect its inputs. You can also import source-attributed annual CSV data, save a named indicator and export the results with their evidence. The studio checks currency, price basis, geographic level and common years before sharing a chart. [Comparison methodology](docs/CROSS-COUNTRY.md)
 
 ## Use without AI
 
+[Formula guide with examples](docs/FORMULA-STUDIO.md) · [End-to-end audit and known coverage limits](docs/UNIFIED-ACCEPTANCE.md)
+
 The public application works in English and Simplified Chinese. Select the language in the top bar or share a link with the matching `?lang=en` or `?lang=zh-CN` query. The charts, ranking, common-year comparisons, fiscal and housing briefs, source verification and CSV downloads run from the published observations. A model account and API key are optional.
 
-To acquire data yourself, launch the workstation and choose **Sources & coverage → Refresh from sources**, or run `python pipeline/release.py`. A GitHub Actions manual workflow also runs the collector from a repository you control. The public website reads the verified snapshot. [Manual collection guide](docs/MANUAL.md) · [Source attribution](DATA-SOURCES.md)
+For U.S. data, launch the workstation and choose **Sources & coverage → Refresh from sources**, or run `python pipeline/release.py`. For China, start the server with `--jingwei-root PATH` pointing at an installed Jingwei workstation. In **China sources & collection**, open the local console to collect data, then synchronize the ledger. A GitHub Actions workflow also runs the U.S. collector from a repository you control. [Manual U.S. collection](docs/MANUAL.md) · [China collection and snapshot rebuild](docs/WORLD-DATA.md)
+
+## Private research with Xiaomi MiMo
+
+Open **Start Private Copilot.cmd** to research a question, add verified Census observations, or save and revise an evidence-backed brief. The browser works in English and Simplified Chinese. The local server manages the external key file. Questions and selected evidence go to Xiaomi. Imports and briefs stay in the workstation database. [Setup, manual import and examples](COPILOT.md)
+
+In the private **Formula studio**, MiMo can draft an expression from your question and the available variable names and units. The browser evaluates it against the selected source records. Manual calculations use the same engine and run on both the public website and the local workstation.
 
 ## Use the workstation application
+
+To install the China collectors from the unified repository, run `py -3.12 ops/install_jingwei.py` on Windows or `python3.12 ops/install_jingwei.py` on macOS or Linux. The setup requires Git. Restart the workstation to use the installation. [Collector setup and source verification](docs/WORLD-DATA.md)
 
 On Windows, open **Start Civic Atlas.cmd**, then open **http://127.0.0.1:8878/**. To select another port, run the following from this directory.
 

@@ -24,7 +24,11 @@ if errorlevel 1 (
     echo   "%ATLAS_PY%" -m pip install -r requirements.txt
   )
 )
-"%ATLAS_PY%" serve.py --port 8878 --no-ai --open
+if /i "%~1"=="--mimo" (
+  "%ATLAS_PY%" serve.py --port 8879 --mimo --open
+) else (
+  "%ATLAS_PY%" serve.py --port 8878 --no-ai --open
+)
 if not errorlevel 1 exit /b 0
 :failed
 pause

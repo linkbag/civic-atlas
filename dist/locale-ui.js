@@ -1,4 +1,5 @@
-export const uiPhrases=Object.fromEntries([
+export const uiPhrases=Object.fromEntries([["World overview","全球概览"],
+  ["REGIONAL DATA OBSERVATORY","区域数据观察站"],["Regional Data Observatory","区域数据观察站"],["China observatory","中国区域观察站"],["China regions","中国地区"],["China sources & collection","中国来源与采集"],["China","中国"],["Formula studio","公式工作台"],["Country or comparison workspace","国家或分析工作区"],
   ["Civic Atlas · U.S. Data Observatory","Civic Atlas · 美国公共数据观察站"],
   ["U.S. DATA OBSERVATORY","美国公共数据观察站"],["U.S. Data Observatory","美国公共数据观察站"],
   ["Workspace","工作台"],["Research","研究"],["Overview","概览"],["National overview","全国概览"],
@@ -56,6 +57,11 @@ export const uiPhrases=Object.fromEntries([
   ["Classification changes in this year.","该年统计分类发生变化。"],["Unknown","未知"],["View source on GitHub","在 GitHub 查看代码与数据"]
 ]);
 export const uiPatterns=[
+ [/^Private acquisition receipts$/,"私有采集凭证"],[/^Census source file$/,"人口普查局源文件"],[/^Table definition$/,"表格定义"],
+ [/^Private research$/,"私有研究"],[/^Private ACS imports$/,"私有 ACS 导入数据"],
+ [/^Official ACS estimates saved in this workstation\.$/,"保存在此工作站中的官方 ACS 估计值。"],
+ [/^ACS 90% margins of error are in the same units as the estimate\.$/,"ACS 的 90% 误差幅度与估计值单位相同。"],
+ [/^Use the private MiMo workspace for model-assisted research\.$/,"可打开私有 MiMo 工作站进行模型辅助研究。"],
  [/^Last verified source retrieval: (\S+)\. Retained from release ([a-f0-9]{20})\.$/,"本次未能重新取得该来源。上次核验取数时间为 $1，沿用版本 $2。"],
  [/^BLS daily API quota reached\. This city and reference-year observation is retained from verified Civic Atlas release ([a-f0-9]{20})\.$/,"美国劳工统计局当日 API 配额已用完。本城市该年度的数值沿用已核验的 Civic Atlas 版本 $1。"],
  [/^([$]?)(-?[0-9,.]+)([KMBT])$/,(_,currency,number,scale)=>currency+new Intl.NumberFormat("zh-CN",{notation:"compact",maximumFractionDigits:2}).format(Number(number.replaceAll(",",""))*({K:1e3,M:1e6,B:1e9,T:1e12})[scale])],

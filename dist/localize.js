@@ -77,7 +77,7 @@ export function localizeScreen(){
   document.documentElement.lang=language();
   if(isChinese()||lastLanguage==="zh-CN")subtree(document.body);
   lastLanguage=language();
-  document.title=(document.querySelector("#main h1")?.textContent||"Civic Atlas")+" · "+(isChinese()?"美国公共数据观察站":"Civic Atlas");
+  document.title=(document.querySelector("#main h1")?.textContent||"Civic Atlas")+" · "+(isChinese()?"区域数据观察站":"Civic Atlas");
 }
 export function watchLanguage(){
   document.documentElement.lang=language();

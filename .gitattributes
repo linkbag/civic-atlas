@@ -1,5 +1,6 @@
 * text=auto
 dist/data/** -text
+dist/world-data/** -text
 *.woff2 binary
 *.cmd text eol=crlf
 

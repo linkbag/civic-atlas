@@ -1,8 +1,58 @@
 # Atlas Copilot
 
+## Private Xiaomi MiMo workstation
+
+On Windows, open **Start Private Copilot.cmd**. The launcher opens **Private research** on the loopback workstation, normally port 8879. Choose English or 简体中文 in the top bar. An external key file is already configured on this workstation. On another machine, set the file path before launching.
+
+```powershell
+$env:CIVIC_ATLAS_MIMO_KEY_FILE = 'C:\private\mimo-key.txt'
+py -3.13 serve.py --mimo --port 8879 --open
+```
+
+The file contains the single Xiaomi API key. The Python server reads it and calls Xiaomi's HTTPS API using the default model `mimo-v2.6-pro`. Optional arguments are `--mimo-key-file PATH`, `--mimo-model MODEL` and `--private-dir DIRECTORY`. A machine-specific alternative to the environment variable is a `keyFile` path in `.work/mimo-settings.json`. Keep both the credential and the private data directory outside `dist/`. The browser receives neither the key nor its location. Xiaomi processes the question, the active view, recent questions and tool receipts from the selected conversation, and the source evidence needed for the request. Your Xiaomi account's usage charges apply. [Xiaomi MiMo API](https://mimo.mi.com/docs/en-US/api/chat/openai-api)
+
+| In Private research | What the workstation does |
+| --- | --- |
+| **Research only** | Finds places and indicators, reads dated values and uncertainty, searches official ACS table definitions, checks a running collection, and audits the snapshot. |
+| **Update workspace** | Adds or revises source-verified ACS observations, saves a cited brief, or revises an existing brief. A request for a full atlas refresh starts the same official-source collector used by the manual workstation. |
+| **Saved briefs** | Opens a versioned brief with its evidence, source links and earlier revisions. |
+| **Imported indicators** | Opens the indicator in the usual geography charts, comparisons and CSV exports. Choose **Export all observations** for the complete series with underlying file and definition checksums. Expand **Private acquisition receipts** for files, checksums and retrieval dates. |
+| **Search without AI** | Searches the bundled evidence on this device. |
+
+### Try it
+
+1. In **Research only**, ask “What did Boston spend on general-fund debt service in FY2025? Cite the Massachusetts report.” The **Review observations** entry shows the actual period and amount.
+2. In **Update workspace**, ask “Add the 2024 and 2025 ACS counts of households without a vehicle for Seattle and Boston.” The **Save verified data** receipt reports new, revised and identical rows.
+3. Ask “Save a brief comparing those counts with their margins of error.” In the same conversation ask “Revise that brief to explain whether the year-to-year differences are distinguishable.” Open **Saved briefs** to read both versions.
+4. To refresh the local snapshot, ask “Run a full official atlas refresh.” A later “Check the latest refresh and audit its release” retrieves the collector's finished result. Jobs continue if you close the browser tab while the server is running.
+
+Direct private imports cover estimate lines in 30 vetted ACS 1-year tables from 2021 through the most recent edition in the current snapshot. Search by topic or exact variable. Use up to 12 named places, or request every state and DC, every large atlas place, or the entire atlas. Each import supports up to six editions. Each observation retains the official estimate and 90% margin where available, geography, unit, table and source edition. Source gaps stay blank. The official collector handles the other supported providers.
+
+The local SQLite database and source archive live in `.work/private-research/`. Save receipts commit in the same transaction as the observations or brief revision. Repeated imports preserve identical rows. A failed or interrupted request exposes its completed actions in the conversation. A turn with no verified tool result is marked incomplete. The hosted edition serves the published snapshot. Publishing a new public snapshot is a separate operation.
+
+### Private records without a model
+
+Run these commands from the repository root to search table definitions, add verified observations, and open the local records viewer. This workflow uses the same source reader and save receipts as MiMo. A previously acquired file can be replayed with `--offline` before the subcommand.
+
+```powershell
+py -3.13 -m pipeline.private_import search 'vehicles available' --year 2025
+py -3.13 -m pipeline.private_import import B08201_002 --geography place:2507000 place:5363000 --year 2024 2025
+py -3.13 serve.py --private-view --port 8880 --open
+```
+
+The cohort names for the command line are `all_states`, `all_cities` and `all_geographies`. **Start Civic Atlas.cmd** opens the ordinary manual workstation and its official-source refresh controls. [Manual collection guide](docs/MANUAL.md)
+
+## 私有 MiMo 工作站
+
+双击 **Start Private Copilot.cmd**，可在顶部切换简体中文。选择 **只读研究** 核对已发布指标、误差范围、数据缺口和来源。选择 **更新工作区** 导入官方 ACS 数据，或创建、修订带来源的简报。例如，可以要求“将 2024 和 2025 年波士顿和西雅图没有可用车辆的家庭户数导入我的私有图集”。工具会在取数后列出新增、修订及重复的观测数量。点击 **已导入指标** 查看图表、来源及 CSV。点击 **已保存简报** 查看引用数据和历史版本。
+
+密钥由本机 Python 服务从外部文件读取。小米会收到本轮问题、所选会话的近期问题及操作凭据，并处理本轮所需的来源证据。模型调用费用以小米账号为准。数据文件、研究简报和操作历史存放在本机。无需模型时，可使用上方的命令行采集和本地查看器。 [手动操作指南](docs/MANUAL.zh-CN.md)
+
+## Published-site evidence search
+
 Open Atlas Copilot from a geography, indicator or comparison page. Evidence search uses the current snapshot, carries the selected geography and indicator into follow-up questions, and shows source records with period, unit and available uncertainty. Questions can also name another geography, request a specific year, compare places, rank states or cities, or ask about a gap.
 
-## Inference
+### Optional device inference
 
 After an evidence search, **Create AI evidence brief** asks an optional language model to select up to three complementary indicators from a bounded candidate list. The application validates each returned identifier and constructs the brief using the release itself. Dates, amounts, definitions and source links all come from the published records. The language model has read-only access through the prompt and cannot write observations or initiate refresh jobs.
 
@@ -14,7 +64,7 @@ After an evidence search, **Create AI evidence brief** asks an optional language
 
 Evidence search continues to function if inference is unavailable, interrupted or returns invalid indicator IDs. Browser model availability depends on the browser, device, available memory, storage and network access to the published model files. [Chrome Prompt API](https://developer.chrome.com/docs/ai/prompt-api) · [WebLLM](https://github.com/mlc-ai/web-llm) · [Ollama chat API](https://docs.ollama.com/api/chat)
 
-## Local use
+### Using Ollama locally
 
 ```powershell
 py -3.13 serve.py --port 8878

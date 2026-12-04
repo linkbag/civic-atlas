@@ -252,6 +252,7 @@ async function detectModel(){
       if(!r.ok||!r.headers.get("Content-Type")?.includes("json"))throw Error("status unavailable");
       const s=await r.json();
       if(s.disabled===true)return {kind:"none",label:"AI disabled on this workstation"};
+      if(s.provider==="mimo")return {kind:"none",label:"Use the private MiMo workspace for model-assisted research."};
       if(typeof s.available!=="boolean")throw Error("invalid status");
       if(s.available)return {kind:"ollama",label:"Local Ollama · "+s.model};
     }catch{return {kind:"none",label:"The local model is unavailable."}}
@@ -308,7 +309,7 @@ async function runModel(a,status,signal){
 
 function drawTurn(a,index){
   return '<section class="cp-turn"><p class="cp-user">'+esc(a.q)+'</p><div class="cp-result"><span class="cp-tag">Evidence search</span>'+a.html+
-    (a.candidates.length?'<div class="cp-ai" data-index="'+index+'"><button class="cp-model" type="button">Create AI evidence brief</button><small class="cp-model-state"></small><div class="cp-ai-output" role="status">'+(a.ai||"")+'</div></div>':'')+'</div></section>';
+    (a.candidates.length&&!data.privateEnabled?'<div class="cp-ai" data-index="'+index+'"><button class="cp-model" type="button">Create AI evidence brief</button><small class="cp-model-state"></small><div class="cp-ai-output" role="status">'+(a.ai||"")+'</div></div>':'')+'</div></section>';
 }
 function updateModelLabels(dialog){
   for(const button of dialog.querySelectorAll(".cp-model")){

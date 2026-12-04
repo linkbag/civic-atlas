@@ -18,10 +18,43 @@ export const icon = (key,size=18)=>'<svg aria-hidden="true" width="'+size+'" hei
 export const categoryIcon = c=>({"Economy":"bars","Public finance":"bank","Population":"people","Health":"heart","Housing":"home","Labor":"work","Trade":"globe"}[c]||"layers");
 export const data={catalog:null,release:null,geos:new Map(),metrics:new Map()};
 async function get(url,opts){const r=await fetch(url,opts);if(!r.ok)throw Error("Could not read "+url+" ("+r.status+")");return r.json()}
-export async function init(){data.release=await get("data/current.json",{cache:"no-store"});data.base="data/releases/"+data.release.release+"/";data.catalog=await get(data.base+"catalog.json");}
+export async function init(pointer){
+ const release=pointer||await get("data/current.json",{cache:"no-store"}),base="data/releases/"+release.release+"/";
+ const catalog=await get(base+"catalog.json");
+ Object.assign(data,{release,base,catalog,published:catalog,privateOverlay:null});
+ data.geos.clear();data.metrics.clear();
+}
+export async function syncResearchRelease(){
+ const current=await get("data/current.json",{cache:"no-store"});
+ if(current.release===data.release.release)return;
+ await init(current);await loadPrivateCatalog();window.dispatchEvent(new Event("atlas-release"));
+}
+export async function loadPrivateCatalog(){
+ if(!data.privateEnabled)return;
+ const overlay=await get("/api/private/catalog",{cache:"no-store"});
+ if(data.privateOverlay&&Number.isInteger(overlay.revision)&&data.privateOverlay.revision===overlay.revision)return;
+ const published=data.published;
+ const geographies={...published.geographies};
+ for(const [id,counts] of Object.entries(overlay.coverage)){
+   const g=geographies[id];
+   if(g)geographies[id]={...g,metricCount:g.metricCount+counts.series,availableMetricCount:g.availableMetricCount+counts.available,
+     sourceCounts:{...g.sourceCounts,private_acs:counts.available}};
+ }
+ const sources={...published.sources};
+ if(Object.keys(overlay.metrics).length)sources.private_acs={id:"private_acs",name:"Private ACS imports",url:"https://www.census.gov/programs-surveys/acs/data/summary-file.html",
+   description:"Official ACS estimates saved in this workstation.",uncertainty:"ACS 90% margins of error are in the same units as the estimate."};
+ data.privateOverlay=overlay;
+ data.catalog={...published,geographies,sources,metrics:{...published.metrics,...overlay.metrics}};
+ data.geos.clear();data.metrics.clear();
+}
 function shard(key,id,path){if(!data[key].has(id)){data[key].set(id,get(data.base+path+".json").catch(e=>{data[key].delete(id);throw e}));}return data[key].get(id)}
-export const geoData=id=>shard("geos",id,"geo/"+id.replace(":","_"));
-export const metricData=id=>shard("metrics",id,"metric/"+id);
+export function geoData(id){
+ if(!data.privateOverlay?.coverage[id])return shard("geos",id,"geo/"+id.replace(":","_"));
+ if(!data.geos.has(id))data.geos.set(id,Promise.all([get(data.base+"geo/"+id.replace(":","_")+".json"),get("/api/private/geo/"+encodeURIComponent(id),{cache:"no-store"})])
+   .then(([regular,local])=>({...regular,...local})).catch(e=>{data.geos.delete(id);throw e}));
+ return data.geos.get(id);
+}
+export const metricData=id=>Object.hasOwn(data.privateOverlay?.metrics||{},id)?get("/api/private/metric/"+encodeURIComponent(id),{cache:"no-store"}):shard("metrics",id,"metric/"+id);
 export const latest = s=>s?.points?.filter(p=>Number.isFinite(p[1])).at(-1);
 export function diff(s,m){const cur=latest(s);if(!cur||m.breaks?.includes(cur[0]))return null;const prev=s.points.find(p=>p[0]===cur[0]-1);if(!Number.isFinite(prev?.[1]))return null;const pp=m.unit==="%";if(!pp && prev[1]===0)return null;const v=pp?cur[1]-prev[1]:100*(cur[1]-prev[1])/Math.abs(prev[1]);return {v,text:(v>0?"+":"")+v.toFixed(1)+(pp?" pp":"%"),period:prev[0]+"–"+cur[0]}}
 export function fmt(v,m,compact=false){if(!Number.isFinite(v))return "—";const u=m?.unit||"",usd=/USD|dollar/i.test(u),percent=u==="%"||/^percent$/i.test(u);const opts={maximumFractionDigits:compact?(percent||(!Number.isInteger(v)&&Math.abs(v)<100)?1:0):6};if(compact&&Math.abs(v)>=1e5){opts.notation="compact";opts.maximumFractionDigits=1}return (usd?"$":"")+new Intl.NumberFormat("en-US",opts).format(v)+(percent?"%":"");}
@@ -44,10 +77,12 @@ export function observationNote(m,s,year,v){
  if(m.breaks?.includes(year))parts.push("Classification changes in this year.");
  for(const [id,years] of Object.entries(s.flags||{})){if(years.includes(year)&&src.footnotes?.[id])parts.push(src.footnotes[id])}
  if(src.continuity?.mode==="retained")parts.push(retainedSourceNote(src));
+ if(s.privateReceipts?.[year])parts.push("Private ACS import · "+s.privateReceipts[year].retrievedAt);
  return parts.join(" ");
 }
 export function observationURL(m,year,s,g){
  const src=data.catalog.sources[m.source];
+ if(s?.privateReceipts?.[year])return s.privateReceipts[year].sourceUrl;
  if(m.source==="cdc_places"&&g?.type==="city")return "https://data.cdc.gov/resource/eav7-hnsx.json?locationid="+encodeURIComponent(g.id.slice(6))+"&measureid="+encodeURIComponent(m.cdcMeasure)+"&datavaluetypeid=AgeAdjPrv";
  if(src.yearUrls?.[year])return src.yearUrls[year]+(["ma_city_spending","ma_city_debt_service"].includes(m.id)?"&islAmountType=Expenditures":"");
  if(m.source==="census_bps")return src.files?.[year]?.[s?.sourceGroup]||src.files?.[year]?.all||src.url;
@@ -58,5 +93,5 @@ export function observationURL(m,year,s,g){
  if(m.source==="nyc_dof_sales")return src.files?.find(f=>f.year===year)?.url||src.url;
  return m.url||src.url;
 }
-export const metricRows=(m,g,s)=>{const src=data.catalog.sources[m.source];return s.points.map(([y,v],i)=>[g.id,titleGeo(g),m.id,m.name,m.unit,y,v,s.moe?.[i]??"",v==null?"unavailable":"available",observationNote(m,s,y,v),src.name,observationURL(m,y,s,g),data.release.release,s.ci95?.[i]?.[0]??"",s.ci95?.[i]?.[1]??"",s.note||""]);}
+export const metricRows=(m,g,s)=>{const src=data.catalog.sources[m.source];return s.points.map(([y,v],i)=>[g.id,titleGeo(g),m.id,m.name,m.unit,y,v,s.moe?.[i]??"",v==null?"unavailable":"available",observationNote(m,s,y,v),src.name,observationURL(m,y,s,g),m.private?"":data.release.release,s.ci95?.[i]?.[0]??"",s.ci95?.[i]?.[1]??"",s.privateReceipts?.[y]?"SHA-256 "+s.privateReceipts[y].sha256+" · "+s.privateReceipts[y].url:s.note||""]);}
 export const csvHeader=["geography_id","geography","indicator_id","indicator","unit","year","value","moe_90","availability","observation_note","source","source_url","release","ci_95_lower","ci_95_upper","series_note"];

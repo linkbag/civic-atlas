@@ -1,9 +1,10 @@
-"""Serve Civic Atlas and its optional Ollama evidence selector on loopback."""
+"""Serve Civic Atlas, the manual collector, and explicitly enabled loopback copilots."""
 import argparse
 import errno
 import functools
 import hashlib
 import json
+import os
 import re
 import socket
 import threading
@@ -12,11 +13,14 @@ import urllib.request
 import webbrowser
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlsplit
-from pipeline import jobs
+from urllib.parse import parse_qs, unquote, urlsplit
+from pipeline import jobs, world_workstation
+from pipeline.private_copilot import DEFAULT_MODEL, MiMo, Workbench, valid_id
+from pipeline.private_store import Conflict
 
 DIST = Path(__file__).resolve().parent / "dist"
 WORKSPACE_ID = hashlib.sha256(str(DIST.parent).encode("utf-8")).hexdigest()[:24]
+WORKSTATION_API = 2
 OLLAMA = "http://127.0.0.1:11434"
 MODEL_LOCK = threading.BoundedSemaphore(1)
 
@@ -67,6 +71,17 @@ class AtlasHandler(SimpleHTTPRequestHandler):
         return self.headers.get("Host") in hosts
 
     def reply(self, status, obj):
+        # Closing a socket with a small unread POST body can discard the HTTP
+        # response on Windows. Finish bounded requests before returning errors.
+        if status>=400 and self.command=="POST" and not getattr(self,"body_read",False):
+            length=self.headers.get("Content-Length","0")
+            self.close_connection=True
+            if not self.headers.get("Transfer-Encoding") and re.fullmatch(r"[0-9]{1,5}",length) and 0<int(length)<=20000:
+                self.connection.settimeout(1)
+                try:
+                    self.rfile.read(int(length))
+                except OSError:
+                    pass
         buf = json.dumps(obj).encode()
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
@@ -80,14 +95,38 @@ class AtlasHandler(SimpleHTTPRequestHandler):
             return self.reply(403, {"error": "Use the local atlas origin."})
         path = urlsplit(self.path).path
         if path == "/api/runtime":
-            return self.reply(200, {"workstation": True, "aiEnabled": self.server.ai_enabled,
-                                    "manualAcquisition": True, "workspaceId": WORKSPACE_ID})
+            return self.reply(200, {"workstation": True, "workstationApi": WORKSTATION_API, "aiEnabled": self.server.ai_enabled,
+                                    "manualAcquisition": True, "chinaInstance":getattr(getattr(self.server,"china",None),"identity",None), "chinaIndexUrl": self.server.china.index_url() if getattr(self.server,"china",None) else None, "workspaceId": WORKSPACE_ID,
+                                    "provider": getattr(self.server, "provider", "ollama") if self.server.ai_enabled else None,
+                                    "privateWorkspace": getattr(self.server, "private_id", None)})
+        if path.startswith("/api/china/"):
+            if self.headers.get("Sec-Fetch-Site") == "cross-site":
+                return self.reply(403, {"error":"Use the local atlas origin."})
+            if path=="/api/china/status":
+                return self.reply(200,self.server.china.status())
+            match = re.fullmatch(r"/api/china/releases/([a-f0-9]{64})/(index\.json|geo/[a-f0-9]{64}\.json)",path)
+            if match:
+                file = self.server.china.workspace/match[1]/match[2]
+                if file.is_file():
+                    body = file.read_bytes()
+                    self.send_response(200)
+                    self.send_header("Content-Type","application/json; charset=utf-8")
+                    self.send_header("Content-Length",str(len(body)))
+                    self.send_header("Cache-Control","private, no-store")
+                    self.end_headers()
+                    self.wfile.write(body)
+                    return
+            return self.reply(404,{"error":"Unknown local China release file."})
+        if path.startswith("/api/private/"):
+            return self.private_request(path)
         if jobs.handle(self):
             return
         if path != "/api/copilot/status":
             return super().do_GET()
         if not self.server.ai_enabled:
             return self.reply(200, {"available": False, "disabled": True, "model": None})
+        if getattr(self.server, "bench", None):
+            return self.reply(200, {"available": True, "provider": "mimo", "model": self.server.bench.client.model})
         try:
             tags = {m["name"] for m in ollama("/api/tags")["models"]}
             return self.reply(200, {"available": self.server.model in tags, "model": self.server.model})
@@ -99,12 +138,26 @@ class AtlasHandler(SimpleHTTPRequestHandler):
             return self.reply(403, {"error": "Only same-origin requests are accepted."})
         if self.headers.get("Sec-Fetch-Site") not in (None, "same-origin"):
             return self.reply(403, {"error": "Only same-origin requests are accepted."})
+        path = urlsplit(self.path).path
+        if path in ("/api/china/sync","/api/china/console"):
+            try:
+                if self.headers.get("Content-Length","0")!="0" or self.headers.get("Transfer-Encoding"):
+                    return self.reply(400,{"error":"This action takes no parameters."})
+                if path.endswith("/sync"):
+                    return self.reply(202,self.server.china.sync())
+                return self.reply(200,{"url":self.server.china.console()})
+            except (ValueError,OSError) as error:
+                return self.reply(409,{"error":str(error)})
+        if path.startswith("/api/private/"):
+            return self.private_request(path)
         if jobs.handle(self):
             return
         if urlsplit(self.path).path != "/api/copilot/select":
             return self.reply(404, {"error": "Unknown endpoint."})
         if not self.server.ai_enabled:
             return self.reply(403, {"error": "AI is disabled on this workstation."})
+        if getattr(self.server, "bench", None):
+            return self.reply(409, {"error": "Use the private MiMo research workspace."})
         if self.headers.get_content_type() != "application/json" or self.headers.get("Transfer-Encoding"):
             return self.reply(415, {"error": "Send a JSON research question."})
         try:
@@ -112,6 +165,7 @@ class AtlasHandler(SimpleHTTPRequestHandler):
             if not 1 <= size <= 8192:
                 return self.reply(413, {"error": "Request size exceeds the limit."})
             self.connection.settimeout(10)
+            self.body_read=True
             payload = json.loads(self.rfile.read(size))
             question = payload["question"]
             ids = payload["ids"]
@@ -140,12 +194,90 @@ class AtlasHandler(SimpleHTTPRequestHandler):
         finally:
             MODEL_LOCK.release()
 
+    def private_request(self, path):
+        bench = getattr(self.server, "bench", None)
+        if not bench or (self.command != "GET" and not self.server.ai_enabled):
+            return self.reply(403, {"error": "Start the private MiMo workstation to open this workspace."})
+        if self.headers.get("Sec-Fetch-Site") == "cross-site":
+            return self.reply(403, {"error": "The private workspace requires its local origin."})
+        store = bench.store
+        try:
+            if self.command == "POST" and path in ("/api/private/turns","/api/private/formula"):
+                if self.headers.get_content_type() != "application/json" or self.headers.get("Transfer-Encoding"):
+                    return self.reply(415, {"error": "Send a JSON research request."})
+                size = int(self.headers.get("Content-Length", "0"))
+                if not 1 <= size <= 20000:
+                    return self.reply(413, {"error": "Research request exceeds the size limit."})
+                self.connection.settimeout(15)
+                self.body_read=True
+                payload = json.loads(self.rfile.read(size))
+                if path.endswith("/formula"):
+                    if not isinstance(payload,dict):
+                        raise ValueError("Invalid formula request.")
+                    if not MODEL_LOCK.acquire(blocking=False):
+                        return self.reply(429,{"error":"Another formula draft is running."})
+                    try:
+                        return self.reply(200,world_workstation.draft(bench.client,payload))
+                    except world_workstation.ProviderError as error:
+                        return self.reply(503,{"error":str(error)})
+                    finally:
+                        MODEL_LOCK.release()
+                return self.reply(202, bench.submit(payload))
+            if self.command != "GET":
+                return self.reply(405, {"error": "Unsupported private action."})
+            if path == "/api/private/catalog":
+                return self.reply(200, store.catalog())
+            if export := re.fullmatch(r"/api/private/export/(private_acs_[bc]\d{5}_\d{3})\.csv",path):
+                mid = export[1]
+                body = store.metric_csv(mid)
+                self.send_response(200)
+                self.send_header("Content-Type","text/csv; charset=utf-8")
+                self.send_header("Content-Disposition",f'attachment; filename="{mid}.csv"')
+                self.send_header("Content-Length",str(len(body)))
+                self.send_header("Cache-Control","no-store")
+                self.end_headers()
+                self.wfile.write(body)
+                return
+            if path == "/api/private/briefs":
+                return self.reply(200, store.briefs())
+            if path == "/api/private/threads":
+                return self.reply(200, store.threads())
+            if path.startswith("/api/private/briefs/"):
+                version = parse_qs(urlsplit(self.path).query).get("version", [None])[0]
+                return self.reply(200, store.briefs(int(path.rsplit("/",1)[1]),int(version) if version is not None else None))
+            if path == "/api/private/history":
+                thread = parse_qs(urlsplit(self.path).query).get("thread", [""])[0]
+                if not valid_id(thread):
+                    raise ValueError("Invalid conversation ID.")
+                return self.reply(200, store.history(thread))
+            item = unquote(path.rsplit("/", 1)[-1])
+            if path.startswith("/api/private/turns/") and valid_id(item):
+                return self.reply(200, store.turn(item))
+            if path.startswith("/api/private/geo/") and re.fullmatch(r"US|state:\d{2}|place:\d{7}",item):
+                return self.reply(200, store.geography(item))
+            if path.startswith("/api/private/metric/") and re.fullmatch(r"private_acs_[bc]\d{5}_\d{3}",item):
+                return self.reply(200, store.metric(item))
+            return self.reply(404, {"error":"Unknown private record."})
+        except Conflict as error:
+            return self.reply(409, {"error":str(error)})
+        except (ValueError,TypeError):
+            return self.reply(400, {"error":"Invalid private research request or record."})
+        except KeyError:
+            return self.reply(404, {"error":"Private record not found."})
+        except OSError:
+            return self.reply(503, {"error":"Could not access the local research workspace."})
 
-def matching_workstation(url, ai_enabled):
+_ANY_CHINA_INSTANCE = object()
+
+
+def matching_workstation(url, ai_enabled, private_id=None, china_instance=_ANY_CHINA_INSTANCE):
     try:
         with urllib.request.urlopen(url + "api/runtime", timeout=2) as r:
             runtime = json.load(r)
-        return runtime.get("workspaceId") == WORKSPACE_ID and runtime.get("aiEnabled") is ai_enabled
+        return (runtime.get("workspaceId") == WORKSPACE_ID and runtime.get("aiEnabled") is ai_enabled
+                and runtime.get("privateWorkspace") == private_id
+                and (china_instance is _ANY_CHINA_INSTANCE or
+                     (runtime.get("workstationApi") == WORKSTATION_API and runtime.get("chinaInstance") == china_instance)))
     except (ValueError, OSError, AttributeError):
         return False
 
@@ -155,24 +287,70 @@ def main():
     p.add_argument("--port", type=int, default=8878)
     p.add_argument("--open", action="store_true", help="Open the local atlas in the default browser.")
     p.add_argument("--model", default="qwen2.5:1.5b", help="Installed local Ollama model tag.")
-    p.add_argument("--no-ai", action="store_true", help="Run the manual workstation with all model providers disabled.")
+    modes = p.add_mutually_exclusive_group()
+    modes.add_argument("--no-ai", action="store_true", help="Run the manual workstation with all model providers disabled.")
+    modes.add_argument("--mimo", action="store_true", help="Enable the private Xiaomi MiMo research workstation.")
+    modes.add_argument("--private-view", action="store_true", help="Browse saved private observations and briefs without a model or key.")
+    p.add_argument("--mimo-key-file", type=Path, help="External file containing a Xiaomi MiMo API key.")
+    p.add_argument("--mimo-model", default=DEFAULT_MODEL)
+    p.add_argument("--private-dir", type=Path, default=DIST.parent/".work"/"private-research")
+    p.add_argument("--jingwei-root", type=Path, help="Installed Jingwei workstation containing data/macro.sqlite3")
     args = p.parse_args()
+    china_root=args.jingwei_root or os.environ.get("JINGWEI_ROOT")
+    china_settings=DIST.parent/".work"/"jingwei-settings.json"
+    if not china_root and china_settings.is_file():
+        china_root=json.loads(china_settings.read_text(encoding="utf-8-sig")).get("root")
+    private_id = None
+    bench = None
+    if args.mimo_key_file and not args.mimo:
+        p.error("--mimo-key-file requires --mimo.")
+    if args.mimo or args.private_view:
+        directory = args.private_dir.resolve()
+        if directory.is_relative_to(DIST.resolve()):
+            p.error("Keep private research outside the static site directory.")
+    if args.private_view:
+        bench = Workbench(directory, DIST/"data", None)
+        private_id = hashlib.sha256(str(directory).encode()).hexdigest()[:24]
+    if args.mimo:
+        key_file = args.mimo_key_file or os.environ.get("CIVIC_ATLAS_MIMO_KEY_FILE")
+        settings = DIST.parent/".work"/"mimo-settings.json"
+        try:
+            if not key_file and settings.is_file():
+                key_file = json.loads(settings.read_text(encoding="utf-8-sig")).get("keyFile")
+            if not key_file:
+                p.error("Set CIVIC_ATLAS_MIMO_KEY_FILE or pass --mimo-key-file with the external file path.")
+            key_file = Path(key_file).expanduser().resolve()
+            if key_file.is_relative_to(DIST.resolve()):
+                p.error("Keep credentials outside the static site directory.")
+            bench = Workbench(directory, DIST/"data", MiMo(key_file,args.mimo_model))
+            private_id = hashlib.sha256(repr((str(directory),str(key_file),args.mimo_model)).encode()).hexdigest()[:24]
+        except (ValueError,OSError) as error:
+            p.error(str(error))
     handler = functools.partial(AtlasHandler, directory=str(DIST))
-    url=f"http://127.0.0.1:{args.port}/"
-    try:
-        service=AtlasServer(("127.0.0.1",args.port),handler)
-    except OSError as err:
-        port_conflict = err.errno in (errno.EADDRINUSE, 10048) or getattr(err, "winerror", None) == 10013
-        if not args.open or not port_conflict:
-            raise
-        if matching_workstation(url, not args.no_ai):
-            webbrowser.open(url)
-            return
+    landing = "#research/data" if args.private_view else "#research" if bench else ""
+    ai_enabled = not (args.no_ai or args.private_view)
+    for port in range(args.port,min(args.port+5,65536)):
+        try:
+            service=AtlasServer(("127.0.0.1",port),handler)
+            break
+        except OSError as err:
+            port_conflict = err.errno in (errno.EADDRINUSE, 10048) or getattr(err, "winerror", None) == 10013
+            if not args.open or not port_conflict:
+                raise
+            url=f"http://127.0.0.1:{port}/"
+            if matching_workstation(url, ai_enabled, private_id, world_workstation.ChinaWorkspace.instance_id(china_root)):
+                webbrowser.open(url + landing)
+                return
+    else:
         service = AtlasServer(("127.0.0.1", 0), handler)
     with service as server:
+        server.china = world_workstation.ChinaWorkspace(china_root,DIST.parent/".work"/"world-china",ai_enabled)
         server.model = args.model
-        server.ai_enabled = not args.no_ai
-        url = f"http://127.0.0.1:{server.server_port}/"
+        server.ai_enabled = ai_enabled
+        server.bench = bench
+        server.provider = "mimo" if bench else "ollama"
+        server.private_id = private_id
+        url = f"http://127.0.0.1:{server.server_port}/" + landing
         if args.open:
             threading.Timer(0.4,webbrowser.open,args=(url,)).start()
         print(f"Civic Atlas: http://127.0.0.1:{server.server_port}/", flush=True)

@@ -16,16 +16,26 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Verify application and acquisition behavior
+        run: |
+          python -m pip install -r requirements.txt
+          python -m unittest discover -s tests -q
       - name: Verify interface and published data
         run: |
           python3 ops/stamp_assets.py --check
           python3 ops/audit_snapshot.py --release-dir dist/data
+          python3 ops/export_world.py --stage-pages .work/public-pages
           node --test tests/*.test.mjs
           node tests/research_locale.mjs
       - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
         with:
-          path: dist
+          path: .work/public-pages
   publish:
     needs: verify
     runs-on: ubuntu-latest

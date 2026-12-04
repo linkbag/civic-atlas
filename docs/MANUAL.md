@@ -4,6 +4,8 @@
 
 Civic Atlas includes an acquired dataset and a Python collector for the underlying public sources. You can browse data immediately. Fetching new releases requires internet access to the source agencies. Neither path needs a model, model account or API key.
 
+Direct ACS imports also work without a model. The private importer can search Census definitions, fetch an exact variable and export its values through the local viewer. [Commands and examples](../COPILOT.md#private-records-without-a-model)
+
 ## Explore the published data
 
 1. Open **Coverage explorer** and select a state or enter a city. Choose a source to see which places have numeric observations.
