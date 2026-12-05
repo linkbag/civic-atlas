@@ -11,7 +11,7 @@ import {activeProject,selectProject,getProject,listProjects} from "./project-sto
 import {selection,providerControls,bindProviders,providerName} from "./provider-picker.js";
 let panel,world,opener,mode="",thread="",transcript=[],runs=[],draft="",busy=false,status="",pending=null,provider=null;
 const narrow=typeof window!=="undefined"?window.matchMedia("(max-width:600px)"):null;
-let restoring=false,restoreVersion=0;
+let restoring=false,restoreVersion=0,deviceRequest=null;
 let creatingProject=false,projectChoices=[],projectGeneration=0,draftTarget=activeProject()?.id||"";
 const projectDrafts=new Map();
 let lastContext={},sendVersion=0,viewVersion=0,activeTurn="",monitorTimer,syncTimer,allowImports=false;
@@ -40,7 +40,7 @@ function buttons(){
  const loading=mode==="private"&&restoring;
  $("history").setAttribute("aria-busy",String(loading));
  $("send").disabled=busy||loading||data.viewLoading||!draft.trim();$("mode").disabled=busy;$("new").disabled=busy||loading;
- if($("stop"))$("stop").hidden=!activeTurn;
+ if($("stop"))$("stop").hidden=!activeTurn&&!deviceRequest;
  if($("access"))$("access").disabled=busy;if($("project"))$("project").disabled=busy;
  $("imports").disabled=busy;for(const node of panel.querySelectorAll(".model-picker select"))node.disabled=busy;
 }
@@ -126,7 +126,7 @@ function render(){
     '<form id="ac-form"><div id="ac-prompts" class="ac-prompts"></div><label class="ac-input-label" id="ac-question-label" for="ac-question">'+t("Your question","你的问题")+'</label><textarea id="ac-question" rows="2" maxlength="2400" required placeholder="'+t("Ask about this view or another region…","询问当前视图或其他地区…")+'"></textarea>'+
     '<label id="ac-permission" class="ac-consent" hidden><input id="ac-imports" type="checkbox">'+'<span id="ac-consent-text"></span>'+'</label>'+
     '<div class="ac-sendbar">'+(mode==="private"?'<label>'+t("Access","权限")+' <select id="ac-access"><option value="research">'+t("Read only","只读")+'</option><option value="update">'+t("Update workspace","更新工作区")+'</option></select></label>':"")+
-    (mode==="private"?'<button id="ac-stop" type="button" hidden>'+t("Stop","停止")+'</button>':"")+
+    ((mode==="private"||mode==="device")?'<button id="ac-stop" type="button" hidden>'+t("Stop","停止")+'</button>':"")+
     '<button class="primary" id="ac-send" type="submit"><span id="ac-send-label">'+t("Send","发送")+'</span> '+icon("arrow",15)+'</button></div><p id="ac-status" role="status"></p></form>'+
     '<div class="ac-footer"><button type="button" id="ac-advanced" hidden>'+t("U.S. series and rankings","美国序列与排名")+'</button>'+(data.privateEnabled?'<a href="#research/brief">'+t("Research library","研究资料库")+'</a>':'<a href="https://github.com/linkbag/civic-atlas/blob/main/COPILOT.md" target="_blank" rel="noreferrer">'+t("Set up private AI","配置私有 AI")+' ↗</a>')+'</div>';
  bindProviders(panel);updateRecipient();projectControls();loadProjects();
@@ -138,7 +138,11 @@ function render(){
  $("jump").onchange=e=>{location.hash=({world:"world",us:"overview",china:"china",regions:"regions",studio:"lab",projects:"projects"})[e.target.value]};
  if($("access"))$("access").onchange=updateScope;
  if(mode==="private")draftTarget=activeProject()?.id||"";
- if($("stop"))$("stop").onclick=async()=>{const id=activeTurn;if(!id)return;try{await api("turns/"+id+"/cancel",{});if(activeTurn===id){clearTimeout(monitorTimer);monitor(id)}}catch(e){setStatus(e.message)}};
+ if($("stop"))$("stop").onclick=async()=>{
+   if(deviceRequest){deviceRequest.abort();return}
+   const id=activeTurn;if(!id)return;
+   try{await api("turns/"+id+"/cancel",{});if(activeTurn===id){clearTimeout(monitorTimer);monitor(id)}}catch(e){setStatus(e.message)}
+ };
  $("close").onclick=close;$("question").oninput=e=>{draft=e.target.value;buttons()};
  $("question").onkeydown=e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();$("form").requestSubmit()}};
  $("mode").onchange=e=>{mode=e.target.value;status="";render();if(mode==="private")restore().catch(e=>setStatus(e.message))};
@@ -231,11 +235,20 @@ async function send(options={}){
      else{
        const inputs=r.expression?formulaInputs(r.expression).map(id=>world.variableMap.get(id)).filter(Boolean):
          r.name==="indicators"?r.matches.map(v=>world.variableMap.get(v.id)).filter(Boolean):searchMeasures(world.variables,question,"",8);
-       if(inputs.length){try{
-         const ids=await m.selectAtlasInputs(provider,question,inputs.slice(0,12),setStatus,AbortSignal.timeout(180000));
-         if(r.name==="indicators")r={...r,matches:ids.map(id=>world.variableMap.get(id))};
-         r.message=t("Model-selected inputs","模型选择的输入")+" · "+ids.join(", ");
-       }catch{r.message=t("The model could not select an input. The local evidence lookup is available.","模型未能选出输入，以下为本地检索结果。")}}
+       if(inputs.length){
+         const controller=new AbortController();
+         deviceRequest=controller;buttons();
+         const timeout=setTimeout(()=>controller.abort(new DOMException("Timed out","TimeoutError")),180000);
+         try{
+           const ids=await m.selectAtlasInputs(provider,question,inputs.slice(0,12),setStatus,controller.signal);
+           if(r.name==="indicators")r={...r,matches:ids.map(id=>world.variableMap.get(id))};
+           r.message=t("Model-selected inputs","模型选择的输入")+" · "+ids.join(", ");
+         }catch{
+           r.message=controller.signal.reason?.name==="AbortError"
+             ?t("Model stopped. Showing the published evidence.","已停止模型，以下为公开数据检索结果。")
+             :t("The model could not select an input. The local evidence lookup is available.","模型未能选出输入，以下为本地检索结果。");
+         }finally{clearTimeout(timeout);deviceRequest=null;buttons()}
+       }
      }
    }
    transcript.push({question,scope:shortScope(s),result:r});if(transcript.length>30)transcript.shift();

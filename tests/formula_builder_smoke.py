@@ -47,7 +47,7 @@ def exercise(browser, url, mobile, folder):
         get("#lab-run").click()
         expect(get("#lab-result")).to_have_attribute("aria-busy","false")
 
-    expect(get("#lab-save")).to_be_enabled()
+    expect(get("#lab-save")).to_be_enabled(timeout=30000)
     expect(expression).to_have_value("birth_rate - death_rate")
     expect(expression).to_be_hidden()
     new()

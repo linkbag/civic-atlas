@@ -2,7 +2,7 @@
 import argparse
 import re
 import uuid
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlsplit
 from playwright.sync_api import expect, sync_playwright
 
 
@@ -119,6 +119,36 @@ def test_manual(browser, url, mobile=False):
     context.close()
 
 
+def test_device_stop(browser,url):
+    """Interrupt a delayed model call and keep the deterministic calculation."""
+    with browser.new_context() as context:
+        page=context.new_page()
+        pending=[]
+        page.route("**/api/runtime",lambda route:route.fulfill(json={"aiEnabled":True}))
+        page.route("**/api/copilot/status",lambda route:route.fulfill(json={"available":True,"provider":"ollama","model":"fixture"}))
+        page.route("**/api/copilot/select",lambda route:pending.append(route))
+        page.goto(url+"/?lang=en#lab")
+        ui=page.locator
+        ui("#lab-ask").click()
+        ui("#ac-mode").select_option("device")
+        ui("#ac-question").fill("Calculate the current formula for the selected regions.")
+        with page.expect_request("**/api/copilot/select"):
+            ui("#ac-send").click()
+        ui("#ac-stop").click()
+        history=ui("#ac-history")
+        expect(history).to_contain_text("Model stopped. Showing the published evidence.")
+        expect(history).to_contain_text("Guangdong")
+        expect(history.locator("a[href^='https://']").first).to_be_visible()
+        expect(ui("#ac-stop")).to_be_hidden()
+        expect(ui("#ac-new")).to_be_enabled()
+        ui("#ac-mode").select_option("manual")
+        ui("#ac-question").fill("Population in California in 2022")
+        ui("#ac-send").click()
+        expect(history).to_contain_text("39,029,342")
+        assert len(pending)==1
+    print("Stopped a delayed device request, retained its source evidence and sent a new question.")
+
+
 def test_delivery(browser,url):
     """Verify retry identity and explicit browser-import consent with a lost connection."""
     context=browser.new_context()
@@ -223,4 +253,6 @@ if __name__=="__main__":
             test_live(browser,args.url.rstrip("/"))
         else:
             for mobile in (False,True):test_manual(browser,args.url.rstrip("/"),mobile)
+            if urlsplit(args.url).hostname in ("127.0.0.1","localhost","::1"):
+                test_device_stop(browser,args.url.rstrip("/"))
         browser.close()

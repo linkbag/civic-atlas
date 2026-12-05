@@ -246,7 +246,7 @@ export async function answer(question,context){
 }
 
 export async function detectModel(){
-  if(["127.0.0.1","localhost"].includes(location.hostname)){
+  if(["127.0.0.1","localhost","[::1]"].includes(location.hostname)){
     try{
       const r=await fetch("/api/copilot/status",{cache:"no-store",signal:AbortSignal.timeout(2500)});
       if(!r.ok||!r.headers.get("Content-Type")?.includes("json"))throw Error("status unavailable");
@@ -279,6 +279,7 @@ function modelPrompt(a){
     JSON.stringify(a.candidates.map(id=>({id,name:(a.fields?.get(id)||choice(id)).name,definition:(a.fields?.get(id)||choice(id)).description?.slice(0,145)})));
 }
 async function runModel(a,status,signal,provider=model){
+  signal.throwIfAborted();
   const ids=a.candidates;
   let raw;
   if(provider.kind==="ollama"){
