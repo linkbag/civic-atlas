@@ -10,7 +10,7 @@ Open **Formula studio** to apply an expression to up to eight regions. Choose **
 
 ## Use without AI
 
-[Formula guide with examples](docs/FORMULA-STUDIO.md) · [End-to-end audit and known coverage limits](docs/UNIFIED-ACCEPTANCE.md)
+[Formula guide with examples](docs/FORMULA-STUDIO.md) · [Data acceptance and coverage limits](docs/UNIFIED-ACCEPTANCE.md) · [Interaction and live copilot audit](docs/INTERACTION-AUDIT.md)
 
 The public application works in English and Simplified Chinese. Select the language in the top bar or share a link with the matching `?lang=en` or `?lang=zh-CN` query. The charts, ranking, common-year comparisons, fiscal and housing briefs, source verification and CSV downloads run from the published observations. A model account and API key are optional.
 

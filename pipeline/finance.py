@@ -228,6 +228,28 @@ def parse_finance(raw, year):
     return output
 
 
+def finance_archive_url(archive, year):
+    folder = CENSUS + f"{year}/"
+    try:
+        listing = archive.get(folder).decode("utf-8", errors="replace")
+    except urllib.error.HTTPError as exc:
+        if exc.code not in (403, 404, 429, 500, 502, 503, 504):
+            raise
+        listing = ""
+    pattern = fr"{year}_individual_unit_files?\.zip"
+    names = set(re.findall(r'href="([^"]+)"', listing, re.I))
+    files = [name for name in names if re.fullmatch(pattern, name, re.I)]
+    if len(files) == 1:
+        return folder + files[0]
+    if not files and (not listing or re.search(r"<title>\s*Request Rejected\s*</title>", listing, re.I)):
+        # Direct Census filenames already reviewed in the published releases.
+        if 2017 <= year <= 2022:
+            return folder + f"{year}_Individual_Unit_File.zip"
+        if year in (2023, 2024):
+            return folder + f"{year}_Individual_Unit_Files.zip"
+    raise ValueError(f"Review FY{year} Census archive naming")
+
+
 def fiscal_years(archive, series, provenance):
     index = archive.get(CENSUS).decode("utf-8", errors="replace")
     years = sorted({int(x) for x in re.findall(r'href="(20\d\d)/"', index) if int(x) >= 2017})
@@ -235,13 +257,7 @@ def fiscal_years(archive, series, provenance):
         raise ValueError("Census release index lost a known vintage")
 
     def fetch_year(year):
-        folder = CENSUS + f"{year}/"
-        listing = archive.get(folder).decode("utf-8", errors="replace")
-        names = re.findall(r'href="([^"]+)"', listing, re.I)
-        files = [x for x in names if re.fullmatch(fr"{year}_individual_unit_files?\.zip", x, re.I)]
-        if len(files) != 1:
-            raise ValueError(f"Review FY{year} Census archive naming")
-        url = folder + files[0]
+        url = finance_archive_url(archive, year)
         return year, url, parse_finance(archive.get(url), year)
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:

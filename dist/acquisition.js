@@ -56,8 +56,18 @@ export async function mountAcquisition() {
       if (typeof value.running !== "boolean") throw Error("Invalid acquisition status");
       hasWorkstation = true;
       starting = false;
+      const last = value.last;
+      let updated = false;
+      // A successful job receipt can predate the installed release.
+      if (!value.running && last?.status === "ok" && last.release !== data.release.release) {
+        try {
+          const pointer = await fetch("data/current.json", {cache:"no-store",signal:AbortSignal.timeout(5000)});
+          const current = pointer.ok && (await pointer.json()).release;
+          updated = Boolean(current && current !== data.release.release);
+        } catch { /* A source refresh is still available while offline. */ }
+      }
+      if (!container.isConnected) return;
       render = () => {
-        const last = value.last, updated = last?.status === "ok" && last.release !== data.release.release;
         let status = t("Ready to check the official sources.", "可以开始检查官方数据来源。");
         if (value.running) {
           status = t("Checking official sources and validating the next snapshot. You can continue exploring.", "正在检查官方来源并校验数据快照。您可以继续浏览。");

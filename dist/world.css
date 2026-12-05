@@ -5,3 +5,17 @@
 @media(max-width:600px){#world-mode{font-size:11px;padding:6px 19px 6px 6px;max-width:101px}.header-actions #atlasLanguage{font-size:11px;max-width:68px;padding-left:5px;padding-right:15px}.world-stats strong{font-size:26px}.world h1{font-size:33px}.lab-grid{gap:10px}.lab-range{flex-wrap:nowrap}.world-filters>label{width:100%}.world-scroll table{font-size:12px}.world .world-panel{padding:13px}.crumb #crumb{max-width:17vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.world-actions{gap:7px}}
 
 #sidebar .nav-group[hidden]{display:none}.country-cards{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}.country-card{display:block;background:#173f38;color:#fff;border-radius:12px;padding:21px 25px}.country-card:nth-child(2){background:#7d4937}.country-card:hover{color:#fff;filter:brightness(1.09)}.country-card span{font-size:12px;opacity:.85}.country-card strong{display:block;font:500 34px var(--serif);margin:10px 0 16px}.country-card div{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #ffffff40;padding-top:9px}.country-card b{font-size:20px}.home-readings{display:flex;gap:40px;margin:12px 0}.home-readings>div{display:grid;gap:4px}.home-readings b{font-size:20px}.home-readings a{font-size:12px}@media(max-width:540px){.country-cards{gap:8px}.country-card{padding:12px}.country-card strong{font-size:24px}.country-card div{font-size:11px}}
+.copilot-short{display:none}
+@media(max-width:440px){
+ #work>header{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px;padding-inline:8px}
+ #work>header .crumb{min-width:44px}
+ .crumb #crumb{display:none}
+ #mobileMenu{width:44px;height:44px}
+ .header-actions{min-width:0;justify-content:flex-end}
+ #copilot .copilot-full{display:none}
+ #copilot .copilot-short{display:inline}
+}
+@media(max-width:350px){
+ #copilot .copilot-short{display:none}
+ #copilot{width:40px;min-height:40px;justify-content:center}
+}

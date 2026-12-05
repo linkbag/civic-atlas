@@ -40,6 +40,7 @@ jobs:
           atlas_pid=$!
           trap 'kill "$atlas_pid" || true' EXIT
           curl --retry 10 --retry-connrefused --retry-delay 1 --fail http://127.0.0.1:8878/api/runtime
+          python tests/navigation_audit.py --url http://127.0.0.1:8878
           python tests/workspace_smoke.py --chromium --url http://127.0.0.1:8878
           python tests/formula_builder_smoke.py --url http://127.0.0.1:8878
           python tests/formula_studio_smoke.py --chromium --url http://127.0.0.1:8878

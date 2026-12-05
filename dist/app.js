@@ -7,7 +7,7 @@ import {configureProviders} from "./provider-picker.js";
 import {loadWorldCatalog} from "./world-catalog.js";
 const workstation=["127.0.0.1","localhost","[::1]"].includes(location.hostname);
 let aiEnabled=!workstation;
-let chinaDate=null;
+let chinaDate=null,focusChinaDirectory=false;
 async function syncRuntime(){
  if(workstation){
   try{const response=await fetch("/api/runtime",{cache:"no-store",signal:AbortSignal.timeout(3000)});
@@ -44,12 +44,13 @@ const nav=[
  ["Research",[["coverage","list","Coverage explorer"],["briefs","book","Research briefs"],["indicators","bars","Indicator directory"],["sources","database","Sources & coverage"]]]
 ];
 function shell(){
- $("#shell").innerHTML='<aside id="sidebar"><a class="brand" href="#world"><img src="assets/brand.svg" width="40" height="40" alt=""><span>Civic Atlas<small>REGIONAL DATA OBSERVATORY</small></span></a><button class="mobile-close" aria-label="Close navigation">'+icon("close")+'</button><nav>'+nav.map(([section,items])=>'<div class="nav-group"><div class="nav-label">'+section+'</div>'+items.map(([url,ic,t])=>'<a data-nav="'+url+'" href="#'+url+'">'+icon(ic,18)+' '+t+'</a>').join("")+'</div>').join("")+'</nav><div class="sidebar-bottom"><div class="side-divider"></div><button class="side-help" id="sideCopilot">'+icon("spark",19)+' Atlas Copilot</button><a class="snapshot-status" href="#sources"><span class="status-dot"></span><span>Data snapshot<small id="sideDate">Loading release…</small></span></a></div></aside><div class="scrim" id="scrim"></div><div id="work"><header><div class="crumb"><button id="mobileMenu" aria-label="Open navigation">'+icon("menu")+'</button>'+icon("layers",16)+' <span>Workspace</span>'+icon("right",12)+' <b id="crumb">Overview</b></div><div class="header-actions"><select id="world-mode" aria-label="Country or comparison workspace"><option value="world">World overview</option><option value="us">United States</option><option value="china">China</option><option value="regions">Compare regions</option><option value="lab">Formula studio</option><option value="projects">Research projects</option></select><select translate="no" id="atlasLanguage" aria-label="Language / 界面语言"><option value="en" lang="en">English</option><option value="zh-CN" lang="zh-CN">简体中文</option></select><button class="search-btn" id="search" aria-label="Search atlas">'+icon("search",16)+'<span>Search atlas</span><kbd>Ctrl K</kbd></button><button class="copilot-btn" id="copilot">'+icon("spark",16)+' <span>Atlas Copilot</span></button></div></header><main id="main" tabindex="-1"><div class="loading">Loading the data snapshot…</div></main><footer class="app-foot">Civic Atlas <span>Regional Data Observatory</span> · <a class="source-link" href="https://github.com/linkbag/civic-atlas">GitHub</a></footer></div>';
+ $("#shell").innerHTML='<aside id="sidebar"><a class="brand" href="#world"><img src="assets/brand.svg" width="40" height="40" alt=""><span>Civic Atlas<small>REGIONAL DATA OBSERVATORY</small></span></a><button class="mobile-close" aria-label="Close navigation">'+icon("close")+'</button><nav>'+nav.map(([section,items])=>'<div class="nav-group"><div class="nav-label">'+section+'</div>'+items.map(([url,ic,t])=>'<a data-nav="'+url+'" href="#'+url+'">'+icon(ic,18)+' '+t+'</a>').join("")+'</div>').join("")+'</nav><div class="sidebar-bottom"><div class="side-divider"></div><button class="side-help" id="sideCopilot">'+icon("spark",19)+' Atlas Copilot</button><a class="snapshot-status" href="#sources"><span class="status-dot"></span><span>Data snapshot<small id="sideDate">Loading release…</small></span></a></div></aside><div class="scrim" id="scrim"></div><div id="work"><header><div class="crumb"><button id="mobileMenu" aria-label="Open navigation">'+icon("menu")+'</button>'+icon("layers",16)+' <span>Workspace</span>'+icon("right",12)+' <b id="crumb">Overview</b></div><div class="header-actions"><select id="world-mode" aria-label="Country or comparison workspace"><option value="world">World overview</option><option value="us">United States</option><option value="china">China</option><option value="regions">Compare regions</option><option value="lab">Formula studio</option><option value="projects">Research projects</option></select><select translate="no" id="atlasLanguage" aria-label="Language / 界面语言"><option value="en" lang="en">English</option><option value="zh-CN" lang="zh-CN">简体中文</option></select><button class="search-btn" id="search" aria-label="Search atlas">'+icon("search",16)+'<span>Search atlas</span><kbd>Ctrl K</kbd></button><button class="copilot-btn" id="copilot">'+icon("spark",16)+' <span class="copilot-full">Atlas Copilot</span><span class="copilot-short" translate="no">'+(isChinese()?"助手":"Copilot")+'</span></button></div></header><main id="main" tabindex="-1"><div class="loading">Loading the data snapshot…</div></main><footer class="app-foot">Civic Atlas <span>Regional Data Observatory</span> · <a class="source-link" href="https://github.com/linkbag/civic-atlas">GitHub</a></footer></div>';
  $("#world-mode").onchange=e=>location.hash=({world:"world",us:"overview",china:"china",regions:"regions",lab:"lab",projects:"projects"})[e.target.value];
  const chooser=$("#atlasLanguage");
  chooser.value=language();
  chooser.onchange=()=>{
    selectLanguage(chooser.value);
+   $(".copilot-short").textContent=isChinese()?"助手":"Copilot";
    localizeScreen();setReleaseDate();
    $("#main").firstElementChild?.dispatchEvent(new Event("atlas-language"));
    document.dispatchEvent(new Event("atlas-language"));
@@ -61,7 +62,13 @@ function shell(){
  const toggle=on=>{document.body.classList.toggle("menu-open",on);syncMenu();if(on)$(".mobile-close").focus();else if(mobile.matches)$("#mobileMenu").focus()};
  mobile.addEventListener("change",syncMenu);document.addEventListener("atlas-route",syncMenu);syncMenu();
  $("#mobileMenu").onclick=()=>toggle(true);$(".mobile-close").onclick=()=>toggle(false);$("#scrim").onclick=()=>toggle(false);
- $("#search").onclick=()=>{if($("#world-mode").value==="china"){location.hash="china-regions";setTimeout(()=>document.querySelector("#cn-find")?.focus(),100)}else if($("#world-mode").value==="regions"){document.querySelector("#rc-find")?.focus()}else if($("#world-mode").value==="lab"){document.querySelector("#main .studio")?.openFormulaInputs?.()}else openSearch()};for(const id of ["#copilot","#sideCopilot"]){const button=$(id);button.setAttribute("aria-controls","atlas-assistant");button.setAttribute("aria-expanded","false");button.setAttribute("aria-label",isChinese()?"图集助手":"Atlas Copilot");button.onclick=()=>{if(document.body.classList.contains("menu-open"))toggle(false);showCopilot(button)}}
+ $("#sidebar").addEventListener("click",e=>{
+   if(mobile.matches&&document.body.classList.contains("menu-open")&&e.target.closest('a[href^="#"]'))toggle(false);
+ });
+ $("#search").onclick=()=>{if($("#world-mode").value==="china"){
+   if(location.hash==="#china-regions"&&!data.viewLoading&&$("#cn-find"))$("#cn-find").focus();
+   else{focusChinaDirectory=true;location.hash="china-regions"}
+ }else if($("#world-mode").value==="regions"){document.querySelector("#rc-find")?.focus()}else if($("#world-mode").value==="lab"){document.querySelector("#main .studio")?.openFormulaInputs?.()}else openSearch()};for(const id of ["#copilot","#sideCopilot"]){const button=$(id);button.setAttribute("aria-controls","atlas-assistant");button.setAttribute("aria-expanded","false");button.setAttribute("aria-label",isChinese()?"图集助手":"Atlas Copilot");button.onclick=()=>{if(document.body.classList.contains("menu-open"))toggle(false);showCopilot(button)}}
  document.addEventListener("atlas-open-assistant",e=>showCopilot(e.detail?.trigger,e.detail));
  document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();$("#search").click()}if(e.key==="Escape"&&document.body.classList.contains("menu-open"))toggle(false)});
  const dlg=$("#dialog");dlg.addEventListener("click",e=>{if(e.target===dlg){const b=dlg.getBoundingClientRect();if(e.clientX<b.left||e.clientY<b.top||e.clientX>b.right||e.clientY>b.bottom)dlg.close()}});
@@ -123,6 +130,7 @@ async function route(){
    const update=()=>{notice.textContent=isChinese()?"私有美国指标目录暂时无法刷新，当前显示已加载的数据。":"The private U.S. indicator catalog could not refresh. Showing the available data."};
    update();el.addEventListener("atlas-language",update);$("#main").append(notice);
  }
+ if(focusChinaDirectory){if(page==="china-regions")$("#cn-find")?.focus();focusChinaDirectory=false}
  data.viewLoading=false;document.dispatchEvent(new Event("atlas-view"));
  if(china||lab||regional||page==="world")loadWorldCatalog().then(world=>{if(n===serial){chinaDate=world.china.generatedAt;setReleaseDate()}}).catch(()=>{});
  }catch(e){if(n!==serial)return;data.viewLoading=false;document.dispatchEvent(new Event("atlas-view"));$("#main").innerHTML='<div class="panel detail"><h2>Unable to display this view</h2><p>'+esc(e.message)+'</p><button id="routeRetry" class="secondary">Retry view</button> <a href="#overview">Return to overview</a></div>';$('#routeRetry').onclick=route}

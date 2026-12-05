@@ -10,7 +10,7 @@
 
 ## 直接查看和分析
 
-[公式说明与用例](docs/FORMULA-STUDIO.md) · [中美统一版验收记录](docs/UNIFIED-ACCEPTANCE.md)
+[公式说明与用例](docs/FORMULA-STUDIO.md) · [中美统一版验收记录](docs/UNIFIED-ACCEPTANCE.md) · [交互、采集与 Copilot 实测记录（英文）](docs/INTERACTION-AUDIT.md)
 
 进入网站后，可在顶部随时切换 **English / 简体中文**。支持中英文地区名、部分常用别名和 FIPS 代码。可按州和来源查看覆盖情况，按共同年份比较地区，查看住房许可、地方财政、经济产出等研究简报，并导出 CSV。译名用于检索和显示，原始机构名称、数据定义、地理代码和来源链接可供核对。CSV 的列名与代码在两种界面语言下相同。
 

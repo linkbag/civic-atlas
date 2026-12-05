@@ -2,11 +2,31 @@
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
-from pipeline import release
+from unittest.mock import Mock, patch
+from pipeline import finance, release
 
 
 class IntegrityTests(unittest.TestCase):
+    def test_finance_index_fallback_uses_reviewed_bulk_url(self):
+        archive = Mock()
+        archive.get.return_value = b"<html><title>Request Rejected</title></html>"
+        self.assertEqual(finance.finance_archive_url(archive, 2021),
+                         finance.CENSUS + "2021/2021_Individual_Unit_File.zip")
+        self.assertEqual(finance.finance_archive_url(archive, 2024),
+                         finance.CENSUS + "2024/2024_Individual_Unit_Files.zip")
+        with self.assertRaisesRegex(ValueError, "FY2026"):
+            finance.finance_archive_url(archive, 2026)
+
+    def test_finance_filenames_are_discovered_and_ambiguous_layouts_need_review(self):
+        archive = Mock()
+        archive.get.return_value = b'<a href="2026_Individual_Unit_Files.zip">Data</a>'
+        self.assertEqual(finance.finance_archive_url(archive, 2026),
+                         finance.CENSUS + "2026/2026_Individual_Unit_Files.zip")
+        archive.get.return_value = b'<a href="2021_individual_unit_file.zip"></a><a href="2021_individual_unit_files.zip"></a>'
+        with self.assertRaisesRegex(ValueError, "FY2021"):
+            finance.finance_archive_url(archive, 2021)
+
+
     def test_noop_repairs_shard_but_refuses_unverifiable_history(self):
         with tempfile.TemporaryDirectory() as tmp:
             base=Path(tmp)

@@ -11,6 +11,7 @@ import {activeProject,selectProject,getProject,listProjects} from "./project-sto
 import {selection,providerControls,bindProviders,providerName} from "./provider-picker.js";
 let panel,world,opener,mode="",thread="",transcript=[],runs=[],draft="",busy=false,status="",pending=null,provider=null;
 const narrow=typeof window!=="undefined"?window.matchMedia("(max-width:600px)"):null;
+let restoring=false,restoreVersion=0;
 let creatingProject=false,projectChoices=[],projectGeneration=0,draftTarget=activeProject()?.id||"";
 const projectDrafts=new Map();
 let lastContext={},sendVersion=0,viewVersion=0,activeTurn="",monitorTimer,syncTimer,allowImports=false;
@@ -36,7 +37,9 @@ function close(){
 }
 function setStatus(msg){status=msg;if(panel)$("status").textContent=msg}
 function buttons(){
- $("send").disabled=busy||data.viewLoading||!draft.trim();$("mode").disabled=busy;$("new").disabled=busy;
+ const loading=mode==="private"&&restoring;
+ $("history").setAttribute("aria-busy",String(loading));
+ $("send").disabled=busy||loading||data.viewLoading||!draft.trim();$("mode").disabled=busy;$("new").disabled=busy||loading;
  if($("stop"))$("stop").hidden=!activeTurn;
  if($("access"))$("access").disabled=busy;if($("project"))$("project").disabled=busy;
  $("imports").disabled=busy;for(const node of panel.querySelectorAll(".model-picker select"))node.disabled=busy;
@@ -194,12 +197,17 @@ async function monitor(id){
 }
 async function restore(){
  const id=thread||getThread()||crypto.randomUUID();thread=id;keepThread(id);
- const items=await api("history?thread="+id);
- if(thread!==id||mode!=="private"||pending||activeTurn)return;
- runs=items;renderHistory();const active=runs.find(r=>r.status==="running");if(active){busy=true;buttons();activeTurn=active.id;buttons();monitor(active.id)}
+ const revision=++restoreVersion;restoring=true;buttons();
+ try{
+   const items=await api("history?thread="+id);
+   if(revision!==restoreVersion||thread!==id||mode!=="private"||pending||activeTurn)return;
+   runs=items;renderHistory();
+   const active=runs.find(r=>r.status==="running");
+   if(active){busy=true;activeTurn=active.id;monitor(active.id)}
+ }finally{if(revision===restoreVersion){restoring=false;buttons()}}
 }
 async function send(options={}){
- const question=draft.trim();if(busy||data.viewLoading||!question)return;
+ const question=draft.trim();if(busy||(mode==="private"&&restoring)||data.viewLoading||!question)return;
  const s=scope(),access=$("access")?.value||"research",previousDraft=draft,serial=++sendVersion;
  busy=true;buttons();setStatus(t("Checking the selection…","正在核对所选内容…"));
  try{

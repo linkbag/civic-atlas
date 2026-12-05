@@ -86,7 +86,7 @@ export async function projectPage(id){
       (!readOnly?'<form class="panel proj-new"><label for="pj-new">'+t("New project","新建项目")+'</label><div><input id="pj-new" maxlength="160" required placeholder="'+t("Project title","项目标题")+'"><button class="primary">'+t("Create project","创建项目")+'</button></div></form>':"")+
       (!readOnly?'<div class="proj-actions">'+(data.globalAI?'<button class="secondary" id="pj-ai-new">'+t("Create with Copilot","用助手创建项目")+'</button>':"")+'<label class="proj-file">'+t("Import project recipe","导入项目配方")+'<input type="file" id="pj-import" accept=".json,application/json"></label></div><div id="pj-import-preview"></div>':"")+
       (offeredCalculation()?'<p>'+t("Open or create a project to attach the selected calculation.","打开或创建项目以添加所选计算。")+'</p>':"")+
-      '<div class="proj-list">'+items.map(d=>'<a class="panel" href="#projects/'+esc(d.id)+'"><h2>'+esc(d.title)+'</h2><small>'+rev(d.version)+' · '+d.indicators+' '+t("indicators","项指标")+(selection?.id===d.id?' · '+t("Selected for Copilot","助手当前项目"):'')+'</small></a>').join("")+
+      '<div class="proj-list">'+items.map(d=>'<a class="panel" href="#projects/'+esc(d.id)+'"><h2>'+esc(d.title)+'</h2><small>'+rev(d.version)+' · '+d.indicators+' '+t(d.indicators===1?"indicator":"indicators","项指标")+(selection?.id===d.id?' · '+t("Selected for Copilot","助手当前项目"):'')+'</small></a>').join("")+
       (!items.length?'<p>'+t("Your saved projects will appear here.","已保存的项目会显示在这里。")+'</p>':"")+'</div>';
       if($("#pj-ai-new"))$("#pj-ai-new").onclick=e=>{selectProject(null);document.dispatchEvent(new CustomEvent("atlas-open-assistant",{detail:{trigger:e.currentTarget,newProject:true,access:"update"}}))};
       const file=$("#pj-import");if(file)file.onchange=()=>perform(async()=>{

@@ -92,11 +92,10 @@ def exercise(browser,live):
         expect(page.locator("#ac-prompts")).to_contain_text("Add a city comparison")
         expect(page.locator("#ac-send-label")).to_have_text("Update project")
         def send(question,expected):
-            count=page.locator("#ac-history .pr-turn").count()
             page.locator("#ac-question").fill(question);page.locator("#ac-send").click()
-            turn=page.locator("#ac-history .pr-turn").nth(count)
+            turn=page.locator("#ac-history .pr-turn").filter(has=page.get_by_role("heading",name=question,exact=True)).last
             try:
-                expect(turn).to_contain_text("Completed",timeout=180000 if live else 25000)
+                expect(turn.locator(".pr-meta").first).to_contain_text("Completed",timeout=180000 if live else 25000)
                 expect(turn).to_contain_text(expected,timeout=12000)
                 expect(page.locator("#ac-new")).to_be_enabled(timeout=20000)
             except AssertionError:
@@ -114,7 +113,19 @@ def exercise(browser,live):
         print("Numeric results",[(r["place"],r["value"]) for r in rows.values()],flush=True)
         page.locator("#ac-close").click();page.reload()
         expect(page.locator(".proj-card")).to_contain_text("Seattle")
-        page.locator("#world-mode").select_option("china");page.locator("#copilot").click()
+        page.locator("#world-mode").select_option("china")
+        pending=[]
+        page.route("**/api/private/history?*", lambda route: pending.append(route))
+        with page.expect_request(lambda req: "/api/private/history?" in req.url):
+            page.locator("#copilot").click()
+        expect(page.locator("#ac-history")).to_have_attribute("aria-busy","true")
+        page.locator("#ac-question").fill("Read my saved project")
+        expect(page.locator("#ac-send")).to_be_disabled()
+        assert len(pending)==1
+        pending[0].continue_()
+        page.unroute("**/api/private/history?*")
+        expect(page.locator("#ac-history")).to_have_attribute("aria-busy","false")
+        expect(page.locator("#ac-history")).to_contain_text("Project saved at revision")
         expect(page.locator("#ac-project")).to_have_value(pid)
         page.locator("#ac-access").select_option("research")
         prior=repo.get(pid)

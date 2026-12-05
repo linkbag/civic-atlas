@@ -24,10 +24,12 @@ function stats(i){
  const s=i.summary;
  return '<div class="world-stats">'+[[s.targetRegions,t("target regions","目标地区")],[s.metrics,t("indicator names","指标名称")],[s.numeric,t("published values","有值观测")],[s.gaps,t("source gaps","来源缺值")]].map(([v,n])=>'<div><strong>'+number(v)+'</strong><span>'+n+'</span></div>').join("")+'</div>';
 }
-function regionList(el,i){
+function regionList(el,i,state){
  el.innerHTML=title("JINGWEI  /  经纬观测","China regions","中国地区") + stats(i)+'<div class="world-filters"><label>'+t("Find a region","查找地区")+'<input id="cn-find" type="search" placeholder="'+t("Name in English or Chinese","输入中文或英文名称")+'"></label><label>'+t("Region group","地区分类")+'<select id="cn-level">'+option("",t("All published regions","全部已发布地区"))+option("target",t("Target regions","目标地区"))+Object.entries(types).map(([k,v])=>option(k,k==="city"?t("Target cities and municipalities","目标城市及直辖市"):t(...v))).join("")+'</select></label></div><div class="world-regions"></div>';
- const draw=()=>{const q=el.querySelector("input").value.toLowerCase().trim(),lv=el.querySelector("select").value;
- const rows=matchChinaRegions(i.regions,q,lv);
+ const input=el.querySelector("#cn-find"),level=el.querySelector("#cn-level");
+ input.value=state.query;level.value=state.level;
+ const draw=()=>{state.query=input.value;state.level=level.value;
+ const rows=matchChinaRegions(i.regions,state.query,state.level);
  el.querySelector(".world-regions").innerHTML=rows.map(r=>'<a class="world-region" href="'+keyLink(r.id)+'"><b>'+esc(label(r))+'</b><small>'+esc(regionType(r))+' · '+number(r.numeric)+' '+t("values","个数值")+'</small></a>').join("")||'<p>'+t("No regions match.","无匹配地区。")+'</p>';};
  el.querySelector("input").oninput=el.querySelector("select").onchange=draw;draw();
 }
@@ -72,7 +74,7 @@ function observationTable(rows,sources,notes){
  }).join("")+'</tbody></table></div>';
 }
 
-async function regionView(el,world,regionId,metricId,remember){
+async function regionView(el,world,regionId,metricId,remember,state){
  const i=world.china,r=i.regions.find(g=>g.id===regionId);
  if(!r)throw Error(t("Unknown China geography.","未知中国地区。"));
  const raw=await loadChinaSourceRows(world,regionId),ids=Object.keys(raw);
@@ -123,9 +125,10 @@ async function regionView(el,world,regionId,metricId,remember){
    show(id).catch(e=>panel.textContent=e.message);
  }
  el.querySelector("#cn-region").onchange=e=>location.hash=keyLink(e.target.value);
- el.querySelector("#cn-query").oninput=e=>{fill(e.target.value);choose(selector.value)};
+ const search=el.querySelector("#cn-query");search.value=state.query;
+ search.oninput=()=>{state.query=search.value;fill(state.query);choose(selector.value)};
  selector.onchange=()=>choose(selector.value);
- fill("");await show(selected);
+ fill(state.query);await show(state.query?selector.value:selected);
 }
 const publicConsole="https://linkbag.github.io/jingwei-macro/";
 let connectedConsole=null;
@@ -154,7 +157,7 @@ async function connectConsole(button,status){
    }
  }catch(error){status.textContent=error.message;button.disabled=false}
 }
-function sources(el,i){
+function sources(el,i,state){
  const local=data.chinaWorkstation===true;
  const distribution=i.distribution==="public"?t("Reviewed public release","经审核的公开版本"):t("Local ledger snapshot","本机台账快照");
  el.innerHTML=title("JINGWEI  /  经纬观测","Sources & collection","数据来源与采集")+
@@ -167,16 +170,16 @@ function sources(el,i){
    '</a> '+sourceLink("https://github.com/linkbag/civic-atlas/blob/main/docs/WORLD-DATA.md",t("Set up manual collection","配置手动采集"))+'</div><p id="cn-state" role="status"></p></section><h2>'+t("Source directory","来源目录")+' <small>'+number(i.summary.sources)+'</small></h2>'+
    '<input aria-label="'+t("Filter sources","筛选来源")+'" placeholder="'+t("Search title or publisher","检索标题或发布机构")+
    '"><div class="cn-source-list"></div><button class="secondary" id="cn-more">'+t("Show more","显示更多")+'</button>';
- let limit=30;
+ const input=el.querySelector("input");input.value=state.query;
  function draw(){
-   const q=el.querySelector("input").value.trim().toLowerCase();
+   const q=state.query.trim().toLowerCase();
    const matches=Object.values(i.sources).filter(s=>[s.publisher,s.title,s.credit,s.url].join(" ").toLowerCase().includes(q));
-   el.querySelector(".cn-source-list").innerHTML=matches.slice(0,limit).map(s=>'<p>'+sourceLink(s.url,s.title)+'<br><small>'+esc(s.credit||s.publisher)+
+   el.querySelector(".cn-source-list").innerHTML=matches.slice(0,state.limit).map(s=>'<p>'+sourceLink(s.url,s.title)+'<br><small>'+esc(s.credit||s.publisher)+
      (s.catalogue&&s.catalogue!==s.url?' · '+sourceLink(s.catalogue,t("Catalogue","目录")):'')+(s.terms?' · '+sourceLink(s.terms,t("Terms","条款")):'')+'</small></p>').join("")||t("No sources match.","无匹配来源。");
-   el.querySelector("#cn-more").hidden=limit>=matches.length;
+   el.querySelector("#cn-more").hidden=state.limit>=matches.length;
  }
- el.querySelector("input").oninput=()=>{limit=30;draw()};
- el.querySelector("#cn-more").onclick=()=>{limit+=40;draw()};
+ input.oninput=()=>{state.query=input.value;state.limit=30;draw()};
+ el.querySelector("#cn-more").onclick=()=>{state.limit+=40;draw()};
  draw();
  if(!local)return;
  const status=el.querySelector("#cn-state"),sync=el.querySelector("#cn-sync"),open=el.querySelector("#cn-console");
@@ -201,15 +204,16 @@ function sources(el,i){
 function nativeConsole(el,url){el.innerHTML=title("JINGWEI  /  经纬观测","Jingwei research console","经纬研究控制台")+'<p><a href="#china-sources">'+t("Sources & collection","数据来源与采集")+'</a> · '+sourceLink(url,t("Open console in a tab","在标签页中打开控制台"))+'</p><iframe class="world-frame" title="Jingwei Macro" src="'+esc(url)+'"></iframe>'}
 export async function chinaPage(view,regionId,metricId){
  const world=await loadWorldCatalog(),i=world.china,el=document.createElement("section");el.className="world";el.setAttribute("translate","no");
+ const state={query:"",level:"",limit:30};
  let onMount=null;
- const paint=async()=>{if(view==="china-regions")regionList(el,i);else if(view==="china-sources")onMount=sources(el,i);else if(view==="china-console"){
+ const paint=async()=>{if(view==="china-regions")regionList(el,i,state);else if(view==="china-sources")onMount=sources(el,i,state);else if(view==="china-console"){
    if(regionId!=="local"||!data.chinaWorkstation)nativeConsole(el,publicConsole);
    else if(connectedConsole)nativeConsole(el,connectedConsole);
    else{
      el.innerHTML=title("JINGWEI  /  经纬观测","Local Jingwei console","本地经纬控制台")+'<a href="#china-sources">'+t("Sources & collection","数据来源与采集")+'</a><div class="world-actions"><button id="cn-connect" class="secondary">'+t("Connect to the local console","连接本地控制台")+'</button></div><p role="status"></p>';
      const button=el.querySelector("#cn-connect");button.onclick=()=>connectConsole(button,el.querySelector("[role=status]"));
    }
- }else if(regionId)await regionView(el,world,regionId,metricId,id=>{metricId=id});else{
+ }else if(regionId)await regionView(el,world,regionId,metricId,id=>{metricId=id},state);else{
  el.innerHTML=title("中国  /  JINGWEI MACRO","China observatory","中国区域观察站")+'<p class="world-lead">'+t("Explore provincial and city data with the reporting basis, original units, and source behind each observation.","探索各省市宏观数据，查看每条观测的统计口径、原始单位及来源。")+'</p>'+stats(i)+'<div class="world-actions"><a class="primary" href="#china-regions">'+t("Browse regions","浏览地区")+'</a><a class="secondary" href="#lab">'+t("Compare & derive indicators","比较与计算指标")+'</a></div><h2>'+t("Province-level regions","省级地区")+'</h2><div class="world-regions">'+i.regions.filter(r=>r.level==="province").map(r=>'<a class="world-region" href="'+keyLink(r.id)+'"><b>'+esc(label(r))+'</b><small>'+esc(r.firstYear??"—")+' – '+esc(r.lastYear??"—")+' · '+number(r.numeric)+' '+t("values","个数值")+'</small></a>').join("")+'</div>';
  }if(el.isConnected)onMount?.()};await paint();return {el,mount(){el.addEventListener("atlas-language",()=>paint().catch(e=>el.textContent=e.message));onMount?.()}};
 }
