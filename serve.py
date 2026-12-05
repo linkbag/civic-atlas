@@ -20,7 +20,10 @@ from pipeline.private_store import Conflict
 
 DIST = Path(__file__).resolve().parent / "dist"
 WORKSPACE_ID = hashlib.sha256(str(DIST.parent).encode("utf-8")).hexdigest()[:24]
-WORKSTATION_API = 4
+from pipeline import project_actions
+from pipeline.projects import Projects, identifier
+
+WORKSTATION_API = 5
 OLLAMA = "http://127.0.0.1:11434"
 MODEL_LOCK = threading.BoundedSemaphore(1)
 
@@ -99,9 +102,12 @@ class AtlasHandler(SimpleHTTPRequestHandler):
         path = urlsplit(self.path).path
         if path == "/api/runtime":
             return self.reply(200, {"workstation": True, "workstationApi": WORKSTATION_API, "aiEnabled": self.server.ai_enabled,
-                                    "manualAcquisition": True, "chinaInstance":getattr(getattr(self.server,"china",None),"identity",None), "chinaIndexUrl": self.server.china.index_url() if getattr(self.server,"china",None) else None, "workspaceId": WORKSPACE_ID,
+                                    "projectEditor": bool(getattr(self.server,"project_bench",None) or getattr(self.server,"bench",None)),
+                                    "projectReadOnly": getattr(self.server,"project_readonly",False), "manualAcquisition": True, "chinaInstance":getattr(getattr(self.server,"china",None),"identity",None), "chinaIndexUrl": self.server.china.index_url() if getattr(self.server,"china",None) else None, "workspaceId": WORKSPACE_ID,
                                     "provider": getattr(self.server, "provider", "ollama") if self.server.ai_enabled else None,
                                     "privateWorkspace": getattr(self.server, "private_id", None)})
+        if path == "/api/projects" or path.startswith("/api/projects/"):
+            return self.project_request(path)
         if path.startswith("/api/china/"):
             if self.headers.get("Sec-Fetch-Site") == "cross-site":
                 return self.reply(403, {"error":"Use the local atlas origin."})
@@ -142,6 +148,8 @@ class AtlasHandler(SimpleHTTPRequestHandler):
         if self.headers.get("Sec-Fetch-Site") not in (None, "same-origin"):
             return self.reply(403, {"error": "Only same-origin requests are accepted."})
         path = urlsplit(self.path).path
+        if path == "/api/projects" or path.startswith("/api/projects/"):
+            return self.project_request(path)
         if path in ("/api/china/sync","/api/china/console"):
             try:
                 if self.headers.get("Content-Length","0")!="0" or self.headers.get("Transfer-Encoding"):
@@ -205,6 +213,44 @@ class AtlasHandler(SimpleHTTPRequestHandler):
         finally:
             MODEL_LOCK.release()
 
+    def project_request(self, path):
+        bench = getattr(self.server,"project_bench",None) or getattr(self.server,"bench",None)
+        if not bench or self.headers.get("Sec-Fetch-Site") == "cross-site":
+            return self.reply(403, {"error":"Open projects on the local workstation."})
+        repo = Projects(bench.store)
+        parts = path.strip("/").split("/")[2:]
+        try:
+            if self.command == "GET":
+                if not parts:
+                    return self.reply(200,repo.list())
+                if len(parts) == 1:
+                    return self.reply(200,repo.get(identifier(parts[0])))
+            elif self.command == "POST":
+                if getattr(self.server,"project_readonly",False):
+                    return self.reply(403,{"error":"This workstation is read-only."})
+                if self.headers.get_content_type() != "application/json" or self.headers.get("Transfer-Encoding"):
+                    return self.reply(415,{"error":"Send a JSON project action."})
+                size = int(self.headers.get("Content-Length","0"))
+                if not 1 <= size <= 180000:
+                    return self.reply(413,{"error":"Project request exceeds its size limit."})
+                self.connection.settimeout(15)
+                self.body_read = True
+                body = json.loads(self.rfile.read(size))
+                if len(parts)==2 and parts[1] in ("create","edit"):
+                    result = project_actions.manual(bench,identifier(parts[0]),body,parts[1]=="create")
+                    return self.reply(200,result)
+                if len(parts)==4 and parts[1]=="changes" and body=={}:
+                    return self.reply(200,repo.transition(parts[0],parts[2],parts[3]))
+            return self.reply(404,{"error":"Unknown project action."})
+        except Conflict as error:
+            return self.reply(409,{"error":str(error)})
+        except KeyError:
+            return self.reply(404,{"error":"Project or change not found."})
+        except (TypeError,UnicodeError,ValueError) as error:
+            return self.reply(400,{"error":str(error)[:250] or "Invalid project action."})
+        except OSError:
+            return self.reply(503,{"error":"Could not access the local project."})
+
     def private_request(self, path):
         bench = getattr(self.server, "bench", None)
         if not bench or (self.command != "GET" and not self.server.ai_enabled):
@@ -213,7 +259,8 @@ class AtlasHandler(SimpleHTTPRequestHandler):
             return self.reply(403, {"error": "The private workspace requires its local origin."})
         store = bench.store
         try:
-            if self.command == "POST" and path in ("/api/private/turns","/api/private/formula"):
+            cancel = re.fullmatch(r"/api/private/turns/([a-f0-9-]{36})/cancel",path)
+            if self.command == "POST" and (path in ("/api/private/turns","/api/private/formula") or cancel):
                 if self.headers.get_content_type() != "application/json" or self.headers.get("Transfer-Encoding"):
                     return self.reply(415, {"error": "Send a JSON research request."})
                 size = int(self.headers.get("Content-Length", "0"))
@@ -222,6 +269,10 @@ class AtlasHandler(SimpleHTTPRequestHandler):
                 self.connection.settimeout(15)
                 self.body_read=True
                 payload = json.loads(self.rfile.read(size))
+                if cancel:
+                    if payload != {} or not valid_id(cancel[1]):
+                        raise ValueError("Invalid cancellation.")
+                    return self.reply(200,store.cancel(cancel[1]))
                 if path.endswith("/formula"):
                     if not isinstance(payload,dict):
                         raise ValueError("Invalid formula request.")
@@ -327,10 +378,9 @@ def main():
         p.error("--mimo-key-file requires --mimo.")
     if args.providers_file and not args.private_ai:
         p.error("--providers-file requires --private-ai.")
-    if args.private_ai or args.mimo or args.private_view:
-        directory = args.private_dir.resolve()
-        if directory.is_relative_to(DIST.resolve()):
-            p.error("Keep private research outside the static site directory.")
+    directory = args.private_dir.resolve()
+    if directory.is_relative_to(DIST.resolve()):
+        p.error("Keep private research outside the static site directory.")
     if args.private_view:
         bench = Workbench(directory, DIST/"data", None)
         private_id = hashlib.sha256(str(directory).encode()).hexdigest()[:24]
@@ -374,6 +424,9 @@ def main():
         server.china = world_workstation.ChinaWorkspace(china_root,DIST.parent/".work"/"world-china",ai_enabled)
         if bench:
             bench.china = server.china
+        server.project_bench = bench or Workbench(directory,DIST/"data",None)
+        server.project_bench.china = server.china
+        server.project_readonly = args.private_view
         server.model = args.model
         server.ai_enabled = ai_enabled
         server.bench = bench

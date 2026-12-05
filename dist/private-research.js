@@ -41,6 +41,7 @@ function narrative(text){
 const toolNames={
   inspect_workspace:["Review active workspace","核对当前工作区"],catalog_search:["Search the atlas","检索图集"],
   read_atlas_series:["Read source series","读取来源序列"],calculate_indicator:["Evaluate formula","计算公式"],
+  read_project:["Read selected project","读取所选项目"],create_project:["Create project","创建项目"],edit_project:["Save project edit","保存项目更改"],propose_project_edit:["Prepare project proposal","生成项目提案"],
   save_indicator:["Save private indicator","保存私有指标"],list_saved_indicators:["Read private indicators","读取私有指标"],
   sync_china:["Synchronize Jingwei","同步经纬台账"],china_sync_status:["Check ledger status","查询台账状态"],
   find_geographies:["Find places","匹配地区"], search_indicators:["Search indicators","检索指标"],
@@ -81,6 +82,8 @@ function outcome(s){
   if(s.status==="failed")return '<p class="pr-error">'+esc(r.error)+'</p>';
   if(s.status==="running")return '<p>'+t("Working…","处理中…")+'</p>';
   if(r.ref||r.kind==="sync"||r.kind==="china_collection")return evidence(r);
+  if(r.kind==="project_change")return localLink(r.atlasUrl,r.status==="pending"?t("Review proposed edit","审核更改提案"):t("Open saved project","打开已保存项目"))+" · "+(r.status==="pending"?t("Pending","待审核"):"v"+esc(r.version));
+  if(r.kind==="project")return localLink(r.atlasUrl,r.title)+" · v"+esc(r.version);
   if(s.name==="save_indicator")return localLink(r.atlasUrl,r.name)+" · v"+esc(r.version);
   if(r.matches)return '<p>'+r.matches.slice(0,8).map(m=>(external(m.url,m.name)||esc(m.name||m.line||m.title))+" <code>"+esc(m.id||m.variable)+"</code>").join(" · ")+'</p>'+sourceLinks(r);
   if(s.name==="save_observations")return '<p>'+t("Added","新增")+" "+f(r.added)+" · "+t("Revised","修订")+" "+f(r.revised)+" · "+t("Unchanged","相同")+" "+f(r.unchanged)+'</p>'+localLink("#indicator/"+encodeURIComponent(r.metric)+"/"+encodeURIComponent(r.geo),t("Open imported indicator","打开已导入指标"));
@@ -94,15 +97,15 @@ function outcome(s){
 import {selection,providerControls,bindProviders,receiptLabel} from "./provider-picker.js";
 const statuses={
   running:["Running","运行中"],completed:["Completed","已完成"],incomplete:["Incomplete","未完成"],
-  interrupted:["Interrupted","已中断"],failed:["Failed","失败"],
+  cancelled:["Stopped","已停止"],interrupted:["Interrupted","已中断"],failed:["Failed","失败"],
 };
 export function turnCard(run){
   const title=t(...(statuses[run.status]||[run.status,run.status]));
   const steps=run.steps.map(s=>'<details class="pr-step"><summary>'+icon(s.status==="failed"?"cross":"layers",14)+' '+t(...(toolNames[s.name]||[s.name,s.name]))+
     (s.result?.ref?' <code>['+esc(s.result.ref)+']</code>':'')+' <small>'+esc(s.status==="failed"?t("Failed","失败"):s.status==="running"?t("Running","运行中"):"")+'</small></summary>'+outcome(s)+'</details>').join("");
   const actions=run.steps.filter(s=>s.status==="ok"&&s.result?.atlasUrl?.startsWith("#")).reverse();
-  const action=actions.find(s=>s.name==="save_indicator")||actions.find(s=>s.name==="calculate_indicator")||actions.find(s=>s.name==="read_atlas_series");
-  const open=action?'<p class="pr-result-link">'+localLink(action.result.atlasUrl,action.name==="save_indicator"?t("Open saved indicator","打开已保存指标"):action.name==="calculate_indicator"?t("Open calculation in Studio","在工作台打开计算"):t("Open source series","打开来源序列"))+'</p>':"";
+  const action=actions.find(s=>s.result.kind==="project_change")||actions.find(s=>s.name==="save_indicator")||actions.find(s=>s.name==="calculate_indicator")||actions.find(s=>s.name==="read_atlas_series");
+  const open=action?'<p class="pr-result-link">'+localLink(action.result.atlasUrl,action.result.kind==="project_change"?(action.result.status==="pending"?t("Review project proposal","审核项目提案"):t("Open saved project","打开已保存项目")):action.name==="save_indicator"?t("Open saved indicator","打开已保存指标"):action.name==="calculate_indicator"?t("Open calculation in Studio","在工作台打开计算"):t("Open source series","打开来源序列"))+'</p>':"";
   return '<article class="pr-turn panel" data-turn="'+esc(run.id)+'"><div class="pr-meta">'+esc(when(run.created))+' · '+esc(run.mode==="manual"?t("Manual import","手动导入"):run.mode==="update"?t("Update workspace","更新工作区"):t("Research","研究"))+' · '+esc(title)+receiptLabel(run)+'</div><h3 translate="no">'+esc(run.question)+'</h3>'+
     (run.answer?'<div class="pr-answer" translate="no">'+narrative(run.answer)+'</div>':"")+
     (run.error?'<p class="pr-error" role="alert">'+esc(run.error)+'</p>':"")+

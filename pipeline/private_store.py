@@ -11,6 +11,7 @@ from pathlib import Path
 from urllib.parse import parse_qsl, urlencode
 
 from .census import stamp
+from . import projects
 
 
 def packed(value):
@@ -60,12 +61,13 @@ class Store:
                     brief INTEGER NOT NULL, version INTEGER NOT NULL, record TEXT NOT NULL, PRIMARY KEY(brief,version)
                 );
             """)
+            db.executescript(projects.SCHEMA)
             db.execute("BEGIN IMMEDIATE")
             if "context_hash" not in {col[1] for col in db.execute("PRAGMA table_info(turns)")}:
                 db.execute("ALTER TABLE turns ADD COLUMN context_hash TEXT NOT NULL DEFAULT ''")
 
             columns = {col[1] for col in db.execute("PRAGMA table_info(turns)")}
-            for col in ("provider","model","route"):
+            for col in ("provider","model","route","project_id"):
                 if col not in columns:
                     db.execute("ALTER TABLE turns ADD COLUMN "+col+" TEXT")
             if "provider" not in columns:
@@ -95,6 +97,11 @@ class Store:
     def start(self, request):
         fields = [request[k] for k in ("id","thread","question","mode","locale","release")]
         identity = [request.get("workspace"), request.get("imports"),request.get("context","")]
+        binding = request.get("project")
+        if binding:
+            identity.append(binding)
+        if request.get("newProject"):
+            identity.append("create_project")
         fields.append(hashlib.sha256(packed(identity).encode("utf-8")).hexdigest())
         fields.extend(request.get(k) for k in ("provider","model","route"))
         with self.db(write=True) as db:
@@ -105,11 +112,13 @@ class Store:
                         or (previous["provider"] and fields[7] and previous["provider"] != fields[7])):
                     raise Conflict("This request ID already identifies a different turn.")
                 return False
+            if binding:
+                projects.Projects.version(projects.Projects.row(db,binding["id"]),binding["version"])
             self.recover(db)
             if db.execute("SELECT 1 FROM turns WHERE status='running'").fetchone():
                 raise Conflict("A private research turn is already running.")
-            db.execute("INSERT INTO turns(id,thread,question,mode,locale,release,context_hash,provider,model,route,created,lease,status) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                       (*fields,stamp(),time.time()+600,"running"))
+            db.execute("INSERT INTO turns(id,thread,question,mode,locale,release,context_hash,provider,model,route,project_id,created,lease,status) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                       (*fields,binding["id"] if binding else None,stamp(),time.time()+600,"running"))
             return True
 
     def step(self, turn, name, args):
@@ -125,7 +134,7 @@ class Store:
             with self.db(write=True) as conn:
                 self.step_done(step,ok,result,conn)
                 return
-        db.execute("UPDATE steps SET status=?,result=? WHERE id=?",("ok" if ok else "failed",packed(result),step))
+        db.execute("UPDATE steps SET status=?,result=? WHERE id=? AND status='running'",("ok" if ok else "failed",packed(result),step))
 
     def finish(self, turn, status, answer="", error=""):
         with self.db(write=True) as db:
@@ -133,6 +142,14 @@ class Store:
                        (status,answer,error,turn))
             db.execute("UPDATE steps SET status='failed',result=? WHERE turn=? AND status='running'",
                        (packed({"error":"The worker stopped before recording a result."}),turn))
+
+    def cancel(self, turn):
+        with self.db(write=True) as db:
+            active = db.execute("UPDATE turns SET status='cancelled' WHERE id=? AND status='running'",(turn,)).rowcount
+            if active:
+                db.execute("UPDATE steps SET status='failed',result=? WHERE turn=? AND status='running'",
+                           (packed({"error":"Stopped by user before this step completed."}),turn))
+        return self.turn(turn)
 
     def renew(self, turn):
         with self.db(write=True) as db:
@@ -167,12 +184,14 @@ class Store:
                            if out["locale"]=="zh-CN" else "No verified evidence or write receipt was returned in this turn. Retry the request."))
             return out
 
-    def history(self, thread, limit=14, *, provider=None, route=None):
+    def history(self, thread, limit=14, *, provider=None, route=None, project_id=None):
         query = "SELECT id FROM turns WHERE thread=?"
         params = [thread]
         if provider is not None:
             query += " AND provider=? AND route=?"
             params.extend([provider,route])
+            query += " AND project_id IS ?"
+            params.append(project_id)
         with self.db() as db:
             ids = [r[0] for r in db.execute(query+" ORDER BY rowid DESC LIMIT ?",(*params,limit))]
         return [self.turn(tid) for tid in reversed(ids)]

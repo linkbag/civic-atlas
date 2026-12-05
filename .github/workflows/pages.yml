@@ -43,6 +43,8 @@ jobs:
           python tests/workspace_smoke.py --chromium --url http://127.0.0.1:8878
           python tests/formula_studio_smoke.py --chromium --url http://127.0.0.1:8878
           python tests/region_comparison_smoke.py --url http://127.0.0.1:8878 --private-fixture
+          python tests/project_copilot_smoke.py
+          python tests/project_manual_smoke.py
       - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
         with:

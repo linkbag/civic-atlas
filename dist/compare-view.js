@@ -1,3 +1,4 @@
+import {offerCalculation} from "./project-store.js";
 import {data,icon} from "./data.js";
 import {esc,t,number,option,sourceLink,trend,download,colors} from "./world-ui.js";
 import {loadWorldCatalog,loadRegionVariables} from "./world-catalog.js";
@@ -33,7 +34,7 @@ export async function comparePage(query=""){
    document.dispatchEvent(new Event("atlas-selection"));
  }
  function frame(){
-   el.innerHTML='<header class="rc-heading"><div><h1>'+t("Compare regions","地区比较")+'</h1><p>'+t("Choose places and a measure to compare their annual observations.","选择地区和指标，比较各地的年度观测。")+'</p></div><button type="button" class="secondary" id="rc-copy">'+icon("link",16)+' '+t("Copy view link","复制视图链接")+'</button></header>'+
+   el.innerHTML='<header class="rc-heading"><div><h1>'+t("Compare regions","地区比较")+'</h1><p>'+t("Choose places and a measure to compare their annual observations.","选择地区和指标，比较各地的年度观测。")+'</p></div><button type="button" class="secondary" id="rc-project">'+t("Add to project","添加到项目")+'</button><button type="button" class="secondary" id="rc-copy">'+icon("link",16)+' '+t("Copy view link","复制视图链接")+'</button></header>'+
    '<div class="rc-examples" aria-label="'+t("Example selections","示例选区")+'">'+examples.map(([en,zh],i)=>'<button type="button" data-example="'+i+'">'+t(en,zh)+'</button>').join("")+'</div>'+
    '<section class="world-panel rc-config"><div class="rc-region-config"><h2>'+t("Regions","地区")+' <small id="rc-count"></small></h2><div class="rc-chips" id="rc-chips"></div>'+
    '<div class="rc-searchbar"><label>'+t("Add a region","添加地区")+'<input type="search" id="rc-find" autocomplete="off" placeholder="'+t("City, state or province","城市、州或省")+'"></label><label>'+t("Country","国家")+'<select id="rc-country">'+option("",t("Both countries","中美两国"))+option("US",t("United States","美国"))+option("CN",t("China","中国"))+'</select></label></div><div class="rc-matches" id="rc-matches"></div></div>'+
@@ -52,6 +53,8 @@ export async function comparePage(query=""){
      s.regions=examples[Number(button.dataset.example)][2].filter(id=>world.regionMap.has(id));s.expression="population";s.name="";
      Object.assign(s,{year:null,base:null,from:"",to:"",indexed:false,common:false,layout:"auto"});focusRow=null;
      $("query").value="";$("find").value="";$("country").value="";chips();measures();refresh()};
+   $("project").hidden=Boolean(data.projectReadOnly);
+   $("project").onclick=()=>offerCalculation({label:s.name||world.variableMap.get(s.expression)?.name||s.expression,expression:s.expression,regions:[...s.regions],from:s.from,to:s.to,common:s.common});
    $("copy").onclick=async()=>{const url=new URL(comparisonLink({...s,base:display?.indexed?display.base:s.base,year:display?.year??s.year}),location.href).href;
      try{await navigator.clipboard.writeText(url);setStatus(t("View link copied.","视图链接已复制。"))}
      catch{let input=$("link");if(!input){input=document.createElement("input");input.id="rc-link";input.readOnly=true;input.setAttribute("aria-label",t("Comparison link","比较链接"));$("copy").after(input)}input.value=url;input.focus();input.select();setStatus(t("Copy the selected link.","请复制所选链接。"))}};

@@ -16,6 +16,12 @@ The public application works in English and Simplified Chinese. Select the langu
 
 For U.S. data, launch the workstation and choose **Sources & coverage → Refresh from sources**, or run `python pipeline/release.py`. For China, start the server with `--jingwei-root PATH` pointing at an installed Jingwei workstation. In **China sources & collection**, open the local console to collect data, then synchronize the ledger. A GitHub Actions workflow also runs the U.S. collector from a repository you control. [Manual U.S. collection](docs/MANUAL.md) · [China collection and snapshot rebuild](docs/WORLD-DATA.md)
 
+## Research projects
+
+Keep a research question, notes and sourced regional indicators in one project. Add a calculation in Formula Studio or Compare regions, edit manually in English or Chinese, or ask a configured private model to populate the project. Review proposals, apply direct edits and undo the latest saved change. Transfer a project between the browser and workstation using its downloadable recipe. [Open research projects](https://linkbag.github.io/civic-atlas/#projects) · [Project and copilot guide](COPILOT.md)
+
+在研究项目中保存问题、笔记和带来源的地区指标，或通过私有助手生成提案、直接更新并审阅版本。网页版和无 AI 工作站均支持手动编辑。[研究项目操作说明](COPILOT.md#使用研究项目)
+
 ## Private research copilot
 
 Open **Start Private Copilot.cmd** to research a question, add verified Census observations, or save and revise an evidence-backed brief. The browser works in English and Simplified Chinese. The local server manages the external key file. Questions and selected evidence go to the provider you choose. Imports and briefs stay in the workstation database. [Setup, manual import and examples](COPILOT.md)

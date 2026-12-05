@@ -2,6 +2,25 @@
 
 Select a private vendor and model from any workspace. [Provider setup · 模型服务配置](docs/MODEL-PROVIDERS.md)
 
+## Work on a named project
+
+Open **Research projects** and choose **Create with Copilot** on the private workstation. You can also create an empty project and enter its question and notes yourself.
+
+1. Ask “Create a project called Pacific regions and add 2022 population for California and Guangdong.” Open the saved project from the action receipt. Each indicator has its region, period, unit, source links, snapshot identifiers and a link to Formula Studio.
+2. From an existing project, use **Suggest an edit** for a field-by-field proposal. **Apply proposal** saves the change. **Discard proposal** closes it. **Update with Copilot** gives that turn direct access to save the requested changes. **Read only** lets you ask questions about the saved record.
+3. Keep the project selected in the assistant while moving between the U.S., China, Compare regions and Formula Studio. You can attach the current chart settings manually with **Add to project**. A project can hold 24 indicators and a calculation can cover eight regions.
+4. Reopen **Changes** to inspect the before and after values or undo the latest edit. If another tab saved a newer revision, the app preserves it. A stale text draft remains available to copy before choosing **Use saved version**. **Stop** ends a running turn and its completed actions remain visible.
+
+The selected AI provider receives the question and the saved project fields and indicator previews it reads. The workstation stores projects and their revision history in its local SQLite database. Its official-data acquisition and manual project editor run with **Start Civic Atlas.cmd** or `--no-ai`.
+
+GitHub Pages and the private hosted Site save manual projects in the browser for that site. Open **Move this project between workspaces → Download project recipe**, then **Research projects → Import project recipe** on the workstation. Import creates a separate project and recalculates the indicator definitions against the available atlas. Reimport any required custom series into the destination first. Clearing browser site data removes that browser’s project copies.
+
+## 使用研究项目
+
+在私有工作站进入**研究项目**，选择**用助手创建项目**。例如，“创建一个名为太平洋地区的项目，添加加州与广东 2022 年的人口，并保留来源”。也可以先手动创建项目，再选**建议更改**查看逐项差异，或选**使用助手更新**直接保存。**只读**可核对现有内容。所选服务商会收到你提交的问题，以及助手读取的项目字段与指标预览。切换中美视图、地区比较或公式工作台时，可继续操作同一个目标项目。
+
+通过**更改记录**可应用或放弃提案，也可撤销最近一次编辑。手动添加指标和数据采集无需模型或密钥。网页版项目保存在当前浏览器，工作站项目保存在本地数据库。通过**在工作区之间移转此项目 → 下载项目配方**导出，再在目标工作站**研究项目 → 导入项目配方**。导入会保留研究问题、笔记和定义，并使用目标工作区的数据重新计算数值。
+
 ## Working across regions
 
 Open **Atlas Copilot** in the header or **Ask Copilot** in Formula Studio. Use the workspace chooser in the panel to move between China, the U.S., World and Studio. Returning to the panel preserves the conversation and your unsent question. Source receipts link to native profiles or the calculated indicator.

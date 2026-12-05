@@ -1,4 +1,5 @@
 import {data} from "./data.js";
+import {offerCalculation} from "./project-store.js";
 import {isChinese,language} from "./locale-runtime.js";
 import {loadWorldCatalog,loadRegionVariables,listRegionVariables} from "./world-catalog.js";
 import {formulaInputs} from "./formula-engine.js";
@@ -41,6 +42,8 @@ export async function formulaStudio(query=""){
  const $=id=>el.querySelector("#"+id),expr=$("lab-expr");
  if(matchMedia("(max-width:700px)").matches)$("lab-controls").open=false;
  $("lab-period").open=!!(s.from||s.to||s.common);
+ $("lab-project").hidden=Boolean(data.projectReadOnly);
+ $("lab-project").onclick=()=>offerCalculation({label:s.name||s.expression,expression:s.expression,regions:[...s.regions],from:s.from,to:s.to,common:s.common});
  $("lab-ask").setAttribute("aria-controls","atlas-assistant");
  $("lab-ask").onclick=e=>document.dispatchEvent(new CustomEvent("atlas-open-assistant",{detail:{trigger:e.currentTarget}}));
  function reveal(node){node.open=true;node.scrollIntoView({block:"start"});node.querySelector("summary")?.focus()}

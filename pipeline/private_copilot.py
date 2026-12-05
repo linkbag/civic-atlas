@@ -13,7 +13,8 @@ from .private_acs import CensusResearch, tokens
 from .private_store import Conflict, Store
 
 
-from . import atlas_agent
+from . import atlas_agent, project_actions
+from .projects import project_binding
 
 from .model_providers import Client, NoRedirect, ProviderError, Providers, SelectionError, VENDORS, continuation
 
@@ -278,6 +279,8 @@ class ResearchTurn:
                         "last":{k:last[k] for k in ("started","finished","release","status","reason","changes","monitorChanges","observations","monitorObservations") if k in last}})
 
     def execute(self, name, args, step):
+        if name in ("read_project","create_project","edit_project","propose_project_edit"):
+            return project_actions.execute(self,name,args,step)
         if name in ("catalog_search","read_atlas_series","calculate_indicator"):
             return self.evidence_result(atlas_agent.run_query(self,name,args))
         if name == "inspect_workspace":
@@ -392,12 +395,17 @@ class Workbench:
         if not isinstance(payload,dict) or not all(valid_id(payload.get(k)) for k in ("id","thread")):
             raise ValueError("Invalid research request.")
         q = text_arg(payload.get("question"),2400)
-        if payload.get("mode") not in ("research","update") or payload.get("locale") not in ("en","zh-CN"):
+        if payload.get("mode") not in ("research","update","review") or payload.get("locale") not in ("en","zh-CN"):
             raise ValueError("Invalid research mode or language.")
         rid = release.read(self.data_dir/"current.json")["release"]
         if payload.get("release") != rid:
             raise Conflict("The snapshot changed. Reload this page before continuing.")
         request = {**payload,"release":rid,"question":q,"workspace":atlas_agent.context(payload),"imports":atlas_agent.validate_imports(payload)}
+        request["project"] = project_binding(payload.get("project"))
+        if "newProject" in payload and (payload["newProject"] is not True or request["project"] or request["mode"]!="update"):
+            raise ValueError("Create a new project from an unbound update session.")
+        if request["mode"] == "review" and not request["project"]:
+            raise ValueError("Select a project to review edits.")
         client = self.selected_client(payload)
         request.update(provider=client.provider if self.providers else "mimo",model=str(client.model),
                        route=client.route if self.providers else "default")
@@ -418,11 +426,16 @@ class Workbench:
             session = ResearchTurn(self.store,self.data_dir,request)
             session.china = self.china
             tools = READ + atlas_agent.tool_specs(spec) + ((WRITE + atlas_agent.tool_specs(spec,write=True)) if request["mode"]=="update" else [])
+            binding = request.get("project")
+            if binding or request.get("newProject"):
+                allowed = {"inspect_workspace","catalog_search","read_atlas_series","calculate_indicator"}
+                tools = [s for s in tools if s["function"]["name"] in allowed]
+            tools += project_actions.tools_for(spec,request["mode"],bool(binding))
             specs = {s["function"]["name"]:s["function"]["parameters"] for s in tools}
-            messages = [{"role":"system","content":SYSTEM}]
+            messages = [{"role":"system","content":(project_actions.INSTRUCTIONS if binding else SYSTEM+"\nWhen the user requests a new research project, use create_project. Calculate every requested indicator before creating the project so its sourced values are attached in the same action.")}]
             # Replay user intent and completed actions. Evidence for new writes must be reread.
-            for turn in self.store.history(request["thread"],7,provider=request.get("provider"),route=request.get("route")):
-                if turn["id"]==tid:
+            for turn in self.store.history(request["thread"],7,provider=request.get("provider"),route=request.get("route"),project_id=binding["id"] if binding else None):
+                if turn["id"]==tid or request.get("newProject"):
                     continue
                 messages.append({"role":"user","content":turn["question"]})
                 receipts = [{"tool":s["name"],**{k:s["result"][k] for k in ("metric","geo","candidate","id","version","title","regions","region","expression","atlasUrl","added","revised","unchanged") if k in s["result"]}}
@@ -431,7 +444,7 @@ class Workbench:
             messages.append({"role":"user","content":json.dumps({
                 "question":request["question"],"mode":request["mode"],"language":request["locale"],
                 "currentView":request["workspace"], "page":str(request.get("context",""))[:200], "release":request["release"],
-                "latestAcsEdition":session.census.last_year},ensure_ascii=False)})
+                "targetProject":binding,"createNewProject":bool(request.get("newProject")),"latestAcsEdition":session.census.last_year},ensure_ascii=False)})
             calls, successful = 0, 0
             failed_writes = set()
             wrote = False
@@ -439,13 +452,14 @@ class Workbench:
             reminded = False
             require_tool = True
             write_names = {t["function"]["name"] for t in WRITE + atlas_agent.tool_specs(spec,write=True)}
+            write_names.update({"create_project","edit_project","propose_project_edit"})
             for round_index in range(12):
                 reply = client.reply(messages, tools, require_tool=require_tool or not successful)
                 require_tool = False
                 pending = reply.get("tool_calls") or []
                 if not pending:
                     answer = reply.get("content")
-                    if not successful or (request["mode"]=="update" and not wrote):
+                    if not successful or (request["mode"] in ("update","review") and not wrote):
                         if not reminded:
                             messages.append({"role":"user","content":"Call a native tool now. Review actual evidence and use the appropriate write tool if the user requested changes. Only confirmed tool receipts establish that work happened."})
                             reminded = require_tool = True
@@ -498,8 +512,15 @@ class Workbench:
                         if not schema or not isinstance(args,dict) or set(args)-schema["properties"].keys() or set(schema["required"])-args.keys():
                             raise ValueError("This tool or its supplied arguments are unavailable in this mode.")
                         result = session.execute(name,args,step)
-                        if name not in ("save_observations","save_brief","save_indicator"):
+                        if name not in ("save_observations","save_brief","save_indicator","create_project","edit_project","propose_project_edit"):
                             self.store.step_done(step,True,result)
+                        if result.get("kind") == "project_change":
+                            if result["status"] == "pending":
+                                answer = "项目更改提案已就绪。请打开项目核对并应用。" if request["locale"]=="zh-CN" else "Your proposed edit is ready. Open the project to review and apply it."
+                            else:
+                                answer = ("项目已保存，版本 " if request["locale"]=="zh-CN" else "Project saved at revision ")+str(result["version"])+"."
+                            self.store.finish(tid,"completed",answer)
+                            return
                         failed_writes.discard(name)
                         successful += 1
                         wrote = wrote or name in write_names

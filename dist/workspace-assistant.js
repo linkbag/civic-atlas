@@ -9,6 +9,7 @@ export function currentScope(world,hash=location.hash) {
   const [page="",first="",second="",third="",fourth=""]=raw.map(v=>{try{return decodeURIComponent(v)}catch{return ""}});
   let regions=[],indicator="",period="",view="us";
   const pick=id=>globalThis.document?.querySelector?.("#"+id)?.value||"";
+  if(page==="projects")return {view:"world",page,label:t("Research projects","研究项目"),regions:[],chinaRelease:world.china.release};
   if(page==="regions")return {...(data.compareContext||{view:"world",page:"regions",label:t("Compare regions","地区比较"),regions:[]}),chinaRelease:world.china.release};
   if(page==="lab"){
     const s=data.studioContext;
