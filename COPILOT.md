@@ -4,7 +4,7 @@ Select a private vendor and model from any workspace. [Provider setup · 模型�
 
 ## Work on a named project
 
-Open **Research projects** and choose **Create with Copilot** on the private workstation. You can also create an empty project and enter its question and notes yourself.
+Open **Research projects** and choose **Create with Copilot** on the private workstation. In the assistant panel, **Target project → New research project** opens the same creation workflow from a region or a formula. The example prompts fill the request for you to review before sending. You can also create an empty project and enter its question and notes yourself.
 
 1. Ask “Create a project called Pacific regions and add 2022 population for California and Guangdong.” Open the saved project from the action receipt. Each indicator has its region, period, unit, source links, snapshot identifiers and a link to Formula Studio.
 2. From an existing project, use **Suggest an edit** for a field-by-field proposal. **Apply proposal** saves the change. **Discard proposal** closes it. **Update with Copilot** gives that turn direct access to save the requested changes. **Read only** lets you ask questions about the saved record.

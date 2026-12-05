@@ -61,9 +61,8 @@ function projectControls(){
  if(target)all.set(target.id,target);
  const picker=$("project");
  const counts=new Map();for(const p of all.values())counts.set(p.title,(counts.get(p.title)||0)+1);
- picker.innerHTML='<option value="">'+t("General workspace","通用工作区")+'</option>'+[...all.values()].map(p=>'<option value="'+esc(p.id)+'">'+esc(p.title+(counts.get(p.title)>1?' · '+p.id.slice(0,8):''))+'</option>').join("");
- picker.value=target?.id||"";
- if(!target&&creatingProject)picker.options[0].text=t("New research project","新研究项目");
+ picker.innerHTML='<option value="">'+t("General workspace","通用工作区")+'</option><option value="new">'+t("New research project","新研究项目")+'</option>'+[...all.values()].map(p=>'<option value="'+esc(p.id)+'">'+esc(p.title+(counts.get(p.title)>1?' · '+p.id.slice(0,8):''))+'</option>').join("");
+ picker.value=target?.id||(creatingProject?"new":"");
  const prior=$("access").value;
  const options=[["research",t("Read only","只读")],...(target?[["review",t("Suggest edits","建议更改")],["update",t("Update project","更新项目")]]:[["update",t("Update workspace","更新工作区")]])];
  $("access").innerHTML=options.map(([v,l])=>'<option value="'+v+'">'+l+'</option>').join("");
@@ -83,11 +82,31 @@ function updateScope(){
  const imported=s.userInputs?.length>0&&mode==="private";$("permission").hidden=!imported;
  const us=s.view==="us"&&mode!=="private";$("advanced").hidden=!us;
  const target=mode==="private"&&data.projectEditor&&activeProject();
- const examples=target&&s.page==="projects"?[[t("Review project","核对项目"),t("Read my project and summarize its question and saved indicators.","读取我的项目，概述研究问题及已保存的指标。")],[t("Add population data","添加人口数据"),t("Add a sourced population indicator comparing San Francisco and Seattle for 2024 to this project.","在本项目中添加有来源的人口指标，比较旧金山与西雅图 2024 年的人口。")]]:s.view==="studio"?[[t("Run this formula","运行当前公式"),t("Calculate the current formula for the selected regions.","计算当前公式在所选地区的结果。")],
-   [t("Find an input","查找输入"),t("Indicators: population","指标：人口")]]:
-   [[t("Compare populations","比较人口"),t("Compare population in California and Guangdong.","比较加利福尼亚州和广东的人口。")],
-   s.regions.length?[t("Review this series","核对此序列"),t("Review this selection","核对当前选择")]:[t("Find a region","查找地区"),t("Regions: Shanghai","地区：上海")],
-   [t("Find sources","检索来源"),t("Sources","来源")]];
+ const access=$("access")?.value||"research",creating=mode==="private"&&creatingProject&&!target&&access==="update";
+ const editing=target&&access!=="research",review=editing&&access==="review";
+ const current=(s.view==="studio"||s.page==="regions")&&s.regions.length&&s.expression;
+ let examples;
+ if(creating)examples=[
+   [t("Build a two-city study","创建双城研究"),t("Create a project comparing San Francisco and Seattle in 2024. Add a population indicator for both cities and write the research question.","创建项目，比较旧金山与西雅图 2024 年的人口。添加双城人口指标，并写出研究问题。")],
+   [t("Start a U.S.–China comparison","创建中美比较"),t("Create a project called Pacific regions. Add 2022 population for California and Guangdong with sources.","创建名为太平洋地区的项目，添加加州与广东 2022 年的人口及来源。")]];
+ else if(editing)examples=[
+   current?[t("Attach this calculation","添加当前计算"),t("Add the current expression, selected regions and years to my project as a sourced indicator.","将当前公式、地区与年份作为带来源的指标添加到本项目。")]:
+     [t("Add a city comparison","添加城市比较"),t("Add a sourced population indicator comparing San Francisco and Seattle for 2024. Preserve the existing notes.","添加带来源的人口指标，对比旧金山与西雅图 2024 年的人口。保留已有笔记。")],
+   [t("Refine the question","完善研究问题"),t("Read this project's question and indicators, then revise only the question to make it more specific.","读取项目的研究问题与指标，仅修改研究问题，使其更具体。")]];
+ else if(target)examples=[
+   [t("Review project","核对项目"),t("Read my project and summarize its question and saved indicators.","读取我的项目，概述研究问题及已保存的指标。")],
+   [t("Check data coverage","核对数据覆盖"),t("Read the project's indicators and identify the periods, regions and gaps in their saved observations.","读取项目指标，核对已保存观测的地区、时段与缺口。")]];
+ else if(s.view==="studio")examples=[[t("Run this formula","运行当前公式"),t("Calculate the current formula for the selected regions.","计算当前公式在所选地区的结果。")],[t("Find an input","查找输入"),t("Indicators: population","指标：人口")]];
+ else examples=[[t("Compare populations","比较人口"),t("Compare population in California and Guangdong.","比较加利福尼亚州和广东的人口。")],s.regions.length?[t("Review this series","核对此序列"),t("Review this selection","核对当前选择")]:[t("Find a region","查找地区"),t("Regions: Shanghai","地区：上海")],[t("Find sources","检索来源"),t("Sources","来源")]];
+ const caption=panel.querySelector(".ac-caption");
+ if(!caption.dataset.general)caption.dataset.general=caption.textContent;
+ caption.textContent=creating?t("Describe the project and the indicators you want to save.","描述要创建的项目与需保存的指标。"):
+   review?t("You can inspect the exact changes before applying them to this project.","可以先核对具体差异，再将更改应用到本项目。"):
+   editing?t("Requested edits save to the selected project. Review or undo them in Changes.","更改将保存到所选项目，可在更改记录中核对或撤销。"):
+   target?t("Ask about the selected project's saved fields and indicators.","询问所选项目已保存的字段与指标。"):caption.dataset.general;
+ $("question-label").textContent=creating?t("What should the project cover?","项目应涵盖什么？"):editing?t("What should change?","需要怎样修改？"):t("Your question","你的问题");
+ $("question").placeholder=creating?t("Name the topic, regions, years and measures…","输入主题、地区、年份与指标…"):editing?t("Describe the fields or indicators to update…","描述要更新的字段或指标…"):t("Ask about this view or another region…","询问当前视图或其他地区…");
+ $("send-label").textContent=creating?t("Create project","创建项目"):review?t("Prepare proposal","生成提案"):editing?t("Update project","更新项目"):t("Send","发送");
  $("prompts").replaceChildren(...examples.map(([label,q])=>{const b=document.createElement("button");b.type="button";b.textContent=label;b.onclick=()=>{draft=q;$("question").value=q;buttons();$("question").focus()};return b}));
 }
 function render(){
@@ -101,19 +120,20 @@ function render(){
     (mode==="private"&&data.projectEditor?'<div class="ac-project"><label>'+t("Target project","目标项目")+'<select id="ac-project"></select></label><a id="ac-project-link" href="#projects"></a></div>':"")+
     '<p class="ac-caption">'+(mode==="private"?t("The copilot can read both atlases and calculate indicators. Choose update access to save changes locally.","助手可核对中美数据并计算指标。选择更新权限可在本机保存结果。"):mode==="device"?t("The device model selects source indicators. First use may download model weights.","设备端模型选择来源指标。首次使用可能下载模型权重。"):t("Search both catalogs and run calculations locally using the published evidence.","在本机检索中美目录，并使用来源观测计算指标。"))+'</p>'+
     '<div id="ac-history" class="ac-history" role="region" tabindex="0" aria-label="'+t("Conversation and evidence","对话及证据")+'"></div>'+
-    '<form id="ac-form"><div id="ac-prompts" class="ac-prompts"></div><label class="ac-input-label" for="ac-question">'+t("Your question","你的问题")+'</label><textarea id="ac-question" rows="2" maxlength="2400" required placeholder="'+t("Ask about this view or another region…","询问当前视图或其他地区…")+'"></textarea>'+
+    '<form id="ac-form"><div id="ac-prompts" class="ac-prompts"></div><label class="ac-input-label" id="ac-question-label" for="ac-question">'+t("Your question","你的问题")+'</label><textarea id="ac-question" rows="2" maxlength="2400" required placeholder="'+t("Ask about this view or another region…","询问当前视图或其他地区…")+'"></textarea>'+
     '<label id="ac-permission" class="ac-consent" hidden><input id="ac-imports" type="checkbox">'+'<span id="ac-consent-text"></span>'+'</label>'+
     '<div class="ac-sendbar">'+(mode==="private"?'<label>'+t("Access","权限")+' <select id="ac-access"><option value="research">'+t("Read only","只读")+'</option><option value="update">'+t("Update workspace","更新工作区")+'</option></select></label>':"")+
     (mode==="private"?'<button id="ac-stop" type="button" hidden>'+t("Stop","停止")+'</button>':"")+
-    '<button class="primary" id="ac-send" type="submit">'+t("Send","发送")+' '+icon("arrow",15)+'</button></div><p id="ac-status" role="status"></p></form>'+
+    '<button class="primary" id="ac-send" type="submit"><span id="ac-send-label">'+t("Send","发送")+'</span> '+icon("arrow",15)+'</button></div><p id="ac-status" role="status"></p></form>'+
     '<div class="ac-footer"><button type="button" id="ac-advanced" hidden>'+t("U.S. series and rankings","美国序列与排名")+'</button>'+(data.privateEnabled?'<a href="#research/brief">'+t("Research library","研究资料库")+'</a>':'<a href="https://github.com/linkbag/civic-atlas/blob/main/COPILOT.md" target="_blank" rel="noreferrer">'+t("Set up private AI","配置私有 AI")+' ↗</a>')+'</div>';
  bindProviders(panel);updateRecipient();projectControls();loadProjects();
  if($("project"))$("project").onchange=async e=>{
-   const id=e.target.value;creatingProject=false;
-   try{selectProject(id?await getProject(id):null);pending=null}catch(error){setStatus(error.message);projectControls()}
+   const id=e.target.value;creatingProject=id==="new";
+   try{selectProject(id&&id!=="new"?await getProject(id):null);projectControls();if(creatingProject)$("access").value="update";updateScope();pending=null}catch(error){setStatus(error.message);projectControls()}
  };
  $("question").value=draft;$("imports").checked=allowImports;$("imports").onchange=e=>{allowImports=e.target.checked};
  $("jump").onchange=e=>{location.hash=({world:"world",us:"overview",china:"china",regions:"regions",studio:"lab",projects:"projects"})[e.target.value]};
+ if($("access"))$("access").onchange=updateScope;
  if(mode==="private")draftTarget=activeProject()?.id||"";
  if($("stop"))$("stop").onclick=async()=>{const id=activeTurn;if(!id)return;try{await api("turns/"+id+"/cancel",{});if(activeTurn===id){clearTimeout(monitorTimer);monitor(id)}}catch(e){setStatus(e.message)}};
  $("close").onclick=close;$("question").oninput=e=>{draft=e.target.value;buttons()};
@@ -157,7 +177,7 @@ async function monitor(id){
        const selected=activeProject(),created=actions.includes("create_project");
        if(created&&!selected&&(!location.hash.startsWith("#projects/")||location.hash==="#projects/"+changed.project)){
          const latest=await getProject(changed.project);
-         if(!activeProject()){creatingProject=false;selectProject(latest);if($("access"))$("access").value="review"}
+         if(!activeProject()){creatingProject=false;selectProject(latest);if($("access"))$("access").value="review";updateScope()}
        }else if(selected?.id===changed.project&&!data.projectDirty){
          const latest=await getProject(changed.project);if(activeProject()?.id===changed.project)selectProject(latest);
        }
@@ -245,7 +265,7 @@ export async function openAssistant(trigger,options={}){
    document.addEventListener("atlas-selection",()=>{if($("scope"))updateScope()});
    document.addEventListener("change",e=>{if(e.target.closest("#main")&&$("scope"))updateScope()});
    document.addEventListener("atlas-studio-state",()=>{if($("scope"))updateScope()});
-   document.addEventListener("atlas-language",()=>{if($("scope")){const access=$("access")?.value;render();if(access&&$("access"))$("access").value=access}});
+   document.addEventListener("atlas-language",()=>{if($("scope")){const access=$("access")?.value;render();if(access&&$("access")){$("access").value=access;updateScope()}}});
  }
  const wasOpen=!panel.hidden;panel.hidden=false;mobileMode();document.body.classList.add("assistant-open");flags(true);
  try{
