@@ -23,7 +23,7 @@ The **Synchronize local ledger** button imported 191,051 China rows from the ins
 
 ## Repairs shipped
 
-- Made formula operands discoverable by name, alias and unit. Exposed supported operators and functions as controls and corrected WebKit pointer selection.
+- Made formula operands searchable by name or alias, with the unit and coverage shown for each result. Exposed supported operators and functions as controls and corrected WebKit pointer selection.
 - Preserved active Chinese directory filters, indicator choices and source pagination across language changes. Search now waits for the destination input to mount before focusing it.
 - Repaired overlapping phone header controls and dismissal of the menu after selecting the current page.
 - Compared the actual installed and available snapshot identities when displaying acquisition controls. An older success receipt could previously hide the refresh action.

@@ -126,7 +126,8 @@ def export(dist, index, live, paths, out):
                 member("tables/us-"+table,us.read(table))
             member("tables/china-observations.csv",china.read_bytes())
             member("DATA-SOURCES.md",(ROOT/"DATA-SOURCES.md").read_bytes())
-            for doc in ("docs/WORLD-DATA.md","docs/CROSS-COUNTRY.md","docs/FORMULA-STUDIO.md"):
+            for doc in ("docs/WORLD-DATA.md","docs/CROSS-COUNTRY.md","docs/FORMULA-STUDIO.md",
+                        "docs/REGIONAL-COMPARISON.md","docs/INTERACTION-AUDIT.md"):
                 member(doc,(ROOT/doc).read_bytes())
             readme=("# Civic Atlas and Jingwei Macro\n\nServe the bundled dist directory from this folder:\n\n"
                     "    python -m http.server 8000 --bind 127.0.0.1 --directory dist\n\n"
