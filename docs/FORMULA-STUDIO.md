@@ -4,7 +4,7 @@
 
 Use **Calculation settings** beside the preview, or expand it on a phone. Filter inputs to annual values available in any or all selected regions. The year selector and the chart points identify the observations contributing to each estimate. **Trend** and **Table** switch views. **Copy view link** includes the expression, regions and period. An invalid edit keeps the previous preview visible and disables its export and save controls until the settings calculate successfully.
 
-Open **Formula studio** in the unified atlas. Choose a preset or search the input catalog and insert a variable into the expression. Add up to eight regions, select the year range, and run the calculation. Click an output cell to inspect the input years, original sources, uncertainties when supplied, and the reason for a gap. **Save indicator** keeps the expression, regions and date range in this browser. A link to the calculated view carries these settings. Other browsers need their own copies of any user-supplied inputs. Under **Saved indicators**, use **Remove** beside the entry to delete that saved recipe.
+Open **Formula studio** in the unified atlas. Choose a template or select **New formula**. Search by the English or Chinese name, choose a measure, click **+**, **−**, **×** or **÷**, then choose the next measure. Click an existing term to replace it. The picker shows units and annual coverage across the selected regions, counting any year. **Functions** adds operations with editable arguments. **Text** opens the same expression for typing or pasting. Add up to eight regions, select the year range, and run the calculation. Click an output cell to inspect the input years, original sources, uncertainties when supplied, and the reason for a gap. **Save indicator** keeps the expression, regions and date range in this browser. A link to the calculated view carries these settings. Other browsers need their own copies of any user-supplied inputs. Under **Saved indicators**, use **Remove** beside the entry to delete that saved recipe.
 
 | Expression | Interpretation |
 | --- | --- |
@@ -38,7 +38,7 @@ On the private MiMo workstation, **Draft an indicator with MiMo** sends the ques
 
 桌面端在预览旁编辑计算设置，手机端可展开同一面板。可以筛选任一或所有所选地区有年度数值的指标，使用年份选择器、图上的数据点或表格核对原始数据。“复制视图链接”包含表达式、地区和年份。输入有误时保留上一次预览并标明状态，计算成功后恢复导出及保存。
 
-在统一图集中打开**公式工作台**。选择预设公式，或检索并插入变量。最多可选择八个地区，指定起止年份后运行计算。点击结果单元格可核对输入年份、来源、已发布的不确定性和缺失原因。**保存指标**会在当前浏览器中保存表达式、地区和年份范围。运行结果页的链接携带这些设置。在其他浏览器中使用自有数据时，还须导入相应 CSV。在**已保存指标**中，点击某项旁边的**移除**可删除该公式。
+在统一图集中打开**公式工作台**。可选择模板，或点击**新建公式**。按中英文名称检索并选择指标，点 **+**、**−**、**×** 或 **÷**，再选择下一个指标。点击已有指标或运算符即可替换。选择器显示单位以及各所选地区在任一年份是否有年度数据。点击**函数**可添加运算并调整参数，通过**文本**可输入或粘贴表达式。最多可选择八个地区，指定起止年份后运行计算。点击结果单元格可核对输入年份、来源、已发布的不确定性和缺失原因。**保存指标**会在当前浏览器中保存表达式、地区和年份范围。运行结果页的链接携带这些设置。在其他浏览器中使用自有数据时，还须导入相应 CSV。在**已保存指标**中，点击某项旁边的**移除**可删除该公式。
 
 | 表达式 | 用途 |
 | --- | --- |

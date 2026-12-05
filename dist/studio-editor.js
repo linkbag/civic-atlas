@@ -1,18 +1,16 @@
 import {esc,t,option} from "./world-ui.js";
 import {presets,formulaHelp} from "./studio-core.js";
 import {providerControls} from "./provider-picker.js";
+import {formulaBuilderHTML} from "./formula-builder.js";
 import {icon} from "./data.js";
 
 export function studioEditor(s,ai){
  const btn=(id,en,zh)=>'<button type="button" id="'+id+'" class="secondary">'+t(en,zh)+'</button>';
  const linkBtn=(id,iconId,en,zh)=>'<button type="button" id="'+id+'" class="studio-tool">'+icon(iconId,16)+t(en,zh)+'</button>';
- const insert=(k,en,zh)=>'<button type="button" data-snippet="'+k+'" title="'+t(en,zh)+'" aria-label="'+t(en,zh)+'">'+esc(k)+'</button>';
- return '<div class="studio-heading"><div><div class="world-kicker">'+t("REGIONAL ANALYSIS","区域分析")+'</div><h1>'+t("Formula Studio","公式工作台")+'</h1></div><div class="studio-tools">'+linkBtn("lab-library","book","Saved indicators","已保存指标")+linkBtn("lab-import","database","Import data","导入数据")+linkBtn("lab-project","book","Add to project","添加到项目")+linkBtn("lab-ask","spark","Ask Copilot","询问助手")+'</div></div>'+
+ return '<div class="studio-heading"><div><div class="world-kicker">'+t("REGIONAL ANALYSIS","区域分析")+'</div><h1>'+t("Formula Studio","公式工作台")+'</h1></div><div class="studio-tools">'+linkBtn("lab-new","plus","New formula","新建公式")+linkBtn("lab-library","book","Saved indicators","已保存指标")+linkBtn("lab-import","database","Import data","导入数据")+linkBtn("lab-project","book","Add to project","添加到项目")+linkBtn("lab-ask","spark","Ask Copilot","询问助手")+'</div></div>'+
  '<div class="studio-layout"><details id="lab-controls" class="world-panel studio-controls" open><summary><span>'+icon("filter",17)+t("Calculation settings","计算设置")+'</span>'+icon("down",16)+'</summary><div class="studio-fields">'+
- '<label>'+t("Start from a measure","选择起始指标")+'<select id="lab-preset">'+option("",t("Custom formula","自定义公式"))+presets.map(([en,zh,e])=>option(e,t(en,zh),s.expression)).join("")+'</select></label>'+
- '<label for="lab-expr">'+t("Expression","表达式")+'</label><div class="studio-expression"><textarea id="lab-expr" maxlength="1000" rows="3" spellcheck="false" dir="ltr">'+esc(s.expression)+'</textarea><div class="studio-operators">'+
- [["+","Add","加"],["-","Subtract","减"],["*","Multiply","乘"],["/","Divide","除"],["lag","Insert a lag","插入滞后函数"],["moving_avg","Insert moving average","插入移动平均函数"]].map(v=>insert(...v)).join("")+'</div></div>'+
- '<details id="lab-inputs" class="studio-fold"><summary>'+t("Find and insert an input","查找并插入输入指标")+'</summary><div><label>'+t("Search inputs","检索输入")+'<input id="lab-var-find" type="search" placeholder="'+t("Name or variable ID","名称或指标 ID")+'"></label><label>'+t("Coverage filter","覆盖范围")+'<select id="lab-availability">'+option("any",t("Any selected region","任一所选地区"))+option("all",t("Every selected region","所有所选地区"))+option("catalog",t("Entire catalog","全部目录"))+'</select></label><label>'+t("Input variable","输入变量")+'<select id="lab-var"></select></label><p class="lab-help" id="var-def"></p>'+btn("lab-insert","Insert input","插入指标")+'</div></details>'+formulaHelp()+
+ '<label>'+t("Start from a template","从模板开始")+'<select id="lab-preset">'+option("",t("Custom formula","自定义公式"))+presets.map(([en,zh,e])=>option(e,t(en,zh),s.expression)).join("")+'</select></label>'+
+ formulaBuilderHTML("lab",s.expression)+formulaHelp()+
  '<div class="studio-section-title"><h2>'+t("Regions","地区")+'</h2><span id="lab-count"></span></div><div id="lab-chips"></div>'+
  '<label for="lab-geo-find">'+t("Add a region","添加地区")+'</label><input id="lab-geo-find" type="search" placeholder="'+t("Search by name or abbreviation","按名称或简称检索")+'"><div class="lab-inline"><select id="lab-geo" aria-label="'+t("Matching regions","匹配的地区")+'"></select>'+btn("lab-add","Add","添加")+'</div>'+
  '<details id="lab-period" class="studio-fold"><summary>'+t("Time period and alignment","年份与对齐方式")+'</summary><div><div class="lab-range"><label>'+t("From year","起始年")+'<input id="lab-from" type="number" min="1800" max="2200" placeholder="'+t("Earliest","最早")+'" value="'+esc(s.from)+'"></label><label>'+t("Through year","结束年")+'<input id="lab-to" type="number" min="1800" max="2200" placeholder="'+t("Latest","最近")+'" value="'+esc(s.to)+'"></label></div><label class="lab-check"><input type="checkbox" id="lab-common" '+(s.common?"checked":"")+'>'+t("Common years only","仅共同有值年份")+'</label></div></details>'+

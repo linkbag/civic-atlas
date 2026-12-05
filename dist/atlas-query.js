@@ -9,7 +9,7 @@ export function regionTerms(g) {
  const local=g.country==="US"?[g.officialName,g.abbr,...(aliases[g.nativeId]||[]),...geoSearchTerms({...g,id:g.nativeId})]:[];
  return [...new Set([g.id,g.nativeId,g.name,g.nameZh,g.name?.split(", ")[0],...local].filter(Boolean).map(normalize))];
 }
-function score(query,terms){
+function score(query,terms,fullQuery=false){
  const q=normalize(query);
  if(!q)return 1;
  const words=terms.filter(Boolean).map(normalize);
@@ -17,6 +17,7 @@ function score(query,terms){
  if(words.some(w=>w.startsWith(q)))return 300;
  if(words.some(w=>w.includes(q)))return 160;
  const tokens=q.split(/\s+/).filter(Boolean);
+ if(fullQuery)return tokens.every(token=>words.some(w=>w.split(" ").some(part=>part.startsWith(token))))?110:0;
  const hits=tokens.filter(token=>words.some(w=>w.split(" ").includes(token))).length;
  return hits ? 90*hits/tokens.length : 0;
 }
@@ -24,9 +25,14 @@ export function searchRegions(world,query="",country="",limit=16){
  return world.regions.filter(g=>countryOk(g,country)).map(g=>[g,score(query,regionTerms(g))])
    .filter(([,s])=>s>0).sort((a,b)=>b[1]-a[1]||a[0].name.localeCompare(b[0].name)).slice(0,limit).map(([g])=>g);
 }
-export function searchMeasures(variables,query="",country="",limit=32){
+export function searchMeasures(variables,query="",country="",limit=32,{fullQuery=false}={}){
+ const q=normalize(query);
  return variables.filter(v=>v.userDefined||countryOk(v,country)).map(v=>{
-   const primary=score(query,[v.id,v.name,v.nameZh,v.nativeId]),detail=score(query,[v.category,v.description,v.descriptionZh,v.sourceDefinition]);
+   const primary=score(query,[v.id,v.name,v.nameZh,v.nativeId],fullQuery);
+   const definitions=[v.category,v.description,v.descriptionZh,v.sourceDefinition];
+   const detail=fullQuery&&q.includes(" ")
+     ?(definitions.some(d=>normalize(d).includes(q))?160:0)
+     :score(query,definitions,fullQuery);
    return [v,Math.max(primary,detail*.28)+(primary||detail? (v.canonical?9:v.userDefined?6:0):0)];
  }).filter(([,s])=>s>0).sort((a,b)=>b[1]-a[1]||a[0].name.localeCompare(b[0].name)).slice(0,limit).map(([v])=>v);
 }

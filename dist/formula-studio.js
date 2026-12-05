@@ -1,24 +1,25 @@
 import {data} from "./data.js";
 import {offerCalculation} from "./project-store.js";
 import {isChinese,language} from "./locale-runtime.js";
-import {loadWorldCatalog,loadRegionVariables,listRegionVariables} from "./world-catalog.js";
+import {loadWorldCatalog,loadRegionVariables} from "./world-catalog.js";
 import {formulaInputs} from "./formula-engine.js";
 import {esc,t,number,option,trend,sourceLink,download} from "./world-ui.js";
 import {mountCustomSeries,userSeriesRevision} from "./user-series.js";
 
-import {presets,defaultRegions,label,localized,errorMessage,gapReason,readRecipes,setupState,storageKey,
- studioLink,formulaHelp,calculateStudioSeries,studioExport,origin,originLabel} from "./studio-core.js";
+import {presets,label,localized,errorMessage,gapReason,readRecipes,setupState,storageKey,
+ studioLink,calculateStudioSeries,studioExport,origin,originLabel} from "./studio-core.js";
 export {calculateStudioSeries,studioExport} from "./studio-core.js";
 import {comparisonLink} from "./region-comparison.js";
 import {studioEditor} from "./studio-editor.js";
-import {searchRegions,searchMeasures} from "./atlas-query.js";
+import {mountFormulaBuilder} from "./formula-builder.js";
+import {searchRegions} from "./atlas-query.js";
 import {selection,bindProviders} from "./provider-picker.js";
 let remembered=null;
 const configureURL=s=>history.replaceState(history.state,"",studioLink(s));
 export async function formulaStudio(query=""){
  let world=await loadWorldCatalog();const s=query||!remembered?setupState(query,world):{...remembered,regions:remembered.regions.filter(id=>world.regionMap.has(id))};
  const el=document.createElement("section");el.setAttribute("translate","no");el.className="world studio";
- let vars=[],runNumber=0,last=null,draftNumber=0,editNumber=0,promptDraft="",calculating=false,timer,coverageSeq=0,coverage=new Map(),selectedYear=null,previewMode="chart";
+ let vars=[],runNumber=0,last=null,draftNumber=0,editNumber=0,promptDraft="",calculating=false,timer,editor,selectedYear=null,previewMode="chart";
  function share(draft){
    remembered={...s,regions:[...s.regions]};
    let inputs=[];try{inputs=formulaInputs(s.expression).filter(id=>world.variableMap.get(id)?.userDefined)}catch{}
@@ -27,21 +28,28 @@ export async function formulaStudio(query=""){
  }
  function stale(reason){const box=el.querySelector("#lab-stale");box.textContent=reason;box.hidden=!reason;
    for(const b of el.querySelectorAll("#lab-csv,#lab-share"))b.disabled=!!reason;
+   const compare=el.querySelector("#lab-compare");if(compare){if(reason){compare.removeAttribute("href");compare.setAttribute("aria-disabled","true")}else{compare.href=comparisonLink(s);compare.removeAttribute("aria-disabled")}}
  }
  function notice(msg){el.querySelector("#lab-status").textContent=msg}
  function variables(){vars=world.variables}
  function dirty(){editNumber++;runNumber++;calculating=false;clearTimeout(timer);
-   share(true);el.querySelector("#lab-save").disabled=true;
+   share(true);el.querySelector("#lab-save").disabled=true;el.querySelector("#lab-project").disabled=true;
+   const unfinished=editor?.guidedIncomplete;el.querySelector("#lab-run").disabled=Boolean(unfinished);
+   if(unfinished){
+     const msg=editor.incompleteMessage;notice(msg);stale(last?t("Previous result · ","先前结果 · ")+msg:"");
+     el.querySelector("#lab-result").setAttribute("aria-busy","false");return;
+   }
    stale(last?t("Previous result · your settings have changed.","上一次的结果 · 设置已更改。"):"");
    notice(t("Updating calculation…","正在更新计算…"));
    timer=setTimeout(()=>{if(el.isConnected)run()},380);
  }
- function paint(){
+ function paint(builderState){
  variables();
  el.innerHTML=studioEditor(s,data.formulaAI);bindProviders(el);
- const $=id=>el.querySelector("#"+id),expr=$("lab-expr");
+ const $=id=>el.querySelector("#"+id);
  if(matchMedia("(max-width:700px)").matches)$("lab-controls").open=false;
  $("lab-period").open=!!(s.from||s.to||s.common);
+ $("lab-project").disabled=true;
  $("lab-project").hidden=Boolean(data.projectReadOnly);
  $("lab-project").onclick=()=>offerCalculation({label:s.name||s.expression,expression:s.expression,regions:[...s.regions],from:s.from,to:s.to,common:s.common});
  $("lab-ask").setAttribute("aria-controls","atlas-assistant");
@@ -49,34 +57,29 @@ export async function formulaStudio(query=""){
  function reveal(node){node.open=true;node.scrollIntoView({block:"start"});node.querySelector("summary")?.focus()}
  $("lab-library").onclick=()=>reveal($("lab-shelf"));
  $("lab-import").onclick=()=>{const d=$("lab-custom").querySelector("details");if(d)reveal(d)};
- function insert(txt){expr.setRangeText(txt,expr.selectionStart,expr.selectionEnd,"end");expr.focus();expr.oninput()}
- el.querySelector(".studio-operators").onclick=e=>{const k=e.target.closest("button")?.dataset.snippet;if(!k)return;const sel=expr.value.slice(expr.selectionStart,expr.selectionEnd);insert(k==="lag"||k==="moving_avg"?k+"("+(sel||$("lab-var").value||"population")+", "+(k==="lag"?1:3)+")":" "+k+" ")};
- function varOptions(){variables();const q=$("lab-var-find").value,filter=$("lab-availability").value,prev=$("lab-var").value;
-   const eligible=vars.filter(v=>filter==="catalog"||(coverage.get(v.id)||0)>=(filter==="all"?Math.max(1,s.regions.length):1));
-   const items=searchMeasures(eligible,q,"",32);
-   $("lab-var").innerHTML=items.map(v=>option(v.id,label(v)+" · "+v.id,prev)).join("");variableInfo()
- }
- function variableInfo(){const v=world.variableMap.get($("lab-var").value);$("lab-insert").disabled=!v;$("var-def").textContent=v?[v.id,v.unit,(coverage.get(v.id)||0)+"/"+s.regions.length+" "+t("regions with annual values","个地区有年度数值"),localized(v,"description")||localized(v,"caveat")].filter(Boolean).join(" · "):t("No matching annual input. Search the entire catalog or change regions.","没有匹配的年度指标。可检索全部目录或更改地区。")}
- async function refreshCoverage(){
-   const seq=++coverageSeq;const lists=await Promise.allSettled(s.regions.map(id=>listRegionVariables(id)));if(seq!==coverageSeq)return;
-   coverage=new Map();for(const list of lists)if(list.status==="fulfilled")for(const f of list.value)if(f.annualNumericCount>0)coverage.set(f.id,(coverage.get(f.id)||0)+1);
-   varOptions();if(lists.some(r=>r.status==="rejected"))$("var-def").textContent=t("Some regional coverage could not load. Try again or search the entire catalog.","部分地区覆盖未能加载。可重试或检索全部目录。");
- }
+ editor=mountFormulaBuilder($("lab-builder"),{id:"lab",world:()=>world,regions:()=>s.regions,title:()=>s.name,state:builderState,
+   onChange(value,name){
+     const previous=presets.find(p=>p[2]===s.expression);
+     if(name!==undefined)s.name=$("lab-name").value=name;
+     else if(value!==s.expression&&previous&&previous.slice(0,2).includes(s.name))s.name=$("lab-name").value="";
+     s.expression=value;$("lab-preset").value=presets.some(p=>p[2]===value)?value:"";dirty();
+   },onRun:run,onModeChange:dirty});
+ const newFormula=()=>{$("lab-controls").open=true;editor.fresh()};
+ $("lab-new").onclick=newFormula;
+ el.openFormulaInputs=()=>{$("lab-controls").open=true;editor.focusInput()};
  function regionOptions(){const q=$("lab-geo-find").value;const matches=searchRegions(world,q,"",24).filter(g=>!s.regions.includes(g.id)).slice(0,12);$("lab-geo").innerHTML=matches.map(g=>option(g.id,g.country+" · "+label(g))).join("");$("lab-add").disabled=!matches.length||s.regions.length>=8}
- function chips(){$("lab-count").textContent=s.regions.length+" / 8";$("lab-chips").innerHTML=s.regions.map(id=>'<button class="lab-chip" type="button" data-remove="'+esc(id)+'" aria-label="'+esc(t("Remove ","移除 ")+label(world.regionMap.get(id)))+'">'+esc(label(world.regionMap.get(id)))+' ×</button>').join("");regionOptions();refreshCoverage()}
- $("lab-availability").onchange=varOptions;$("lab-geo-find").onkeydown=e=>{if(e.key==="Enter"&&!$("lab-add").disabled){e.preventDefault();$("lab-add").click()}};
+ function chips(){$("lab-count").textContent=s.regions.length+" / 8";$("lab-chips").innerHTML=s.regions.map(id=>'<button class="lab-chip" type="button" data-remove="'+esc(id)+'" aria-label="'+esc(t("Remove ","移除 ")+label(world.regionMap.get(id)))+'">'+esc(label(world.regionMap.get(id)))+' ×</button>').join("");regionOptions();editor.refreshCoverage()}
+ $("lab-geo-find").onkeydown=e=>{if(e.key==="Enter"&&!$("lab-add").disabled){e.preventDefault();$("lab-add").click()}};
  $("lab-chips").onclick=e=>{const id=e.target.closest("[data-remove]")?.dataset.remove;if(id){s.regions=s.regions.filter(k=>k!==id);chips();dirty()}};
  $("lab-add").onclick=()=>{const id=$("lab-geo").value;if(!id||s.regions.includes(id)||s.regions.length>=8)return;s.regions.push(id);$("lab-geo-find").value="";chips();dirty()};
- $("lab-geo-find").oninput=regionOptions;$("lab-var-find").oninput=varOptions;$("lab-var").onchange=variableInfo;
- $("lab-insert").onclick=()=>{if(!$("lab-var").value)return;expr.setRangeText($("lab-var").value,expr.selectionStart,expr.selectionEnd,"end");expr.focus();expr.oninput()};
- expr.oninput=()=>{s.expression=expr.value;$("lab-preset").value=s.expression;dirty()};
+ $("lab-geo-find").oninput=regionOptions;
  $("lab-name").oninput=e=>{
    s.name=e.target.value;editNumber++;
    share(!last||$("lab-save").disabled);const title=$("lab-result").querySelector("h2");if(title&&last&&!$("lab-save").disabled)title.textContent=s.name||s.expression;
  };
- $("lab-preset").onchange=e=>{if(!e.target.value)return;s.expression=expr.value=e.target.value;s.name=$("lab-name").value=e.target.selectedOptions[0].textContent;dirty();run()};
+ $("lab-preset").onchange=e=>{if(!e.target.value){newFormula();return}editor.set(e.target.value,e.target.selectedOptions[0].textContent);run()};
  $("lab-from").oninput=e=>{s.from=e.target.value;dirty()};$("lab-to").oninput=e=>{s.to=e.target.value;dirty()};$("lab-common").onchange=e=>{s.common=e.target.checked;dirty();run()};
- $("lab-run").onclick=run;expr.onkeydown=e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();run()}};
+ $("lab-run").onclick=run;
  function saved(){
    try{
      const all=readRecipes(),list=$("lab-saved");
@@ -103,7 +106,7 @@ export async function formulaStudio(query=""){
    $("lab-prompt").oninput=e=>{promptDraft=e.target.value;draftNumber++;$("lab-ai-status").textContent=""};
  }
  if($("lab-ai"))$("lab-ai").onclick=async()=>{const q=$("lab-prompt").value.trim();if(!q)return;const button=$("lab-ai"),output=$("lab-ai-status"),id=++draftNumber,revision=editNumber,chosen=selection();button.disabled=true;output.textContent=t("Requesting a formula…","正在请求公式…");
- try{variables();let used=[];try{used=formulaInputs(s.expression)}catch{}const selected=$("lab-var").value,tokens=q.toLowerCase().split(/\s+/).filter(k=>k.length>2);const ranked=vars.map(v=>[v,(used.includes(v.id)||selected===v.id?100:0)+(v.canonical?20:0)+tokens.filter(k=>[v.id,v.name,v.nameZh].join(" ").toLowerCase().includes(k)).length*4]).sort((a,b)=>b[1]-a[1]);const res=await fetch("/api/private/formula",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...chosen,question:q,locale:language(),variables:ranked.slice(0,60).map(([v])=>({id:v.id,name:label(v),unit:v.unit}))})});const r=await res.json();if(!res.ok)throw Error(r.error);if(id!==draftNumber||revision!==editNumber||JSON.stringify(chosen)!==JSON.stringify(selection())||!button.isConnected){if(button.isConnected)output.textContent=t("Draft discarded because the form changed.","输入已更改，本次草稿已忽略。");return}output.textContent=r.note;if(!r.expression)return;const proposed=formulaInputs(r.expression);if(!proposed.length||proposed.some(k=>!world.variableMap.has(k)))throw Error(t("The draft references an unavailable input. Your expression was kept.","草稿引用了不可用输入，原表达式已保留。"));s.expression=expr.value=r.expression;$("lab-preset").value=r.expression;s.name=$("lab-name").value=r.name;dirty();await run()}catch(e){output.textContent=errorMessage(e)}finally{button.disabled=false}};
+ try{variables();let used=[];try{used=formulaInputs(s.expression)}catch{}const selected=editor.selectedId,tokens=q.toLowerCase().split(/\s+/).filter(k=>k.length>2);const ranked=vars.map(v=>[v,(used.includes(v.id)||selected===v.id?100:0)+(v.canonical?20:0)+tokens.filter(k=>[v.id,v.name,v.nameZh].join(" ").toLowerCase().includes(k)).length*4]).sort((a,b)=>b[1]-a[1]);const res=await fetch("/api/private/formula",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...chosen,question:q,locale:language(),variables:ranked.slice(0,60).map(([v])=>({id:v.id,name:label(v),unit:v.unit}))})});const r=await res.json();if(!res.ok)throw Error(r.error);if(id!==draftNumber||revision!==editNumber||JSON.stringify(chosen)!==JSON.stringify(selection())||!button.isConnected){if(button.isConnected)output.textContent=t("Draft discarded because the form changed.","输入已更改，本次草稿已忽略。");return}output.textContent=r.note;if(!r.expression)return;const proposed=formulaInputs(r.expression);if(!proposed.length||proposed.some(k=>!world.variableMap.has(k)))throw Error(t("The draft references an unavailable input. Your expression was kept.","草稿引用了不可用输入，原表达式已保留。"));editor.set(r.expression,r.name);await run()}catch(e){output.textContent=errorMessage(e)}finally{button.disabled=false}};
  function privateSaved(){
    if(!data.globalWorkspace)return;
    fetch("/api/private/formulas",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(items=>{
@@ -111,16 +114,18 @@ export async function formulaStudio(query=""){
    }).catch(()=>{if($("lab-private-saved"))$("lab-private-saved").textContent=t("Private library unavailable.","私有资料库暂时不可用。")})
  }
  el.onPrivateUpdate=async()=>{
-   privateSaved();try{const next=await loadWorldCatalog();if(el.isConnected&&world!==next){world=next;variables();refreshCoverage();dirty()}}
+   privateSaved();try{const next=await loadWorldCatalog();if(el.isConnected&&world!==next){world=next;variables();editor.refreshCoverage(true);dirty()}}
    catch(e){if(el.isConnected)notice(errorMessage(e))}
  };privateSaved();
- chips();varOptions();saved();mountCustomSeries($("lab-custom"),world,()=>{variables();refreshCoverage();dirty()});
+ chips();saved();mountCustomSeries($("lab-custom"),world,()=>{variables();editor.refreshCoverage(true);dirty()});
  }
  async function run(){
  clearTimeout(timer);const id=++runNumber;calculating=true;const result=el.querySelector("#lab-result");result.setAttribute("aria-busy","true");el.querySelector("#lab-save").disabled=true;
- function invalid(message){notice(message);stale(last?t("Previous result · ","上一次的结果 · ")+message:message);
+ function invalid(message){el.querySelector("#lab-project").disabled=true;notice(message);stale(last?t("Previous result · ","上一次的结果 · ")+message:message);
    if(!last)result.replaceChildren();el.querySelector("#lab-expr").setAttribute("aria-invalid","true");share(true)}
  try{
+ if(editor?.guidedIncomplete){el.querySelector("#lab-run").disabled=true;notice(editor.incompleteMessage);stale(last?editor.incompleteMessage:"");share(true);return}
+ el.querySelector("#lab-run").disabled=false;
  if(!s.regions.length)throw Error(t("Select at least one region.","请至少选择一个地区。"));
  const expression=s.expression.trim(),ids=formulaInputs(expression),revision=userSeriesRevision();variables();
  if(!ids.length)throw Error(t("Include at least one source variable.","请至少使用一个来源变量。"));
@@ -136,6 +141,7 @@ export async function formulaStudio(query=""){
  const displayed=series.map(x=>({...x,rows:s.common?x.rows.filter(p=>common.includes(p.year)):x.rows}));
  stale("");el.querySelector("#lab-expr").removeAttribute("aria-invalid");share(false);
  last={series,expression,customRevision:usesCustom?revision:null};configureURL(s);el.querySelector("#lab-save").disabled=!series.some(x=>x.rows.some(p=>p.value!==null));
+ el.querySelector("#lab-project").disabled=el.querySelector("#lab-save").disabled;
  const note=localized(judgement,"reason");
  const details=(x,k)=>{
    const f=x.fields[k],kind=origin(f);
@@ -152,7 +158,7 @@ export async function formulaStudio(query=""){
  result.innerHTML='<section class="world-panel lab-output"><div class="studio-output-head"><div><div class="world-kicker">'+t("RESULT PREVIEW","结果预览")+'</div><h2>'+esc(s.name||presets.find(p=>p[2]===expression)?.[isChinese()?1:0]||expression)+'</h2></div><div class="studio-period">'+(shown.length?'<label>'+t("Inspect year","查看年份")+' <select id="lab-year">'+shown.map(y=>option(String(y),y,String(summaryYear))).join("")+'</select></label>':"")+'</div></div><code class="studio-used">'+esc(expression)+'</code><div id="lab-highlights" class="studio-highlights"></div>'+
  '<p class="lab-notice">'+esc(note)+(series.length>1?' · '+number(common.length)+' '+t(common.length===1?"common year":"common years","个共同年份"):'')+'</p>'+
  gapHelp+'<div class="studio-viewbar"><div role="group" aria-label="'+t("Results view","结果视图")+'"><button type="button" data-preview="chart">'+t("Trend","趋势图")+'</button><button type="button" data-preview="table">'+t("Table","数据表")+'</button></div><button class="studio-tool" type="button" id="lab-share">'+t("Copy view link","复制视图链接")+'</button></div><div id="lab-trend">'+(aligned?trend(displayed,series[0].unit,{inspect:true}):displayed.map((x,i)=>'<div class="lab-facet"><b>'+esc(x.name+" · "+x.unit)+'</b>'+trend([x],x.unit,{inspect:true,offset:i})+'</div>').join(""))+'</div>'+
- '<div class="world-actions"><a class="secondary" href="'+esc(comparisonLink(s))+'">'+t("Compare this result","比较此结果")+' →</a><button class="secondary" id="lab-csv">'+t("Export results and sources","导出结果及来源")+'</button></div><div class="world-scroll" id="lab-table"><table><thead><tr><th>'+t("Year","年份")+'</th>'+series.map(x=>'<th>'+esc(x.name)+'<small>'+esc(x.unit)+'</small></th>').join("")+'</tr></thead><tbody>'+shown.map(y=>'<tr><th>'+y+'</th>'+maps.map((m,k)=>'<td><button class="lab-cell" data-year="'+y+'" data-region="'+k+'">'+number(m.get(y)?.value)+'</button></td>').join("")+'</tr>').join("")+'</tbody></table></div><p class="lab-help">'+t("Select a value or chart point to see its source observations and uncertainty.","选择数值或图上的数据点以查看来源观测及不确定性。")+'</p><section id="lab-evidence" aria-live="polite" tabindex="-1"></section><details><summary>'+t("Input definitions and releases","输入口径与来源版本")+'</summary>'+series.map(x=>'<h3>'+esc(x.name)+'</h3><p>'+esc(localized(x.region,"boundary"))+'</p><ul>'+ids.map(k=>details(x,k)).join("")+'</ul>').join("")+'</details></section>';
+ '<div class="world-actions"><a id="lab-compare" class="secondary" href="'+esc(comparisonLink(s))+'">'+t("Compare this result","比较此结果")+' →</a><button class="secondary" id="lab-csv">'+t("Export results and sources","导出结果及来源")+'</button></div><div class="world-scroll" id="lab-table"><table><thead><tr><th>'+t("Year","年份")+'</th>'+series.map(x=>'<th>'+esc(x.name)+'<small>'+esc(x.unit)+'</small></th>').join("")+'</tr></thead><tbody>'+shown.map(y=>'<tr><th>'+y+'</th>'+maps.map((m,k)=>'<td><button class="lab-cell" data-year="'+y+'" data-region="'+k+'">'+number(m.get(y)?.value)+'</button></td>').join("")+'</tr>').join("")+'</tbody></table></div><p class="lab-help">'+t("Select a value or chart point to see its source observations and uncertainty.","选择数值或图上的数据点以查看来源观测及不确定性。")+'</p><section id="lab-evidence" aria-live="polite" tabindex="-1"></section><details><summary>'+t("Input definitions and releases","输入口径与来源版本")+'</summary>'+series.map(x=>'<h3>'+esc(x.name)+'</h3><p>'+esc(localized(x.region,"boundary"))+'</p><ul>'+ids.map(k=>details(x,k)).join("")+'</ul>').join("")+'</details></section>';
  function setPreview(mode){previewMode=mode;result.querySelector("#lab-trend").hidden=mode!=="chart";result.querySelector("#lab-table").hidden=mode!=="table";
    for(const b of result.querySelectorAll("[data-preview]"))b.setAttribute("aria-pressed",String(b.dataset.preview===mode))}
  for(const b of result.querySelectorAll("[data-preview]"))b.onclick=()=>setPreview(b.dataset.preview);
@@ -180,9 +186,9 @@ export async function formulaStudio(query=""){
      name:input.name,value:input.value,checked:input.checked,file:input.type==="file"&&input.files.length?input:null}));
    const open=[...el.querySelectorAll("details")].filter(d=>d.open)
      .map(d=>d.id||d.querySelector("[id]")?.id|| (d.classList.contains("world-custom-inputs")?"lab-custom":""));
-   const searchIds=["lab-var-find","lab-geo-find"], selections=["lab-var","lab-geo"];
+   const searchIds=["lab-geo-find"], selections=["lab-geo"];
    const choices=new Map([...searchIds,...selections].map(id=>[id,el.querySelector("#"+id)?.value||""]));
-   editNumber++;runNumber++;paint();
+   editNumber++;runNumber++;paint(editor.state());
    const newForm=el.querySelector("#lab-custom form");
    for(const field of draft){
      const input=newForm.elements.namedItem(field.name);
@@ -199,7 +205,7 @@ export async function formulaStudio(query=""){
    }
    for(const id of searchIds){const input=el.querySelector("#"+id);input.value=choices.get(id);input.oninput();}
    for(const id of selections){const input=el.querySelector("#"+id);if([...input.options].some(o=>o.value===choices.get(id)))input.value=choices.get(id);}
-   el.querySelector("#lab-var").onchange();
+
    if(repeat)run();else dirty();
  }
  paint();return {el,mount(){share(true);run();el.addEventListener("atlas-language",changeLanguage);

@@ -74,6 +74,7 @@ def check(url,chromium=False):
                 custom.locator(f'[name="{key}"]').fill(text)
             custom.get_by_role("button", name="Import observations").click()
             expect(custom.locator('[role="status"]')).to_contain_text("Saved " + variable)
+        page.locator('#lab-builder [data-do="text"]').click()
         page.locator("#lab-expr").fill("to_km(user_rail) / to_km2(user_footprint)")
         page.locator("#lab-run").click()
         expect(page.locator("#lab-save")).to_be_enabled()

@@ -1,7 +1,8 @@
 import {data,esc,icon} from "./data.js";
 import {isChinese,t} from "./locale-runtime.js";
 import {loadWorldCatalog} from "./world-catalog.js";
-import {searchRegions,searchMeasures} from "./atlas-query.js";
+import {formulaBuilderHTML,mountFormulaBuilder} from "./formula-builder.js";
+import {searchRegions} from "./atlas-query.js";
 import {downloadProject,parseProjectRecipe} from "./project-transfer.js";
 import {listProjects,getProject,editProject,changeStatus,selectProject,activeProject,offeredCalculation,clearOffer,uuid} from "./project-store.js";
 
@@ -132,24 +133,28 @@ export async function projectPage(id){
     };
     if(versionChanged)note(t("Your draft uses an older revision. Copy any text you need, then use the saved version.","草稿基于较早版本。请复制需要保留的文字，再使用已保存版本。"),true);
   }
-  async function builder(card,offer){
+  async function builder(card,offer,editorState){
     world=world||await loadWorldCatalog();
     const area=$("#pj-builder");if(!area)return;
     data.projectDirty=id;
     const source=offer||card?.analysis||{},selected=new Set(source.regions||[]);let results=[];
-    area.innerHTML='<form class="proj-builder"><h3>'+t("Indicator settings","指标设置")+'</h3><label>'+t("Indicator label","指标名称")+'<input id="pb-label" required maxlength="120"></label><label>'+t("Formula or indicator ID","公式或指标 ID")+'<input id="pb-expr" list="pb-vars" required maxlength="1000"></label><datalist id="pb-vars"></datalist><label>'+t("Find regions","查找地区")+'<input id="pb-find" maxlength="100" placeholder="'+t("Search by region name","按地区名称搜索")+'"></label><div id="pb-results" class="proj-choices"></div><div id="pb-selected" class="proj-actions"></div><div class="proj-years"><label>'+t("From year","起始年份")+'<input id="pb-from" type="number" min="1800" max="2200"></label><label>'+t("Through year","截止年份")+'<input id="pb-to" type="number" min="1800" max="2200"></label></div><label class="proj-check"><input id="pb-common" type="checkbox">'+t("Use common years","使用共同年份")+'</label><div class="proj-actions"><button class="primary" id="pb-save">'+t("Save indicator","保存指标")+'</button><button type="button" class="secondary" id="pb-cancel">'+t("Cancel","取消")+'</button>'+(card?'<button class="secondary" id="pb-remove" type="button">'+t("Remove indicator","移除指标")+'</button>':"")+'</div></form>';
-    $("#pb-label").value=offer?.label||card?.label||"";$("#pb-expr").value=source.expression||"population";
-    builderDraft=()=>({card,offer:{label:$("#pb-label").value,expression:$("#pb-expr").value,regions:[...selected],
+    area.innerHTML='<form class="proj-builder"><h3>'+t("Indicator settings","指标设置")+'</h3><label>'+t("Indicator label","指标名称")+'<input id="pb-label" required maxlength="120"></label>'+formulaBuilderHTML("pb",source.expression||"")+'<label>'+t("Find regions","查找地区")+'<input id="pb-find" maxlength="100" placeholder="'+t("Search by region name","按地区名称搜索")+'"></label><div id="pb-results" class="proj-choices"></div><div id="pb-selected" class="proj-actions"></div><div class="proj-years"><label>'+t("From year","起始年份")+'<input id="pb-from" type="number" min="1800" max="2200"></label><label>'+t("Through year","截止年份")+'<input id="pb-to" type="number" min="1800" max="2200"></label></div><label class="proj-check"><input id="pb-common" type="checkbox">'+t("Use common years","使用共同年份")+'</label><div class="proj-actions"><button class="primary" id="pb-save">'+t("Save indicator","保存指标")+'</button><button type="button" class="secondary" id="pb-cancel">'+t("Cancel","取消")+'</button>'+(card?'<button class="secondary" id="pb-remove" type="button">'+t("Remove indicator","移除指标")+'</button>':"")+'</div></form>';
+    $("#pb-label").value=offer?.label||card?.label||"";
+    const updateSave=()=>{$("#pb-save").disabled=editor.guidedIncomplete};
+    const editor=mountFormulaBuilder($("#pb-builder"),{id:"pb",world:()=>world,regions:()=>[...selected],state:editorState,
+      onChange:updateSave,onModeChange:updateSave});
+    updateSave();
+    builderDraft=()=>({card,editorState:editor.state(),offer:{label:$("#pb-label").value,expression:$("#pb-expr").value,regions:[...selected],
       from:$("#pb-from").value,to:$("#pb-to").value,common:$("#pb-common").checked},query:$("#pb-find").value});
     $("#pb-from").value=source.from||"";$("#pb-to").value=source.to||"";$("#pb-common").checked=Boolean(source.common);
-    const vars=()=>{$("#pb-vars").innerHTML=searchMeasures(world.variables,$("#pb-expr").value,"",20).map(v=>'<option value="'+esc(v.id)+'">'+esc((isChinese()?v.nameZh:"")||v.name)+'</option>').join("")};
     const choices=()=>{
+      editor.refreshCoverage();
       results=$("#pb-find").value.trim()?searchRegions(world,$("#pb-find").value,"",8):[];
       $("#pb-results").innerHTML=results.filter(r=>!selected.has(r.id)).map(r=>'<button type="button" data-region="'+esc(r.id)+'">'+esc(regionName(r))+' · '+esc(r.id)+'</button>').join("");
       $("#pb-selected").innerHTML=[...selected].map(r=>'<button type="button" data-region="'+esc(r)+'" aria-label="'+esc(t("Remove ","移除 ")+regionName(world.regionMap.get(r)))+'">'+esc(regionName(world.regionMap.get(r))||r)+' ×</button>').join("");
       for(const b of area.querySelectorAll("[data-region]"))b.onclick=()=>{const k=b.dataset.region;if(selected.has(k))selected.delete(k);else if(selected.size<8)selected.add(k);else note(t("Choose up to eight regions.","最多选择八个地区。"),true);choices()};
     };
-    $("#pb-expr").oninput=vars;$("#pb-find").oninput=choices;vars();choices();
+    $("#pb-find").oninput=choices;choices();
     $("#pb-cancel").onclick=()=>{area.replaceChildren();builderDraft=null;if(!dirty)data.projectDirty=null;clearOffer();$("#pj-add").focus()};
     if(card)$("#pb-remove").onclick=()=>perform(async()=>{if(dirty)throw Error(t("Save your draft first.","请先保存草稿。"));await editProject(id,base,{remove:[card.id]});await refresh(t("Indicator removed. Undo is available in Changes.","指标已移除。可在更改记录中撤销。"))});
     area.querySelector("form").onsubmit=e=>{e.preventDefault();perform(async()=>{
@@ -169,7 +174,7 @@ export async function projectPage(id){
     if(doc&&offeredCalculation()&&!dirty&&!data.projectReadOnly)perform(()=>builder(null,offeredCalculation()));
     el.addEventListener("atlas-language",()=>{
       const editing=builderDraft?.();render();
-      if(editing){perform(async()=>{await builder(editing.card,editing.offer);const find=$("#pb-find");if(find){find.value=editing.query;find.oninput()}})}
+      if(editing){perform(async()=>{await builder(editing.card,editing.offer,editing.editorState);const find=$("#pb-find");if(find){find.value=editing.query;find.oninput()}})}
       else if(doc&&offeredCalculation()&&!dirty&&!data.projectReadOnly)perform(()=>builder(null,offeredCalculation()));
     });
     const update=e=>{

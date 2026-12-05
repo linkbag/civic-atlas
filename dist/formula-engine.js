@@ -40,6 +40,11 @@ function tokenize(expression) {
   return tokens;
 }
 
+// The visual editor uses compiler positions so scientific notation and identifiers stay intact.
+export function formulaTokens(expression) {
+  return expression.trim() ? tokenize(expression).slice(0, -1) : [];
+}
+
 function parse(expression) {
   const tokens = tokenize(expression);
   let i = 0, count = 0;
